@@ -33,6 +33,9 @@ public class Constants {
         public static final int hopperRoller = 24;
 
         public static final int climber = 25;
+
+        public static final int leftCANrange = 26;
+        public static final int rightCANrange = 27;
     }
     
     public static Transform3d robotToShooter = new Transform3d(-0.19685, 0.0, 0.44, Rotation3d.kZero);

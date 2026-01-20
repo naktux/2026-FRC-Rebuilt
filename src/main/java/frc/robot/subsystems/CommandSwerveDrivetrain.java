@@ -3,6 +3,7 @@ package frc.robot.subsystems;
 import static edu.wpi.first.units.Units.*;
 
 import java.util.Optional;
+import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import com.ctre.phoenix6.SignalLogger;
@@ -135,6 +136,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (Utils.isSimulation()) {
             startSimThread();
         }
+        
     }
 
     /**
@@ -395,7 +397,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
            double velocity = InvertSystem*xYvController.calculate(distanceError,0);
            double angle = (targetPose.getTranslation().minus(this.getState().Pose.getTranslation())).getAngle().getRadians();
            double angleVel = InvertSystem*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetPose.getRotation().getRadians());
-           return alignRequest.withVelocityX(Math.cos(angle)*velocity).withVelocityY(Math.sin(angle)*velocity).withRotationalRate(angleVel);
+           return alignRequest
+            .withVelocityX(Math.cos(angle)*velocity)
+            .withVelocityY(Math.sin(angle)*velocity)
+            .withRotationalRate(angleVel);
        })
        .withName("DriveToPose");
    }
@@ -411,24 +416,38 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             double velocity = InvertSystem*xYvController.calculate(distanceError,0);
             double angle = (targetPose.getTranslation().minus(this.getState().Pose.getTranslation())).getAngle().getRadians();
             double angleVel = InvertSystem*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetAngle);
-            return alignRequest.withVelocityX(Math.cos(angle)*velocity).withVelocityY(Math.sin(angle)*velocity).withRotationalRate(angleVel);
+            return alignRequest
+                .withVelocityX(Math.cos(angle)*velocity)
+                .withVelocityY(Math.sin(angle)*velocity)
+                .withRotationalRate(angleVel);
         })
         .withName("DriveToPoseWithAngle");
     }
 
-    public Command DriveWithAngle(double targetAngle, CommandXboxController joystick, double MaxSpeed) {
-        rotController.calculate(Double.MAX_VALUE ,0); //Check Rotation doesn't instantly give 0
-        //target Angle is in Radians relative to WPILIB blue origin
-        rotController.enableContinuousInput(0, 2*Math.PI);
+    public Command DriveWithAngle(DoubleSupplier xSupplier, DoubleSupplier ySupplier, double targetAngle, double MaxSpeed) {
+        // target Angle is in Radians relative to WPILIB blue origin
+        rotController.enableContinuousInput(0, 2 * Math.PI);
+        rotController.calculate(this.getState().Pose.getRotation().getRadians(), targetAngle);
+
         SwerveRequest.FieldCentric alignRequest = new SwerveRequest.FieldCentric();
+
         return applyRequest(() -> {
-            double angleVel = InvertSystem*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetAngle);
-            return alignRequest.withVelocityX(joystick.getLeftY() * MaxSpeed).withVelocityY(joystick.getRightY() * MaxSpeed).withRotationalRate(angleVel);
-        })
-      .withName("DriveWithAngle");
+            double angleVel = InvertSystem * rotController.calculate(
+                this.getState().Pose.getRotation().getRadians(), 
+                targetAngle
+            );
+            
+            return alignRequest
+                .withVelocityX(xSupplier.getAsDouble() * MaxSpeed)
+                .withVelocityY(ySupplier.getAsDouble() * MaxSpeed)
+                .withRotationalRate(angleVel);
+        }).withName("DriveWithAngle");
     }
 
     public double getAngleToTarget(Pose2d robotPose, Pose2d targetPose) {
        return targetPose.getTranslation().minus(robotPose.getTranslation()).getAngle().getRadians();
    } 
+    public double getAngle(){
+        return this.getState().Pose.getRotation().getRadians();
+    }
 }

@@ -30,6 +30,10 @@ public class ShotCalculator {
         return instance;
     }
 
+    public static ShotCalculator getInstance() {
+        return instance; 
+    }
+
     /**
      * Data record containing all calculated parameters for a shot.
      */
@@ -50,7 +54,7 @@ public class ShotCalculator {
     static {
 
         //test Values
-        shotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0));
+        shotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0)); // distance, angle
         shotHoodAngleMap.put(1.75, Rotation2d.fromDegrees(21.0));
         shotHoodAngleMap.put(2.15, Rotation2d.fromDegrees(22.0));
         shotHoodAngleMap.put(2.50, Rotation2d.fromDegrees(23.0));
@@ -61,10 +65,10 @@ public class ShotCalculator {
         shotHoodAngleMap.put(4.43, Rotation2d.fromDegrees(30.5));
         shotHoodAngleMap.put(5.28, Rotation2d.fromDegrees(34.0));
 
-        shotFlywheelSpeedMap.put(1.45, 175.0);
+        shotFlywheelSpeedMap.put(1.45, 175.0); //distance RPS
         shotFlywheelSpeedMap.put(5.28, 250.0);
 
-        timeOfFlightMap.put(1.64227, 0.93);
+        timeOfFlightMap.put(1.64227, 0.93); //distance, time
         timeOfFlightMap.put(2.859544, 1.0);
         timeOfFlightMap.put(4.27071, 1.05);
     }

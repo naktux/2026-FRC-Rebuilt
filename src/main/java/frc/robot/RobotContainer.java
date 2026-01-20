@@ -6,20 +6,45 @@ package frc.robot;
 
 import static edu.wpi.first.units.Units.*;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
+import com.pathplanner.lib.util.FlippingUtil;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
 import frc.robot.generated.TunerConstants;
+import frc.robot.subsystems.ClimberSubsystem;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.robot.subsystems.HopperSubsystem;
+import frc.robot.subsystems.IntakeSubsystem;
+import frc.robot.subsystems.SuperStructure;
+import frc.robot.subsystems.HoodShooter.ShooterSubsystem;
+import frc.robot.subsystems.HoodShooter.ShotCalculator;
+import frc.robot.subsystems.SuperStructure.IntakeStates;
+import frc.robot.subsystems.SuperStructure.ShooterStates;
 
 public class RobotContainer {
+    private final ShooterSubsystem m_ShooterSubsystem = new ShooterSubsystem();
+    private final ClimberSubsystem m_ClimberSubsystem = new ClimberSubsystem();
+    private final HopperSubsystem m_HopperSubsystem = new HopperSubsystem();
+    private final IntakeSubsystem m_IntakeSubsystem = new IntakeSubsystem();
+    
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
 
@@ -36,7 +61,10 @@ public class RobotContainer {
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
 
+    private final SuperStructure m_SuperStructure = new SuperStructure(m_IntakeSubsystem, m_ShooterSubsystem, drivetrain, m_ClimberSubsystem, m_HopperSubsystem);
+
     public RobotContainer() {
+        ShotCalculator.getInstance(drivetrain);
         configureBindings();
     }
 
@@ -77,22 +105,67 @@ public class RobotContainer {
         drivetrain.registerTelemetry(logger::telemeterize);
     }
 
-    public Command getAutonomousCommand() {
-        // Simple drive forward auton
-        final var idle = new SwerveRequest.Idle();
-        return Commands.sequence(
-            // Reset our field centric heading to match the robot
-            // facing away from our alliance station wall (0 deg).
-            drivetrain.runOnce(() -> drivetrain.seedFieldCentric(Rotation2d.kZero)),
-            // Then slowly drive forward (away from us) for 5 seconds.
-            drivetrain.applyRequest(() ->
-                drive.withVelocityX(0.5)
-                    .withVelocityY(0)
-                    .withRotationalRate(0)
-            )
-            .withTimeout(5.0),
-            // Finally idle for the rest of auton
-            drivetrain.applyRequest(() -> idle)
-        );
+    private final SendableChooser<Command> m_chooser = new SendableChooser<>();
+    private final Map<positions, Pose2d> waypoints = new HashMap<>();
+    public enum positions {StartLeft, ScoreTopLeft}
+    // 1. Define Waypoints
+    public void generateAutoWaypoints() {
+        waypoints.put(positions.StartLeft, new Pose2d(3.7, 7.5, Rotation2d.fromDegrees(0)));
+        waypoints.put(positions.ScoreTopLeft, new Pose2d(3, 7.4, Rotation2d.fromDegrees(-45)));
+
+
+        if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
+            waypoints.replaceAll((pos, pose) -> FlippingUtil.flipFieldPose(pose));
+        }
     }
+
+
+    // 2. Helper to create a drive command with the error check
+    private Command driveTo(positions pos, double errorMargin) {
+        return drivetrain.DriveToPose(waypoints.get(pos))
+                        .until(() -> drivetrain.getDistanceError() < errorMargin);
+    }
+
+    public Command driveToWithAngle(positions pos, double errorMargin, double angle){
+        return drivetrain.DriveToPoseWithAngle(waypoints.get(pos), angle)
+            .until(() -> drivetrain.getDistanceError() < errorMargin);
+    }
+
+
+    // 3. Setup Chooser (Easily add more here)
+    private void createAutos() {
+        var alliance = DriverStation.getAlliance();
+        Pose2d targetPose = (alliance.isPresent() && alliance.get() == Alliance.Red) 
+                            ? Constants.fieldPoses.redAllianceHub 
+                            : Constants.fieldPoses.blueAllianceHub;
+
+        m_chooser.setDefaultOption("No Auto", new InstantCommand());
+        
+        m_chooser.addOption("move n shoot", new SequentialCommandGroup(
+            drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartLeft))), //seed starting pos
+            driveTo(positions.StartLeft, 1.0),
+            new ParallelCommandGroup(
+                m_SuperStructure.shooterRequest(SuperStructure.ShooterStates.AIMING),
+                driveToWithAngle(positions.ScoreTopLeft, 0.1,drivetrain.getAngleToTarget(drivetrain.getState().Pose, targetPose))
+            ),
+            m_SuperStructure.shooterRequest(SuperStructure.ShooterStates.SHOOTING)
+            // Add more actions like: new IntakeCommand(s_intake)
+        ));
+
+
+        m_chooser.addOption("Auto 2", new SequentialCommandGroup(
+            //nada
+        ));
+
+
+        SmartDashboard.putData(m_chooser);
+    }
+
+
+    public Command getAutonomousCommand() {
+        generateAutoWaypoints();
+        createAutos();
+        return m_chooser.getSelected();
+    }
+
 }
