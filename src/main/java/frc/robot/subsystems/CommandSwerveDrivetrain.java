@@ -12,18 +12,23 @@ import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.VecBuilder;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Notifier;
 import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Subsystem;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-
 import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
 
 /**
@@ -222,6 +227,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     @Override
     public void periodic() {
+        estimatePose();
         /*
          * Periodically try to apply the operator perspective.
          * If we haven't applied the operator perspective before, then we should apply it regardless of DS state.
@@ -300,4 +306,129 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public Optional<Pose2d> samplePoseAt(double timestampSeconds) {
         return super.samplePoseAt(Utils.fpgaToCurrentTime(timestampSeconds));
     }
+
+    // Name all Limelights
+    private static final String[] m_limelightNames = {"limelight"};
+    private double m_lastTagTimestamp = 0;
+
+    public void estimatePose() {
+        for (String llName : m_limelightNames) {
+            processLimelight(llName);
+        }
+        // SmartDashboard.putNumber("Vision/Seconds Since Tag", Timer.getFPGATimestamp() - m_lastTagTimestamp);
+    }
+
+    private void processLimelight(String llName) {
+        // 1. Handle MT1 / Rotation updates during Disabled/Auto
+        if (DriverStation.isDisabled() || DriverStation.isAutonomous()) {
+            LimelightHelpers.PoseEstimate mt1 = LimelightHelpers.getBotPoseEstimate_wpiBlue(llName);
+            if (mt1 != null && LimelightHelpers.getTV(llName)) {
+                m_lastTagTimestamp = Timer.getFPGATimestamp(); 
+                
+                this.addVisionMeasurement(
+                    mt1.pose,
+                    mt1.timestampSeconds,
+                    VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, 0.7));
+            }
+        }
+
+        // 2. Manage Limelight IMU Modes based on robot velocity
+        if (Math.abs(this.getState().Speeds.vxMetersPerSecond) < 1
+            && Math.abs(this.getState().Speeds.vyMetersPerSecond) < 1
+            && Math.abs(this.getState().Speeds.omegaRadiansPerSecond) < Math.PI) {
+            LimelightHelpers.SetIMUMode(llName, 1); // Reseed
+        } else {
+            LimelightHelpers.SetIMUMode(llName, 2); // Normal
+        }
+
+        // 3. Update Robot Orientation for MegaTag2
+        LimelightHelpers.SetRobotOrientation(
+            llName,
+            this.getState().Pose.getRotation().getDegrees(),
+            0, 0, 0, 0, 0);
+
+        // 4. Process MegaTag2 Pose Estimate
+        LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(llName);
+    
+        if (mt2 != null && mt2.tagCount > 0) {
+            m_lastTagTimestamp = Timer.getFPGATimestamp();
+
+            boolean doRejectUpdate = false;
+
+            // Reject if rotating too fast (using 360 deg/s threshold)
+            if (Math.abs(Units.radiansToDegrees(this.getState().Speeds.omegaRadiansPerSecond)) > 360) {
+                doRejectUpdate = true;
+            }
+
+            if (!doRejectUpdate) {
+                this.setVisionMeasurementStdDevs(VecBuilder.fill(.7, .7, Double.MAX_VALUE));
+                this.addVisionMeasurement(mt2.pose, mt2.timestampSeconds);
+            }
+        }
+    }
+
+    public double getTimeSinceLastTagSeen() {
+        return Timer.getFPGATimestamp() - m_lastTagTimestamp; //seconds
+    }
+
+    private PIDController rotController = new PIDController(4, 0, 0);
+    private PIDController xYvController = new PIDController(4, 0, 0);
+    private int InvertSystem = -1; //change as needed (-1 is inverted)
+
+
+    public double getDistanceError(){
+        return Math.abs(xYvController.getError());
+    }
+
+    public double getRotationalError(){
+        return Math.abs(rotController.getError()); //Radians
+    }
+
+     public Command DriveToPose(Pose2d targetPose) {
+       xYvController.calculate(Double.MAX_VALUE,0); //Check Distance doesn't instantly give 0
+       rotController.calculate(Double.MAX_VALUE ,0); //Check Rotation doesn't instantly give 0
+       rotController.enableContinuousInput(0, 2*Math.PI);
+       xYvController.setTolerance(0.1,0); // Distance & Velocity
+       SwerveRequest.FieldCentric alignRequest = new SwerveRequest.FieldCentric();
+       return applyRequest(() -> {
+           double distanceError = targetPose.getTranslation().getDistance(this.getState().Pose.getTranslation());
+           double velocity = InvertSystem*xYvController.calculate(distanceError,0);
+           double angle = (targetPose.getTranslation().minus(this.getState().Pose.getTranslation())).getAngle().getRadians();
+           double angleVel = InvertSystem*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetPose.getRotation().getRadians());
+           return alignRequest.withVelocityX(Math.cos(angle)*velocity).withVelocityY(Math.sin(angle)*velocity).withRotationalRate(angleVel);
+       })
+       .withName("DriveToPose");
+   }
+
+    public Command DriveToPoseWithAngle(Pose2d targetPose, double targetAngle) {
+        xYvController.calculate(Double.MAX_VALUE,0); //Check Distance doesn't instantly give 0
+        rotController.calculate(Double.MAX_VALUE ,0); //Check Rotation doesn't instantly give 0
+        rotController.enableContinuousInput(0, 2*Math.PI);
+        xYvController.setTolerance(0.1,0); // Distance & Velocity
+        SwerveRequest.FieldCentric alignRequest = new SwerveRequest.FieldCentric();
+        return applyRequest(() -> {
+            double distanceError = targetPose.getTranslation().getDistance(this.getState().Pose.getTranslation());
+            double velocity = InvertSystem*xYvController.calculate(distanceError,0);
+            double angle = (targetPose.getTranslation().minus(this.getState().Pose.getTranslation())).getAngle().getRadians();
+            double angleVel = InvertSystem*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetAngle);
+            return alignRequest.withVelocityX(Math.cos(angle)*velocity).withVelocityY(Math.sin(angle)*velocity).withRotationalRate(angleVel);
+        })
+        .withName("DriveToPoseWithAngle");
+    }
+
+    public Command DriveWithAngle(double targetAngle, CommandXboxController joystick, double MaxSpeed) {
+        rotController.calculate(Double.MAX_VALUE ,0); //Check Rotation doesn't instantly give 0
+        //target Angle is in Radians relative to WPILIB blue origin
+        rotController.enableContinuousInput(0, 2*Math.PI);
+        SwerveRequest.FieldCentric alignRequest = new SwerveRequest.FieldCentric();
+        return applyRequest(() -> {
+            double angleVel = InvertSystem*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetAngle);
+            return alignRequest.withVelocityX(joystick.getLeftY() * MaxSpeed).withVelocityY(joystick.getRightY() * MaxSpeed).withRotationalRate(angleVel);
+        })
+      .withName("DriveWithAngle");
+    }
+
+    public double getAngleToTarget(Pose2d robotPose, Pose2d targetPose) {
+       return targetPose.getTranslation().minus(robotPose.getTranslation()).getAngle().getRadians();
+   } 
 }
