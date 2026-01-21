@@ -3,6 +3,7 @@ package frc.robot.subsystems.HoodShooter;
 import com.ctre.phoenix6.configs.CANrangeConfiguration;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.StrictFollower;
@@ -10,6 +11,7 @@ import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.CANrange;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.math.util.Units;
@@ -75,8 +77,8 @@ public class ShooterSubsystem extends SubsystemBase {
 
         // Configure Followers: Using the boolean parameter to oppose leader direction
         // This is cleaner than manual inversion configs for followers
-        shooterCenterMotor.setControl(new StrictFollower(shooterLeftMotor.getDeviceID()));
-        shooterRightMotor.setControl(new StrictFollower(shooterLeftMotor.getDeviceID()));
+        shooterCenterMotor.setControl(new Follower(shooterLeftMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+        shooterRightMotor.setControl(new Follower(shooterLeftMotor.getDeviceID(),MotorAlignmentValue.Opposed));
 
         /* --- Hood Pivot Config (Position) --- */
         var pivotConfig = new TalonFXConfiguration();
@@ -176,6 +178,7 @@ public class ShooterSubsystem extends SubsystemBase {
         SmartDashboard.putNumber("Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble()*360);
         SmartDashboard.putNumber("Left CANRange Distance", leftCANrange.getDistance().getValueAsDouble());
         SmartDashboard.putNumber("Right CANRange Distance", rightCANrange.getDistance().getValueAsDouble());
+        
         if (leftCANrange.getIsDetected().refresh().getValue() || rightCANrange.getIsDetected().refresh().getValue()) {
             m_lastDetectedTime = Timer.getFPGATimestamp();
         }
@@ -224,6 +227,7 @@ public class ShooterSubsystem extends SubsystemBase {
 
             case IDLE:
                 command = runOnce(()->{
+                    setHoodPosition(10/360, 0.1);
                     stopFeeder();
                     setShooterSpeeds(30, 30);
                 });
