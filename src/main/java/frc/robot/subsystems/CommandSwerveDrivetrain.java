@@ -349,6 +349,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             this.getState().Pose.getRotation().getDegrees(),
             0, 0, 0, 0, 0);
 
+        LimelightHelpers.setCameraPose_RobotSpace(llName, 0.33401,0 ,0.45578 , 0,25,0 );
+
         // 4. Process MegaTag2 Pose Estimate
         LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(llName);
     
@@ -358,7 +360,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             boolean doRejectUpdate = false;
 
             // Reject if rotating too fast (using 360 deg/s threshold)
-            if (Math.abs(Units.radiansToDegrees(this.getState().Speeds.omegaRadiansPerSecond)) > 360) {
+            if (Math.abs(Units.radiansToDegrees(this.getState().Speeds.omegaRadiansPerSecond)) > 360) { 
                 doRejectUpdate = true;
             }
 
