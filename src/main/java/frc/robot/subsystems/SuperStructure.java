@@ -18,7 +18,6 @@ public class SuperStructure extends SubsystemBase{
         SHOOTING,
         TEST,
         IDLE,
-        PASSING,
         REZERO
     }
 
@@ -92,9 +91,7 @@ public class SuperStructure extends SubsystemBase{
         // Determine the logical state first  (Home and Idle do nothing to position)
         boolean isActionState = (requestedState == ShooterStates.AIMING || 
                                 requestedState == ShooterStates.SHOOTING || 
-                                requestedState == ShooterStates.TEST ||
-                                requestedState == ShooterStates.PASSING);
-
+                                requestedState == ShooterStates.TEST);
         boolean isIntakeSafe = (intakeState != IntakeStates.START_POS && intakeState != IntakeStates.HOME);
 
         //Assign the final result to a new variable

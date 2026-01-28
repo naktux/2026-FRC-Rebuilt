@@ -238,13 +238,6 @@ public class ShooterSubsystem extends SubsystemBase {
                 });
                 break;
 
-            case PASSING:
-                command = run(()->{
-                    setHoodPosition(20); //find a good passing angke
-                    setShooterSpeeds(50, 50); //whatever speed is good
-                    setFeederVelocity(80);
-                });
-
             case IDLE:
                 command = runOnce(()->{
                     setHoodPosition(10/360);
