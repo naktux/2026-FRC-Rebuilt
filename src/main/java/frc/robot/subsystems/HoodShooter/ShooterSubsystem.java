@@ -1,5 +1,7 @@
 package frc.robot.subsystems.HoodShooter;
 
+import java.util.stream.IntStream;
+
 import com.ctre.phoenix6.configs.CANrangeConfiguration;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
@@ -14,11 +16,14 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants;
 import frc.robot.subsystems.SuperStructure;
 
@@ -43,6 +48,8 @@ public class ShooterSubsystem extends SubsystemBase {
     private final MotionMagicVoltage m_motionMagic = new MotionMagicVoltage(0).withEnableFOC(true);
     private final PositionVoltage m_positionVoltage = new PositionVoltage(0).withEnableFOC(true);
     private final double MOTION_MAGIC_THRESHOLD = 0.1;
+
+    private final Debouncer m_currentDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising);
 
 
     public ShooterSubsystem() {
@@ -147,6 +154,14 @@ public class ShooterSubsystem extends SubsystemBase {
         }
     }
 
+    public void driveHoodVoltage(double voltage){
+        hoodPivotMotor.setVoltage(voltage);
+    }
+
+    public void resetHoodEncoder(){
+        hoodPivotMotor.setPosition(0);
+    }
+
     public void setFeederVelocity(double rps) {
         feederMotor.setControl(m_velocityRequest.withVelocity(rps));
     }
@@ -170,6 +185,7 @@ public class ShooterSubsystem extends SubsystemBase {
         return Timer.getFPGATimestamp() - m_lastDetectedTime;
     }
 
+
     private double m_lastDetectedTime = Timer.getFPGATimestamp();
 
     @Override
@@ -183,6 +199,10 @@ public class ShooterSubsystem extends SubsystemBase {
             m_lastDetectedTime = Timer.getFPGATimestamp();
         }
         super.periodic();
+    }
+
+    public boolean atState(){
+        return (Math.abs(hoodPivotMotor.getClosedLoopError().refresh().getValueAsDouble()) < 3.0);
     }
 
     public Command setState(SuperStructure.ShooterStates state){
@@ -233,9 +253,20 @@ public class ShooterSubsystem extends SubsystemBase {
                 });
                 break;
 
+            case REZERO:
+                command = new SequentialCommandGroup(
+                    startRun(() -> m_currentDebouncer.calculate(false), 
+                    ()->{
+                        driveHoodVoltage(2);
+                    }).until(()-> m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20)&& hoodPivotMotor.getVelocity().getValueAsDouble() < 0.05),
+
+                    startRun(() -> resetHoodEncoder(), () -> setHoodPosition(10.0/360.0, 0.1))
+                );
+                break;
+
             default: //home
                 command = run(()->{
-                    setHoodPosition(10/360, 0.1);
+                    setHoodPosition(10.0/360.0, 0.1);
                     stopShooter();
                     stopFeeder();
                 });

@@ -18,7 +18,8 @@ public class SuperStructure extends SubsystemBase{
         SHOOTING,
         TEST,
         IDLE,
-        PASSING
+        PASSING,
+        REZERO
     }
 
     public enum HopperStates{
@@ -102,7 +103,13 @@ public class SuperStructure extends SubsystemBase{
                                         : requestedState;
 
         //Update the class member
-        this.shooterState = finalState;
+        if (this.shooterState == ShooterStates.REZERO){
+            if (m_shooter.atState()){
+                this.shooterState = finalState;
+            }
+        } else{
+            this.shooterState = finalState;
+        } 
         return runOnce(() -> m_shooter.setState(finalState));
     }
 

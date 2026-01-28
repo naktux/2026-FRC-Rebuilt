@@ -65,8 +65,8 @@ public class ShotCalculator {
         shotHoodAngleMap.put(4.43, Rotation2d.fromDegrees(30.5));
         shotHoodAngleMap.put(5.28, Rotation2d.fromDegrees(34.0));
 
-        shotFlywheelSpeedMap.put(1.45, 175.0); //distance RPS
-        shotFlywheelSpeedMap.put(5.28, 250.0);
+        shotFlywheelSpeedMap.put(1.45, 75.0); //distance RPS
+        shotFlywheelSpeedMap.put(5.28, 95.0);
 
         timeOfFlightMap.put(1.64227, 0.93); //distance, time
         timeOfFlightMap.put(2.859544, 1.0);
