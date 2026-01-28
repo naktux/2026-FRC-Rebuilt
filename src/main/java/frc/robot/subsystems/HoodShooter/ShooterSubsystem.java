@@ -138,7 +138,7 @@ public class ShooterSubsystem extends SubsystemBase {
      * Set Hood Position
      * @param rotations Target position in rotations
      */
-    public void setHoodPosition(double targetRotations, double targetVelocity) {
+    public void setHoodPosition(double targetRotations) {
         double currentPosition = hoodPivotMotor.getPosition().getValueAsDouble();
         double error = Math.abs(targetRotations - currentPosition);
 
@@ -149,8 +149,7 @@ public class ShooterSubsystem extends SubsystemBase {
         } else {
             // USE POSITION VOLTAGE for small, high-frequency tracking elinating trailing lag
             hoodPivotMotor.setControl(m_positionVoltage
-                .withPosition(targetRotations)
-                .withVelocity(targetVelocity)); 
+                .withPosition(targetRotations)); 
         }
     }
 
@@ -198,6 +197,7 @@ public class ShooterSubsystem extends SubsystemBase {
         if (leftCANrange.getIsDetected().refresh().getValue() || rightCANrange.getIsDetected().refresh().getValue()) {
             m_lastDetectedTime = Timer.getFPGATimestamp();
         }
+        ShotCalculator.getInstance().clearShootingParameters(); //Clear params every 20ms
         super.periodic();
     }
 
@@ -211,7 +211,7 @@ public class ShooterSubsystem extends SubsystemBase {
             case AIMING:
                 command = run(()->{
                     var params = ShotCalculator.getInstance().getParameters();
-                    setHoodPosition(params.hoodAngle(), params.targetHoodVelocity());
+                    setHoodPosition(params.hoodAngle());
                     setShooterSpeeds(params.flywheelSpeed(), params.flywheelSpeed());
                     stopFeeder();
                 });
@@ -222,7 +222,7 @@ public class ShooterSubsystem extends SubsystemBase {
                     double testRPS = SmartDashboard.getNumber("Input RPS", 0);
                     double testAngle = SmartDashboard.getNumber("Input Pivot Angle", 10);
                     Boolean runFeeder = SmartDashboard.getBoolean("activate feeder?", false);
-                    setHoodPosition(testAngle, 0.05);
+                    setHoodPosition(testAngle);
                     setShooterSpeeds(testRPS, testRPS);
                     setFeederVelocity((runFeeder) ? 80 : 0);
                     
@@ -232,7 +232,7 @@ public class ShooterSubsystem extends SubsystemBase {
             case SHOOTING:
                 command = run(()->{
                     var params = ShotCalculator.getInstance().getParameters();
-                    setHoodPosition(params.hoodAngle(), params.targetHoodVelocity());
+                    setHoodPosition(params.hoodAngle());
                     setShooterSpeeds(params.flywheelSpeed(), params.flywheelSpeed());
                     setFeederVelocity(80);
                 });
@@ -240,14 +240,14 @@ public class ShooterSubsystem extends SubsystemBase {
 
             case PASSING:
                 command = run(()->{
-                    setHoodPosition(20, 0.1); //find a good passing angke
+                    setHoodPosition(20); //find a good passing angke
                     setShooterSpeeds(50, 50); //whatever speed is good
                     setFeederVelocity(80);
                 });
 
             case IDLE:
                 command = runOnce(()->{
-                    setHoodPosition(10/360, 0.1);
+                    setHoodPosition(10/360);
                     stopFeeder();
                     setShooterSpeeds(30, 30);
                 });
@@ -260,13 +260,13 @@ public class ShooterSubsystem extends SubsystemBase {
                         driveHoodVoltage(2);
                     }).until(()-> m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20)&& hoodPivotMotor.getVelocity().getValueAsDouble() < 0.05),
 
-                    startRun(() -> resetHoodEncoder(), () -> setHoodPosition(10.0/360.0, 0.1))
+                    startRun(() -> resetHoodEncoder(), () -> setHoodPosition(10.0/360))
                 );
                 break;
 
             default: //home
                 command = run(()->{
-                    setHoodPosition(10.0/360.0, 0.1);
+                    setHoodPosition(10.0/360.0);
                     stopShooter();
                     stopFeeder();
                 });
