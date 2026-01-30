@@ -45,7 +45,8 @@ public class ShotCalculator {
         double hoodAngle,
         double flywheelSpeed,
         double lookaheadDistance,
-        double robotHeadingRadians // Field-relative angle in radians
+        double robotHeadingRadians, // Field-relative angle in radians
+        boolean isPassing
     ) {}
 
     private static final InterpolatingTreeMap<Double, Rotation2d> passingShotHoodAngleMap = 
@@ -199,7 +200,8 @@ public class ShotCalculator {
             hoodAngle,
             flywheelSpeed,
             lookaheadDistance,
-            robotHeadingRadians
+            robotHeadingRadians,
+            isPastTrench
         );
 
         return latestParameters;

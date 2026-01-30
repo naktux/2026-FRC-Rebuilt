@@ -22,7 +22,7 @@ public class ClimberSubsystem extends SubsystemBase{
 
 
     public ClimberSubsystem(){
-        climberMotor = new TalonFX(Constants.CANID.climber);
+        climberMotor = new TalonFX(Constants.CANID.climber,Constants.CANivore);
 
         var climberMotorConfig = new TalonFXConfiguration();
         climberMotorConfig.CurrentLimits.StatorCurrentLimit = 80;

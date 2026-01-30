@@ -53,14 +53,14 @@ public class ShooterSubsystem extends SubsystemBase {
 
 
     public ShooterSubsystem() {
-        shooterLeftMotor = new TalonFX(Constants.CANID.shooterLeft);
-        shooterCenterMotor = new TalonFX(Constants.CANID.shooterMiddle);
-        shooterRightMotor = new TalonFX(Constants.CANID.shooterRight);
-        backspinMotor = new TalonFX(Constants.CANID.shooterBackSpin);
-        feederMotor = new TalonFX(Constants.CANID.shooterFeed);
-        hoodPivotMotor = new TalonFX(Constants.CANID.shooterHoodPivot);
-        leftCANrange = new CANrange(Constants.CANID.leftCANrange);
-        rightCANrange = new CANrange(Constants.CANID.rightCANrange);
+        shooterLeftMotor = new TalonFX(Constants.CANID.shooterLeft,Constants.CANivore);
+        shooterCenterMotor = new TalonFX(Constants.CANID.shooterMiddle,Constants.CANivore);
+        shooterRightMotor = new TalonFX(Constants.CANID.shooterRight,Constants.CANivore);
+        backspinMotor = new TalonFX(Constants.CANID.shooterBackSpin,Constants.CANivore);
+        feederMotor = new TalonFX(Constants.CANID.shooterFeed,Constants.CANivore);
+        hoodPivotMotor = new TalonFX(Constants.CANID.shooterHoodPivot,Constants.CANivore);
+        leftCANrange = new CANrange(Constants.CANID.leftCANrange,Constants.CANivore);
+        rightCANrange = new CANrange(Constants.CANID.rightCANrange,Constants.CANivore);
 
         /* --- Flywheel Configuration (Left, Center, Right, Backspin) --- */
         var flywheelConfig = new TalonFXConfiguration();

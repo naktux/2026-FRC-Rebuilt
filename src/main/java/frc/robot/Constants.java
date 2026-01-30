@@ -37,7 +37,11 @@ public class Constants {
 
         public static final int leftCANrange = 26;
         public static final int rightCANrange = 27;
+
+        public static final int CANdle = 28;
     }
+
+    public static final String CANivore = "CANivore";
     
     public static Transform3d robotToShooter = new Transform3d(0.2286,0.0, 0.3937, Rotation3d.kZero);
 
