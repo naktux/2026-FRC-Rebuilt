@@ -188,7 +188,7 @@ public class ShotCalculator {
         double robotHeadingRadians = targetAngle.getRadians();
 
         // Interpolate based on the distance to that virtual target
-        double hoodAngle = currentShotHoodAngleMap.get(lookaheadDistance).getRadians();
+        double hoodAngle = currentShotHoodAngleMap.get(lookaheadDistance).getDegrees();
         double flywheelSpeed = currentShotFlywheelSpeedMap.get(lookaheadDistance);
 
         //Calculate Target Hood Velocity (Rate of change)

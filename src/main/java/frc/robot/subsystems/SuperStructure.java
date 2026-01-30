@@ -44,7 +44,10 @@ public class SuperStructure extends SubsystemBase{
 
     public enum ClimbStates{
         HOME,
-        CLIMB
+        EXTENDED,
+        RETRACTED,
+        REZERO,
+        TEST
     }
 
 

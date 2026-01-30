@@ -1,5 +1,109 @@
 package frc.robot.subsystems;
 
-public class ClimberSubsystem {
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
+
+import edu.wpi.first.math.filter.Debouncer;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants;
+
+public class ClimberSubsystem extends SubsystemBase{
+
+    private final TalonFX climberMotor;
+    private final MotionMagicVoltage m_motionMagic = new MotionMagicVoltage(0).withEnableFOC(true);
+    private final Debouncer m_currentDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising);
+
+
+
+    public ClimberSubsystem(){
+        climberMotor = new TalonFX(Constants.CANID.climber);
+
+        var climberMotorConfig = new TalonFXConfiguration();
+        climberMotorConfig.CurrentLimits.StatorCurrentLimit = 80;
+        climberMotorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+        climberMotorConfig.CurrentLimits.SupplyCurrentLimit = 60;
+        climberMotorConfig.Feedback.SensorToMechanismRatio = 4.0*4.0*(40.0/30.0);
+        climberMotorConfig.Slot0.kS = 0.25;
+        climberMotorConfig.Slot0.kV = 0.125;
+        climberMotorConfig.Slot0.kP = 5;
+        climberMotorConfig.Slot0.kI = 0;
+        climberMotorConfig.Slot0.kD = 0.05;
+        climberMotorConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive; //figure out which way u wrapped the rope
+        climberMotorConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        climberMotor.getConfigurator().apply(climberMotorConfig);
+        
+    }
+
+    public void setPosition(double rotations){
+        climberMotor.setControl(m_motionMagic.withPosition(rotations));
+    }
+
+    public void stopMotor(){
+        climberMotor.stopMotor();
+    }
+
+     public void driveClimberVoltage(double voltage){
+        climberMotor.setVoltage(voltage);
+    }
+
+    public void resetClimberEncoder(){
+        climberMotor.setPosition(0);
+    }
+
+    @Override
+    public void periodic(){
+        SmartDashboard.putNumber("climberRotations", climberMotor.getPosition().getValueAsDouble());
+    }
+
+    public Command setState(SuperStructure.ClimbStates states){
+        Command command = null;
+        switch (states){
+            case EXTENDED:
+            command = run (()-> {
+                setPosition(4.2);//10" extension 3/4" dia (4.2 rotations) set to whatever encoder says for extended
+            });
+            break;
+
+            case RETRACTED:
+            command = run(()->{
+                setPosition(0.2);
+            });
+            break;
+
+            case REZERO:
+            command = new SequentialCommandGroup(
+
+                startEnd(() -> m_currentDebouncer.calculate(false),
+                () -> driveClimberVoltage(2)
+                ).until(()-> m_currentDebouncer.calculate(climberMotor.getStatorCurrent().getValueAsDouble() > 20)&& climberMotor.getVelocity().getValueAsDouble() < 0.1),
+                runOnce(() -> resetClimberEncoder()),
+                run(() -> setPosition(0.2))
+            );
+            break;
+
+            case TEST:
+            command = run(() -> {
+                Double testPos = SmartDashboard.getNumber("test Pos (rotations)", 0.2);
+                setPosition(testPos);
+            });
+            break;
+
+            default://sarting config
+            command = run(()->{
+                setPosition(0.2);
+                stopMotor();
+            });
+        }
+        return command;
+
+    }
+
+
     
 }

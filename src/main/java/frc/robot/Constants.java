@@ -39,7 +39,7 @@ public class Constants {
         public static final int rightCANrange = 27;
     }
     
-    public static Transform3d robotToShooter = new Transform3d(-0.19685, 0.0, 0.44, Rotation3d.kZero);
+    public static Transform3d robotToShooter = new Transform3d(0.2286,0.0, 0.3937, Rotation3d.kZero);
 
     public class fieldPoses{
         public static final Pose2d blueAllianceHub = new Pose2d(

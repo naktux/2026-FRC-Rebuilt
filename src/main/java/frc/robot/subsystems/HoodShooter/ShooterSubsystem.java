@@ -96,16 +96,18 @@ public class ShooterSubsystem extends SubsystemBase {
         pivotConfig.MotionMagic.MotionMagicAcceleration = 100; 
 
         // Gear Ratio: (48/12) * (160/10) = 4 * 16 = 64:1
-        pivotConfig.Feedback.SensorToMechanismRatio = (48.0 / 12.0 * 160.0 / 10.0);
+        pivotConfig.Feedback.SensorToMechanismRatio = ((48.0 / 12.0) * (160.0 / 10.0));
 
         pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 45.0 / 360.0; // 45 degrees
         pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
         pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = 0.0; // 0 degrees
         pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
         
-        pivotConfig.Slot0.kP = 12.0; 
-        pivotConfig.Slot0.kS = 0.2;  
-        pivotConfig.Slot0.kV = 0.12; 
+        pivotConfig.Slot0.kS = 0.25; 
+        pivotConfig.Slot0.kV = (0.12*64); //64:1 ratio and 0.12 kV  
+        pivotConfig.Slot0.kP = 20; 
+        pivotConfig.Slot0.kI = 0;
+        pivotConfig.Slot0.kD = 0.2;
 
         hoodPivotMotor.getConfigurator().apply(pivotConfig);
 
@@ -136,9 +138,10 @@ public class ShooterSubsystem extends SubsystemBase {
 
     /**
      * Set Hood Position
-     * @param rotations Target position in rotations
+     * @param rotations Target position in degrees
      */
     public void setHoodPosition(double targetRotations) {
+        targetRotations = targetRotations/360;
         double currentPosition = hoodPivotMotor.getPosition().getValueAsDouble();
         double error = Math.abs(targetRotations - currentPosition);
 
@@ -170,7 +173,7 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     public void stopShooter(){
-        shooterLeftMotor.setControl(m_velocityRequest.withVelocity(0));
+        shooterLeftMotor.stopMotor();
     }
 
     public void stopAll() {
@@ -184,13 +187,18 @@ public class ShooterSubsystem extends SubsystemBase {
         return Timer.getFPGATimestamp() - m_lastDetectedTime;
     }
 
+    public void setSoftLimits(boolean active){
+        hoodPivotMotor.getConfigurator().apply(new TalonFXConfiguration().SoftwareLimitSwitch.withForwardSoftLimitEnable(active));     
+        hoodPivotMotor.getConfigurator().apply(new TalonFXConfiguration().SoftwareLimitSwitch.withReverseSoftLimitEnable(active));     
+    }
+
 
     private double m_lastDetectedTime = Timer.getFPGATimestamp();
 
     @Override
     public void periodic() {
         SmartDashboard.putNumber("Shooter Vel RPS", shooterLeftMotor.getVelocity().getValueAsDouble());
-        SmartDashboard.putNumber("Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble()*360);
+        SmartDashboard.putNumber("Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble());
         SmartDashboard.putNumber("Left CANRange Distance", leftCANrange.getDistance().getValueAsDouble());
         SmartDashboard.putNumber("Right CANRange Distance", rightCANrange.getDistance().getValueAsDouble());
         
@@ -240,7 +248,7 @@ public class ShooterSubsystem extends SubsystemBase {
 
             case IDLE:
                 command = runOnce(()->{
-                    setHoodPosition(10/360);
+                    setHoodPosition(10);
                     stopFeeder();
                     setShooterSpeeds(30, 30);
                 });
@@ -251,15 +259,17 @@ public class ShooterSubsystem extends SubsystemBase {
                     startRun(() -> m_currentDebouncer.calculate(false), 
                     ()->{
                         driveHoodVoltage(2);
-                    }).until(()-> m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20)&& hoodPivotMotor.getVelocity().getValueAsDouble() < 0.05),
+                    }).until(()-> m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20)&& hoodPivotMotor.getVelocity().getValueAsDouble() < 0.05)
+                    .beforeStarting(() -> setSoftLimits(false)),
 
-                    startRun(() -> resetHoodEncoder(), () -> setHoodPosition(10.0/360))
+                    runOnce(() -> setSoftLimits(true)),
+                    startRun(() -> resetHoodEncoder(), () -> setHoodPosition(10.0))
                 );
                 break;
 
             default: //home
                 command = run(()->{
-                    setHoodPosition(10.0/360.0);
+                    setHoodPosition(10.0);
                     stopShooter();
                     stopFeeder();
                 });
