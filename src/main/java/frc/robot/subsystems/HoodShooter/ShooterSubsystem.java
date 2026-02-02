@@ -141,7 +141,7 @@ public class ShooterSubsystem extends SubsystemBase {
      * @param rotations Target position in degrees
      */
     public void setHoodPosition(double targetRotations) {
-        targetRotations = targetRotations/360;
+        targetRotations = Units.degreesToRotations(targetRotations);
         double currentPosition = hoodPivotMotor.getPosition().getValueAsDouble();
         double error = Math.abs(targetRotations - currentPosition);
 
