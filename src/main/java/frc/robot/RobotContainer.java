@@ -101,25 +101,17 @@ public class RobotContainer {
         joystick.start().whileTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         //REZERO Gyro
 
-        joystick.b().onTrue(m_SuperStructure.shooterRequest(ShooterStates.TEST).alongWith(m_SuperStructure.climbRequest(ClimbStates.TEST)));
+        joystick.b().onTrue(m_ShooterSubsystem.setState(ShooterStates.TEST).alongWith(m_ClimberSubsystem.setState(ClimbStates.TEST)));
 
 
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED))
         .onFalse(m_SuperStructure.hopperRequest(HopperStates.OFF));
 
         // Aiming
-        Command aiming = new ParallelCommandGroup(
-            m_SuperStructure.shooterRequest(ShooterStates.AIMING),
-            m_SuperStructure.hopperRequest(HopperStates.OFF),
-            m_SuperStructure.driveRequest(DriveStates.AIMING, () -> joystick.getLeftX(), () -> joystick.getLeftY(), MaxSpeed)
-        );
+        Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING,() -> joystick.getLeftX(), () -> joystick.getLeftY(), MaxSpeed);
 
         // Shooting
-        Command shooting = new ParallelCommandGroup(
-            m_SuperStructure.shooterRequest(ShooterStates.SHOOTING),
-            m_SuperStructure.hopperRequest(HopperStates.FEED),
-            m_SuperStructure.driveRequest(DriveStates.AIMING, () -> joystick.getLeftX(), () -> joystick.getLeftY(), MaxSpeed)
-        );
+        Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING,  () -> joystick.getLeftX(), () -> joystick.getLeftY(), MaxSpeed);
 
         joystick.leftTrigger()
             .and(joystick.rightTrigger().negate())
@@ -137,14 +129,9 @@ public class RobotContainer {
         );
 
         joystick.leftBumper().whileTrue(
-            new ParallelCommandGroup(
-            m_SuperStructure.intakeRollerRequest(IntakeRollerState.INTAKE_ACTIVE),
-            m_SuperStructure.hopperRequest(HopperStates.FEED)
-            )).onFalse(
-            new ParallelCommandGroup(
-                m_SuperStructure.intakeRollerRequest(IntakeRollerState.INTAKE_OFF),
-                m_SuperStructure.hopperRequest(HopperStates.OFF)
-            )
+                m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE,HopperStates.FEED)
+            ).onFalse(
+                m_SuperStructure.intaking(IntakeRollerState.INTAKE_OFF,HopperStates.OFF)
         );
 
         joystick.povRight().or(joystick.povUp()).onTrue(

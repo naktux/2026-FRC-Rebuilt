@@ -10,6 +10,7 @@ import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import edu.wpi.first.wpilibj2.command.Commands.*;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.HoodShooter.ShooterSubsystem;
@@ -174,6 +175,21 @@ public class SuperStructure extends SubsystemBase{
             m_shooter.setState(ShooterStates.IDLE);
             updateLED();
         });
+    }
+
+    public Command firingCommand(ShooterStates shooterStateInput, HopperStates hopperStateInput, DriveStates driveStateInput, DoubleSupplier x, DoubleSupplier y, double maxSpeed){
+        return new ParallelCommandGroup(
+            shooterRequest(shooterStateInput),
+            hopperRequest(hopperStateInput),
+            driveRequest(driveStateInput, x, y, maxSpeed)
+        );
+    }
+
+    public Command intaking(IntakeRollerState rollerStateInput, HopperStates hopperStateInput){
+        return new ParallelCommandGroup(
+            intakeRollerRequest(rollerStateInput),
+            hopperRequest(hopperStateInput)
+        );
     }
 
     public boolean readyToShoot(){
