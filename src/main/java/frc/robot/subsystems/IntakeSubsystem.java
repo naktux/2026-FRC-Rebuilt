@@ -9,6 +9,7 @@ import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
@@ -47,9 +48,6 @@ public class IntakeSubsystem {
         cancoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
         // cancoderConfig.MagnetSensor.AbsoluteSensorRange = AbsoluteSensorRangeValu
 
-        cancoderConfig.MagnetSensor.FusedCANcoder = true; 
-        cancoderConfig.MagnetSensor.FusedCANcoderID = intakePivotMotor.getDeviceID(); 
-
         intakePivotCANcoder.getConfigurator().apply(cancoderConfig);
 
         // Intake pivot configuration
@@ -62,6 +60,8 @@ public class IntakeSubsystem {
 
         // Gear Ratio: 63:1 = 9/1*48/24*42/12 
         pivotConfig.Feedback.SensorToMechanismRatio = 63;
+        pivotConfig.Feedback.FeedbackRemoteSensorID = intakePivotCANcoder.getDeviceID();
+        pivotConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.FusedCANcoder;
 
         pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 80.0 / 360.0; // degrees
         pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
@@ -93,8 +93,6 @@ public class IntakeSubsystem {
         }
     }
 
-    public void setTimer (double )
-
     public void setRollerVelocity (double rps){
         intakeRollerMotor.setControl(m_velocityRequest.withVelocity(rps));
     }
@@ -106,7 +104,7 @@ public class IntakeSubsystem {
     public Command setState (SuperStructure.IntakeStates state){
         Command command;
         switch(state){
-            case INTAKE_DEPLOYED: 
+            case INTAKE_DEPLOYED:
                 command = runOnce(()->{
                     setIntakePosition(70);
                     stopRoller(); 
