@@ -134,7 +134,9 @@ public class SuperStructure extends SubsystemBase{
     }
 
     public boolean readyToShoot(){
-        if (m_shooter.atState() && m_drive.getRotationalError() < Units.degreesToRadians(5) && m_drive.getTimeSinceLastTagSeen()<0.1){
+        if (m_shooter.atState() 
+        && m_drive.getRotationalError() < Units.degreesToRadians(5) 
+        && m_drive.getTimeSinceLastTagSeen()<0.1){
             return true;
         } else{
             return false;
