@@ -21,9 +21,11 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
@@ -37,6 +39,9 @@ import frc.robot.subsystems.LEDSubsystem;
 import frc.robot.subsystems.SuperStructure;
 import frc.robot.subsystems.HoodShooter.ShooterSubsystem;
 import frc.robot.subsystems.HoodShooter.ShotCalculator;
+import frc.robot.subsystems.SuperStructure.ClimbStates;
+import frc.robot.subsystems.SuperStructure.DriveStates;
+import frc.robot.subsystems.SuperStructure.HopperStates;
 import frc.robot.subsystems.SuperStructure.IntakeStates;
 import frc.robot.subsystems.SuperStructure.ShooterStates;
 
@@ -66,11 +71,12 @@ public class RobotContainer {
     private final SuperStructure m_SuperStructure = new SuperStructure(m_IntakeSubsystem, m_ShooterSubsystem, drivetrain, m_ClimberSubsystem, m_HopperSubsystem, m_LedSubsystem);
 
     public RobotContainer() {
+        // m_SuperStructure.intakeRequest(IntakeStates.HOME); //Uncomment WHEN everything is configured
         ShotCalculator.getInstance(drivetrain);
         configureBindings();
     }
 
-    private void configureBindings() {
+    private void configureBindings(){
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
         drivetrain.setDefaultCommand(
@@ -89,10 +95,54 @@ public class RobotContainer {
             drivetrain.applyRequest(() -> idle).ignoringDisable(true)
         );
 
-        joystick.a().whileTrue(drivetrain.applyRequest(() -> brake));
-        joystick.b().whileTrue(drivetrain.applyRequest(() ->
-            point.withModuleDirection(new Rotation2d(-joystick.getLeftY(), -joystick.getLeftX()))
+        joystick.a().whileTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
+        //REZERO Gyro
+
+        joystick.b().onTrue(m_SuperStructure.shooterRequest(ShooterStates.TEST));
+
+
+        joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED))
+        .onFalse(m_SuperStructure.hopperRequest(HopperStates.OFF));
+
+        //Aim
+        joystick.rightTrigger().whileTrue(
+            new ParallelCommandGroup( 
+                m_SuperStructure.shooterRequest(ShooterStates.AIMING),
+                m_SuperStructure.driveRequest(DriveStates.AIMING,() -> joystick.getLeftX(),() -> joystick.getLeftY(), MaxSpeed)
+            ).repeatedly())
+        .onFalse(
+            new ParallelCommandGroup(
+                m_SuperStructure.shooterRequest(ShooterStates.IDLE),
+                m_SuperStructure.driveRequest(DriveStates.FIELD, null, null, MaxSpeed)));
+
+
+        //Shoot
+        joystick.rightBumper().whileTrue(
+            new ParallelCommandGroup(
+                m_SuperStructure.hopperRequest(HopperStates.FEED),
+                m_SuperStructure.shooterRequest(ShooterStates.SHOOTING)
+                ).repeatedly())
+        .onFalse(
+            new ParallelCommandGroup(
+                m_SuperStructure.shooterRequest(ShooterStates.IDLE),
+                m_SuperStructure.hopperRequest(HopperStates.OFF)
         ));
+
+
+        joystick.leftBumper().onTrue(
+            new ConditionalCommand(
+                m_SuperStructure.intakeRequest(IntakeStates.HOME), 
+                m_SuperStructure.intakeRequest(IntakeStates.INTAKE_DEPLOYED), 
+                () -> m_IntakeSubsystem.isDeployed())
+        );
+
+        joystick.leftTrigger().whileTrue(m_SuperStructure.intakeRequest(IntakeStates.INTAKE_ACTIVE)).onFalse(m_SuperStructure.intakeRequest(IntakeStates.INTAKE_OFF));
+
+        joystick.povUp().onTrue(m_SuperStructure.climbRequest(ClimbStates.RETRACTED));
+        joystick.povRight().onTrue(m_SuperStructure.climbRequest(ClimbStates.EXTENDED));
+        joystick.povLeft().onTrue(m_SuperStructure.shooterRequest(ShooterStates.REZERO));
+        joystick.povDown().onTrue(m_SuperStructure.climbRequest(ClimbStates.REZERO));
+
 
         // Run SysId routines when holding back/start and X/Y.
         // Note that each routine should be run exactly once in a single log.
@@ -100,9 +150,6 @@ public class RobotContainer {
         joystick.back().and(joystick.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
         joystick.start().and(joystick.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
         joystick.start().and(joystick.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
-
-        // Reset the field-centric heading on left bumper press.
-        joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
 
         drivetrain.registerTelemetry(logger::telemeterize);
     }

@@ -6,6 +6,7 @@ import com.ctre.phoenix6.signals.RGBWColor;
 
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands.*;
@@ -34,7 +35,6 @@ public class SuperStructure extends SubsystemBase{
     public enum HopperStates{
         OFF,
         FEED,
-        PULSE
     }
 
     public enum IntakeStates{
@@ -42,6 +42,7 @@ public class SuperStructure extends SubsystemBase{
         HOME,
         INTAKE_DEPLOYED,
         INTAKE_ACTIVE,
+        INTAKE_OFF,
         SHOOTING,
         SHOOTING_INTAKE
     }
@@ -101,6 +102,18 @@ public class SuperStructure extends SubsystemBase{
                 //just update state to regular drive
             }
         });
+    }
+
+    public Command intakeRequest(IntakeStates requestedState){
+        updateLED();
+        this.intakeState = requestedState;
+        return this.runOnce(() -> m_intake.setState(requestedState));
+    }
+
+    public Command hopperRequest(HopperStates requestedState){
+        updateLED();
+        this.hopperState = requestedState;
+        return this.runOnce(() -> m_hopper.setState(requestedState));
     }
 
     public Command climbRequest(ClimbStates requestedState){
