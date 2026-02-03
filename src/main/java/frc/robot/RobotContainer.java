@@ -42,10 +42,12 @@ import frc.robot.subsystems.HoodShooter.ShotCalculator;
 import frc.robot.subsystems.SuperStructure.ClimbStates;
 import frc.robot.subsystems.SuperStructure.DriveStates;
 import frc.robot.subsystems.SuperStructure.HopperStates;
+import frc.robot.subsystems.SuperStructure.IntakeRollerState;
 import frc.robot.subsystems.SuperStructure.IntakeStates;
 import frc.robot.subsystems.SuperStructure.ShooterStates;
 
 public class RobotContainer {
+    private boolean isAimingMode;
     private final ShooterSubsystem m_ShooterSubsystem = new ShooterSubsystem();
     private final ClimberSubsystem m_ClimberSubsystem = new ClimberSubsystem();
     private final HopperSubsystem m_HopperSubsystem = new HopperSubsystem();
@@ -74,6 +76,7 @@ public class RobotContainer {
         // m_SuperStructure.intakeRequest(IntakeStates.HOME); //Uncomment WHEN everything is configured
         ShotCalculator.getInstance(drivetrain);
         configureBindings();
+        isAimingMode = false;
     }
 
     private void configureBindings(){
@@ -95,52 +98,72 @@ public class RobotContainer {
             drivetrain.applyRequest(() -> idle).ignoringDisable(true)
         );
 
-        joystick.a().whileTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
+        joystick.start().whileTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         //REZERO Gyro
 
-        joystick.b().onTrue(m_SuperStructure.shooterRequest(ShooterStates.TEST));
+        joystick.b().onTrue(m_SuperStructure.shooterRequest(ShooterStates.TEST).alongWith(m_SuperStructure.climbRequest(ClimbStates.TEST)));
 
 
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED))
         .onFalse(m_SuperStructure.hopperRequest(HopperStates.OFF));
 
-        //Aim
-        joystick.rightTrigger().whileTrue(
-            new ParallelCommandGroup( 
-                m_SuperStructure.shooterRequest(ShooterStates.AIMING),
-                m_SuperStructure.driveRequest(DriveStates.AIMING,() -> joystick.getLeftX(),() -> joystick.getLeftY(), MaxSpeed)
-            ).repeatedly())
-        .onFalse(
-            new ParallelCommandGroup(
-                m_SuperStructure.shooterRequest(ShooterStates.IDLE),
-                m_SuperStructure.driveRequest(DriveStates.FIELD, null, null, MaxSpeed)));
+        // Aiming
+        Command aiming = new ParallelCommandGroup(
+            m_SuperStructure.shooterRequest(ShooterStates.AIMING),
+            m_SuperStructure.hopperRequest(HopperStates.OFF),
+            m_SuperStructure.driveRequest(DriveStates.AIMING, () -> joystick.getLeftX(), () -> joystick.getLeftY(), MaxSpeed)
+        );
+
+        // Shooting
+        Command shooting = new ParallelCommandGroup(
+            m_SuperStructure.shooterRequest(ShooterStates.SHOOTING),
+            m_SuperStructure.hopperRequest(HopperStates.FEED),
+            m_SuperStructure.driveRequest(DriveStates.AIMING, () -> joystick.getLeftX(), () -> joystick.getLeftY(), MaxSpeed)
+        );
 
 
-        //Shoot
-        joystick.rightBumper().whileTrue(
-            new ParallelCommandGroup(
-                m_SuperStructure.hopperRequest(HopperStates.FEED),
-                m_SuperStructure.shooterRequest(ShooterStates.SHOOTING)
-                ).repeatedly())
-        .onFalse(
-            new ParallelCommandGroup(
-                m_SuperStructure.shooterRequest(ShooterStates.IDLE),
-                m_SuperStructure.hopperRequest(HopperStates.OFF)
-        ));
+        // hold
+        joystick.rightTrigger(0.5)
+            .debounce(0.1) 
+            .whileTrue(shooting);
+
+        //  tap
+        joystick.rightTrigger(0.5)
+            .and(() -> !shooting.isScheduled()) // Don't toggle if we are currently shooting
+            .onFalse(new InstantCommand(() -> {
+                isAimingMode = !isAimingMode;
+                if (isAimingMode) aiming.schedule();
+                else aiming.cancel();
+            }));
 
 
-        joystick.leftBumper().onTrue(
+        //intake
+        joystick.rightBumper().onTrue(
             new ConditionalCommand(
                 m_SuperStructure.intakeRequest(IntakeStates.HOME), 
                 m_SuperStructure.intakeRequest(IntakeStates.INTAKE_DEPLOYED), 
                 () -> m_IntakeSubsystem.isDeployed())
         );
 
-        joystick.leftTrigger().whileTrue(m_SuperStructure.intakeRequest(IntakeStates.INTAKE_ACTIVE)).onFalse(m_SuperStructure.intakeRequest(IntakeStates.INTAKE_OFF));
+        joystick.leftBumper().whileTrue(
+            new ParallelCommandGroup(
+            m_SuperStructure.intakeRollerRequest(IntakeRollerState.INTAKE_ACTIVE),
+            m_SuperStructure.hopperRequest(HopperStates.FEED)
+            )).onFalse(
+            new ParallelCommandGroup(
+                m_SuperStructure.intakeRollerRequest(IntakeRollerState.INTAKE_OFF),
+                m_SuperStructure.hopperRequest(HopperStates.OFF)
+            )
+        );
 
-        joystick.povUp().onTrue(m_SuperStructure.climbRequest(ClimbStates.RETRACTED));
-        joystick.povRight().onTrue(m_SuperStructure.climbRequest(ClimbStates.EXTENDED));
-        joystick.povLeft().onTrue(m_SuperStructure.shooterRequest(ShooterStates.REZERO));
+        joystick.leftTrigger().onTrue(
+            new ConditionalCommand(
+                m_SuperStructure.climbRequest(ClimbStates.RETRACTED), 
+                m_SuperStructure.climbRequest(ClimbStates.EXTENDED),
+                () -> m_ClimberSubsystem.isExtended())
+        );
+
+        joystick.back().onTrue(m_SuperStructure.shooterRequest(ShooterStates.REZERO));
         joystick.povDown().onTrue(m_SuperStructure.climbRequest(ClimbStates.REZERO));
 
 

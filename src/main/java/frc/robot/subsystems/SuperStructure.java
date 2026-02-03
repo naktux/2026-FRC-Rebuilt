@@ -8,6 +8,7 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.util.Color;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands.*;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -41,12 +42,14 @@ public class SuperStructure extends SubsystemBase{
         START_POS,
         HOME,
         INTAKE_DEPLOYED,
-        INTAKE_ACTIVE,
-        INTAKE_OFF,
         SHOOTING,
         SHOOTING_INTAKE
     }
-
+    
+    public enum IntakeRollerState{
+        INTAKE_ACTIVE,
+        INTAKE_OFF
+    }
     public enum DriveStates{
         FIELD,
         AIMING,
@@ -72,12 +75,12 @@ public class SuperStructure extends SubsystemBase{
     private final HopperSubsystem m_hopper;
     private final LEDSubsystem m_LED;
 
-
     private ShooterStates shooterState = ShooterStates.HOME;
     private HopperStates hopperState = HopperStates.OFF;
     private IntakeStates intakeState = IntakeStates.START_POS;
     private DriveStates driveState = DriveStates.FIELD;
     private ClimbStates climbStates = ClimbStates.HOME;
+    public boolean intaking;
 
     public SuperStructure(IntakeSubsystem intake, ShooterSubsystem shooter, CommandSwerveDrivetrain drive, ClimberSubsystem climb, HopperSubsystem hopper, LEDSubsystem LED) {
         this.m_intake = intake;
@@ -86,23 +89,27 @@ public class SuperStructure extends SubsystemBase{
         this.m_climber = climb;
         this.m_hopper = hopper;
         this.m_LED = LED;
+        intaking = false;
     }
 
-    public Command driveRequest(DriveStates requestedState, DoubleSupplier xSupplier, DoubleSupplier ySupplier, double maxSpeed){
-        updateLED();
-        return run(()->{
-            this.driveState = requestedState;
-            if (driveState == DriveStates.AIMING){
+        public Command driveRequest(DriveStates requestedState, DoubleSupplier xSupplier, DoubleSupplier ySupplier, double maxSpeed) {
+            return run(() -> {
+                // This runs continuously while the command is active
+                this.driveState = requestedState;
+                updateLED(); 
+                
                 var params = ShotCalculator.getInstance().getParameters();
-                m_drive.DriveWithAngle(xSupplier, ySupplier, params.robotHeadingRadians(), maxSpeed);
-            } else if (driveState == DriveStates.SOTF){
-                var params = ShotCalculator.getInstance().getParameters();
-                m_drive.DriveWithAngle(xSupplier, ySupplier, params.robotHeadingRadians(), maxSpeed*0.5); //50%
-            } else{
-                //just update state to regular drive
-            }
-        });
-    }
+                
+                if (driveState == DriveStates.AIMING) {
+                    m_drive.DriveWithAngle(xSupplier, ySupplier, params.robotHeadingRadians(), maxSpeed);
+                } else if (driveState == DriveStates.SOTF) {
+                    m_drive.DriveWithAngle(xSupplier, ySupplier, params.robotHeadingRadians(), maxSpeed * 0.5);
+                }
+            }).finallyDo((interrupted) -> {
+
+                this.driveState = DriveStates.FIELD;
+            });
+        }
 
     public Command intakeRequest(IntakeStates requestedState){
         updateLED();
@@ -110,11 +117,29 @@ public class SuperStructure extends SubsystemBase{
         return this.runOnce(() -> m_intake.setState(requestedState));
     }
 
-    public Command hopperRequest(HopperStates requestedState){
+    public Command intakeRollerRequest(IntakeRollerState rollerState){
         updateLED();
-        this.hopperState = requestedState;
-        return this.runOnce(() -> m_hopper.setState(requestedState));
+        if (rollerState == IntakeRollerState.INTAKE_ACTIVE){
+            intaking = true;
+        } else{
+            intaking = false;
+        }
+        return this.runOnce(() -> m_intake.setRollerState(rollerState));
     }
+
+
+    public Command hopperRequest(HopperStates requestedState) {
+    return run(() -> {
+        this.hopperState = requestedState;
+        m_hopper.setState(requestedState);
+        updateLED();
+    })
+    .finallyDo((interrupted) -> {
+        this.hopperState = HopperStates.OFF; 
+        m_hopper.setState(HopperStates.OFF);
+        updateLED();
+    });
+}
 
     public Command climbRequest(ClimbStates requestedState){
         updateLED();
@@ -123,27 +148,34 @@ public class SuperStructure extends SubsystemBase{
     }
 
     public Command shooterRequest(ShooterStates requestedState) {
-        updateLED();
-        // Determine the logical state first  (Home and Idle do nothing to position)
-        boolean isActionState = (requestedState == ShooterStates.AIMING || 
-                                requestedState == ShooterStates.SHOOTING || 
-                                requestedState == ShooterStates.TEST);
-        boolean isIntakeSafe = (intakeState != IntakeStates.START_POS && intakeState != IntakeStates.HOME);
+        return run(() -> {
+            updateLED();
+            boolean isActionState = (requestedState == ShooterStates.AIMING || 
+                                    requestedState == ShooterStates.SHOOTING || 
+                                    requestedState == ShooterStates.TEST);
+            boolean isIntakeSafe = (intakeState != IntakeStates.START_POS && intakeState != IntakeStates.HOME);
 
-        //Assign the final result to a new variable
-        final ShooterStates finalState = (isActionState && !isIntakeSafe) 
-                                        ? this.shooterState 
-                                        : requestedState;
+            final ShooterStates finalState = (isActionState && !isIntakeSafe) 
+                                            ? this.shooterState 
+                                            : requestedState;
 
-        //Update the class member
-        if (this.shooterState == ShooterStates.REZERO){
-            if (m_shooter.atState()){
+            if (this.shooterState == ShooterStates.REZERO){
+                if (m_shooter.atState()){
+                    this.shooterState = finalState;
+                }
+            } else {
                 this.shooterState = finalState;
+            } 
+            
+            m_shooter.setState(this.shooterState);
+        })
+        .finallyDo((interrupted) -> {
+            if (requestedState != ShooterStates.AIMING){
+                this.shooterState = ShooterStates.IDLE;
+                m_shooter.setState(ShooterStates.IDLE);
             }
-        } else{
-            this.shooterState = finalState;
-        } 
-        return runOnce(() -> m_shooter.setState(finalState));
+            updateLED();
+        });
     }
 
     public boolean readyToShoot(){
@@ -156,36 +188,32 @@ public class SuperStructure extends SubsystemBase{
         }
     }
 
-    public void updateLED(){
-        var params = ShotCalculator.getInstance().getParameters();
-        if ((this.shooterState == ShooterStates.AIMING || this.shooterState == ShooterStates.SHOOTING) && readyToShoot()){
-            if (params.isPassing()){
-                runOnce(() -> m_LED.setCandle(kPurple, animation.solid));
-            } else{
-                runOnce(() -> m_LED.setCandle(kGreen, animation.solid));
+        public void updateLED() {
+            var params = ShotCalculator.getInstance().getParameters();
+            RGBWColor color = kWhite;
+            var anim = animation.solid;
+            if (this.shooterState == ShooterStates.AIMING || this.shooterState == ShooterStates.SHOOTING) {
+                color = params.isPassing() ? kPurple : kGreen;
+                anim = readyToShoot() ? animation.solid : animation.strobe;
+            } 
+            else if (intaking) {
+                color = kBlue;
+                anim = animation.strobe;
+            } 
+            else if (DriverStation.isDisabled()) {
+                color = kWhite;
+                anim = animation.rgbFade;
+            } 
+            else if (DriverStation.isAutonomous()) {
+                color = kRed;
+                anim = animation.strobe;
+            } 
+            else if (DriverStation.isTeleop()) {
+                color = kWhite;
+                anim = animation.solid;
             }
-
-        } else if ((this.shooterState == ShooterStates.AIMING || this.shooterState == ShooterStates.SHOOTING)){
-            if (params.isPassing()){
-                runOnce(() -> m_LED.setCandle(kPurple, animation.strobe));
-            } else{
-                runOnce(() -> m_LED.setCandle(kGreen, animation.strobe));
-            }
-
-        } else if (this.intakeState == IntakeStates.INTAKE_ACTIVE){
-            runOnce(() -> m_LED.setCandle(kBlue, animation.strobe));
-
-        } else if (DriverStation.isDisabled()){
-            runOnce(() -> m_LED.setCandle(kWhite, animation.rgbFade));
-
-        } else if (DriverStation.isAutonomous()){
-            runOnce(() -> m_LED.setCandle(kRed, animation.strobe));
-
-        } else if (DriverStation.isTeleop()){
-            runOnce(() -> m_LED.setCandle(kWhite, animation.solid));
-
+            m_LED.setCandle(color, anim);
         }
-    }
 
 
 }

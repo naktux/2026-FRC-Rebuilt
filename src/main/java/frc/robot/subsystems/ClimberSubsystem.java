@@ -18,6 +18,7 @@ public class ClimberSubsystem extends SubsystemBase{
     private final TalonFX climberMotor;
     private final MotionMagicVoltage m_motionMagic = new MotionMagicVoltage(0).withEnableFOC(true);
     private final Debouncer m_currentDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising);
+    private boolean isExtended;
 
 
 
@@ -37,11 +38,17 @@ public class ClimberSubsystem extends SubsystemBase{
         climberMotorConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive; //figure out which way u wrapped the rope
         climberMotorConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         climberMotor.getConfigurator().apply(climberMotorConfig);
+
+        isExtended = false;
         
     }
 
     public void setPosition(double rotations){
         climberMotor.setControl(m_motionMagic.withPosition(rotations));
+    }
+
+    public boolean isExtended(){
+        return isExtended;
     }
 
     public void stopMotor(){
@@ -67,24 +74,26 @@ public class ClimberSubsystem extends SubsystemBase{
             case EXTENDED:
             command = run (()-> {
                 setPosition(4.2);//10" extension 3/4" dia (4.2 rotations) set to whatever encoder says for extended
+                isExtended = true;
             });
             break;
 
             case RETRACTED:
             command = run(()->{
                 setPosition(0.2);
+                isExtended = false;
             });
             break;
 
             case REZERO:
             command = new SequentialCommandGroup(
-
                 startEnd(() -> m_currentDebouncer.calculate(false),
                 () -> driveClimberVoltage(2)
                 ).until(()-> m_currentDebouncer.calculate(climberMotor.getStatorCurrent().getValueAsDouble() > 20)&& climberMotor.getVelocity().getValueAsDouble() < 0.1),
                 runOnce(() -> resetClimberEncoder()),
                 run(() -> setPosition(0.2))
             );
+            isExtended = false;
             break;
 
             case TEST:

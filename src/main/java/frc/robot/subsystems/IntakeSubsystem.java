@@ -1,5 +1,7 @@
 package frc.robot.subsystems;
 
+import java.lang.annotation.Retention;
+
 import org.opencv.features2d.FlannBasedMatcher;
 
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
@@ -112,6 +114,29 @@ public class IntakeSubsystem extends SubsystemBase{
         return isDeployed;
     }
 
+    public Command setRollerState(SuperStructure.IntakeRollerState state){
+        Command command;
+        switch (state) {
+            case INTAKE_ACTIVE:
+                command = runOnce(() ->{
+                    setRollerVelocity(30);
+                });
+                break;
+            case INTAKE_OFF:
+                command = runOnce(()->{
+                    setRollerVelocity(0);
+                });
+                break;
+
+            default: //off
+                command = runOnce(()->{
+                    setRollerVelocity(0);
+                });
+                break;
+        }
+        return command;
+    }
+
     public Command setState (SuperStructure.IntakeStates state){
         Command command;
         switch(state){
@@ -130,35 +155,25 @@ public class IntakeSubsystem extends SubsystemBase{
                     });
                 break;
 
-            case INTAKE_ACTIVE: //driving + intaking (no shooting, center field/aiming)
-                command = runOnce(()->{
-                    setRollerVelocity(30); 
-                    isDeployed = true;
-                    });
-                break;
-
             case SHOOTING: // shooting sans intaking, shaking pivot (when not lazy)
                 command = runOnce(()->{
                     setIntakePosition(10);
                     stopRoller(); 
                     });
+                    isDeployed = true;
                 break;
 
             case SHOOTING_INTAKE: // what the flippy is this supposed ot look like
                 // shooting while intaking
                 command = runOnce(()->{
                     setIntakePosition(70);
-                    setRollerVelocity(30); 
                     });
+                    isDeployed = true;
                 break;
-            case INTAKE_OFF:
-                command = runOnce(()->{
-                    setRollerVelocity(0);
-                });
 
             default: // starting position
                 command = runOnce(()->{
-                    setIntakePosition(130);
+                    setIntakePosition(125);
                     stopRoller(); 
                     });
                 break;
