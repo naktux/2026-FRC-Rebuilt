@@ -121,21 +121,12 @@ public class RobotContainer {
             m_SuperStructure.driveRequest(DriveStates.AIMING, () -> joystick.getLeftX(), () -> joystick.getLeftY(), MaxSpeed)
         );
 
+        joystick.leftTrigger()
+            .and(joystick.rightTrigger().negate())
+            .whileTrue(aiming);
 
-        // hold
-        joystick.rightTrigger(0.5)
-            .debounce(0.1) 
+        joystick.rightTrigger()
             .whileTrue(shooting);
-
-        //  tap
-        joystick.rightTrigger(0.5)
-            .and(() -> !shooting.isScheduled()) // Don't toggle if we are currently shooting
-            .onFalse(new InstantCommand(() -> {
-                isAimingMode = !isAimingMode;
-                if (isAimingMode) aiming.schedule();
-                else aiming.cancel();
-            }));
-
 
         //intake
         joystick.rightBumper().onTrue(
@@ -156,7 +147,7 @@ public class RobotContainer {
             )
         );
 
-        joystick.leftTrigger().onTrue(
+        joystick.povRight().or(joystick.povUp()).onTrue(
             new ConditionalCommand(
                 m_SuperStructure.climbRequest(ClimbStates.RETRACTED), 
                 m_SuperStructure.climbRequest(ClimbStates.EXTENDED),
@@ -164,7 +155,7 @@ public class RobotContainer {
         );
 
         joystick.back().onTrue(m_SuperStructure.shooterRequest(ShooterStates.REZERO));
-        joystick.povDown().onTrue(m_SuperStructure.climbRequest(ClimbStates.REZERO));
+        joystick.povDown().or(joystick.povLeft()).onTrue(m_SuperStructure.climbRequest(ClimbStates.REZERO));
 
 
         // Run SysId routines when holding back/start and X/Y.

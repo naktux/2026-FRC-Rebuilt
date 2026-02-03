@@ -170,10 +170,8 @@ public class SuperStructure extends SubsystemBase{
             m_shooter.setState(this.shooterState);
         })
         .finallyDo((interrupted) -> {
-            if (requestedState != ShooterStates.AIMING){
-                this.shooterState = ShooterStates.IDLE;
-                m_shooter.setState(ShooterStates.IDLE);
-            }
+            this.shooterState = ShooterStates.IDLE;
+            m_shooter.setState(ShooterStates.IDLE);
             updateLED();
         });
     }
