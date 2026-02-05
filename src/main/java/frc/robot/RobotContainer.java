@@ -113,11 +113,11 @@ public class RobotContainer {
         // Shooting
         Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING,  () -> joystick.getLeftX(), () -> joystick.getLeftY(), MaxSpeed);
 
-        joystick.leftTrigger()
+        joystick.rightTrigger()
             .and(joystick.rightTrigger().negate())
             .whileTrue(aiming);
 
-        joystick.rightTrigger()
+        joystick.leftTrigger()
             .whileTrue(shooting);
 
         //intake
