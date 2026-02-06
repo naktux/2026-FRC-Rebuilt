@@ -65,6 +65,9 @@ public class SuperStructure extends SubsystemBase {
         } else {
             this.shooterState = finalState;
         } 
+        if (requestedState == ShooterStates.TEST){
+            this.shooterState = ShooterStates.TEST;
+        }
         m_shooter.setState(this.shooterState);
     }
 
