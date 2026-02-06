@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.FileNameMap;
 import java.nio.file.Path;
 
+import com.ctre.phoenix6.CANBus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -42,8 +43,7 @@ public class Constants {
         public static final int CANdle = 28;
     }
 
-    public static final String CANivore = "CANivore";
-    
+    public static final CANBus CANivore = new CANBus("CANivore");       
     public static Transform3d robotToShooter = new Transform3d(0.2286,0.0, 0.3937, Rotation3d.kZero);
 
     public class fieldPoses{
