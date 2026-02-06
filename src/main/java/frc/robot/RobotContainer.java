@@ -104,9 +104,8 @@ public class RobotContainer {
         joystick.b().onTrue(m_ShooterSubsystem.setState(ShooterStates.TEST).alongWith(m_ClimberSubsystem.setState(ClimbStates.TEST)));
 
 
-        joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED))
-        .onFalse(m_SuperStructure.hopperRequest(HopperStates.OFF));
 
+        joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
         // Aiming
         Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING,() -> joystick.getLeftX(), () -> joystick.getLeftY(), MaxSpeed);
 
