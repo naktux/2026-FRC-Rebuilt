@@ -22,20 +22,20 @@ public class Constants {
     }
 
     public class CANID{
-        public static final int shooterLeft = 16;
-        public static final int shooterMiddle = 17;
-        public static final int shooterRight = 18;
-        public static final int shooterFeed = 19;
-        public static final int shooterHoodPivot = 20;
-        public static final int shooterBackSpin = 21;
+        public static final int shooterLeft = 4;
+        public static final int shooterMiddle = 10;
+        public static final int shooterRight = 3;
+        public static final int shooterFeed = 1;
+        public static final int shooterHoodPivot = 22;
+        public static final int shooterBackSpin = 16;
 
-        public static final int intakePivot = 22;
-        public static final int intakeRoller = 23;
-        public static final int intakeCANcoder = 29;
+        public static final int intakePivot = 14;
+        public static final int intakeRoller = 7;
+        public static final int intakeCANcoder = 0;
 
-        public static final int hopperRoller = 24;
+        public static final int hopperRoller = 6;
 
-        public static final int climber = 25;
+        public static final int climber = 12;
 
         public static final int leftCANrange = 26;
         public static final int rightCANrange = 27;
