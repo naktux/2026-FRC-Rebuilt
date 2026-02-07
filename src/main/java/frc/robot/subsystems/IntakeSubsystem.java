@@ -148,14 +148,14 @@ public class IntakeSubsystem extends SubsystemBase{
         Command command;
         switch(state){
             case HOME:
-                command = runOnce(()->{
+                command = run(()->{
                     setIntakePosition(110);
                     stopRoller();
                     isDeployed = false;
                 });
                 break;
             case INTAKE_DEPLOYED:
-                command = runOnce(()->{
+                command = run(()->{
                     setIntakePosition(2);
                     stopRoller(); 
                     isDeployed = true;
@@ -163,7 +163,7 @@ public class IntakeSubsystem extends SubsystemBase{
                 break;
 
             case AGITATING: // shooting sans intaking, shaking pivot (when not lazy)
-                command = runOnce(()->{
+                command = run(()->{
                     setIntakePosition(10);
                     stopRoller(); 
                     });
@@ -172,14 +172,14 @@ public class IntakeSubsystem extends SubsystemBase{
 
             case SHOOTING_INTAKE: // what the flippy is this supposed ot look like
                 // shooting while intaking
-                command = runOnce(()->{
+                command = run(()->{
                     setIntakePosition(70);
                     });
                     isDeployed = true;
                 break;
 
             default: // starting position
-                command = runOnce(()->{
+                command = run(()->{
                     setIntakePosition(125);
                     stopRoller(); 
                     });

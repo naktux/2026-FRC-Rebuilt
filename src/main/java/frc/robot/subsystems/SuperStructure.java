@@ -105,7 +105,8 @@ public class SuperStructure extends SubsystemBase {
     }
 
     public Command intakeRequest(IntakeStates requestedState) {
-        return runOnce(() -> setIntakeState(requestedState));
+        this.intakeState = requestedState;
+        return run(() -> setIntakeState(requestedState));
     }
 
     public Command intakeRollerRequest(IntakeRollerState rollerState) {
