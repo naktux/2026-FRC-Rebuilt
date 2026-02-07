@@ -16,7 +16,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 import edu.wpi.first.wpilibj.Timer;
-
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -94,6 +94,11 @@ public class IntakeSubsystem extends SubsystemBase{
         intakeRollerMotor.getConfigurator().apply(intakeRollerConfig);
 
         isDeployed = false;
+    }
+
+    @Override
+    public void periodic(){
+        SmartDashboard.putNumber("Intake Angle", intakePivotMotor.getPosition().getValueAsDouble()*360);
     }
 
     public void setIntakePosition (double targetRotations){
