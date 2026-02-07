@@ -18,7 +18,9 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.networktables.GenericEntry;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
@@ -29,7 +31,10 @@ import frc.robot.subsystems.SuperStructure;
 
 
 public class ShooterSubsystem extends SubsystemBase {
-    // Shooter Motors
+    private GenericEntry rpsEntry;
+    private GenericEntry angleEntry;
+    private GenericEntry feederEntry;
+        // Shooter Motors
     private final TalonFX shooterLeftMotor;
     private final TalonFX shooterCenterMotor;
     private final TalonFX shooterRightMotor;
@@ -47,18 +52,15 @@ public class ShooterSubsystem extends SubsystemBase {
     private final VelocityVoltage m_velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
     private final MotionMagicVoltage m_motionMagic = new MotionMagicVoltage(0).withEnableFOC(true);
     private final PositionVoltage m_positionVoltage = new PositionVoltage(0).withEnableFOC(true);
-    double testRPS;
-    double testAngle;
-    Boolean runFeeder;
     private final double MOTION_MAGIC_THRESHOLD = 0.1;
 
     private final Debouncer m_currentDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising);
 
 
     public ShooterSubsystem() {
-        testRPS = 0;
-        testAngle = 0;
-        runFeeder = false;
+        rpsEntry = Shuffleboard.getTab("SmartDashboard").add("Input RPS", 0).getEntry();
+        angleEntry = Shuffleboard.getTab("SmartDashboard").add("Input Pivot Angle", 5).getEntry();
+        feederEntry = Shuffleboard.getTab("SmartDashboard").add("ctivate Feeder", false).getEntry();
         shooterLeftMotor = new TalonFX(Constants.CANID.shooterLeft,Constants.CANivore);
         shooterCenterMotor = new TalonFX(Constants.CANID.shooterMiddle,Constants.CANivore);
         shooterRightMotor = new TalonFX(Constants.CANID.shooterRight,Constants.CANivore);
@@ -203,12 +205,6 @@ public class ShooterSubsystem extends SubsystemBase {
 
     @Override
     public void periodic() {
-        SmartDashboard.putNumber("Input RPS", testRPS);
-        SmartDashboard.putNumber("Input Pivot Angle", testAngle);
-        SmartDashboard.putBoolean("activate feeder?", runFeeder);
-        double testRPS = SmartDashboard.getNumber("Input RPS", 0);
-        double testAngle = SmartDashboard.getNumber("Input Pivot Angle", 10);
-        Boolean runFeeder = SmartDashboard.getBoolean("activate feeder?", false);
         SmartDashboard.putNumber("Shooter Vel RPS", shooterLeftMotor.getVelocity().getValueAsDouble());
         SmartDashboard.putNumber("Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble());
         SmartDashboard.putNumber("Left CANRange Distance", leftCANrange.getDistance().getValueAsDouble());
@@ -237,12 +233,17 @@ public class ShooterSubsystem extends SubsystemBase {
                 });
                 break;
 
-            case TEST:
-                command = run(()-> {
-                    setHoodPosition(testAngle);
-                    setShooterSpeeds(testRPS, testRPS);
-                    setFeederVelocity((runFeeder) ? 80 : 0);
-                    
+           case TEST:
+                command = run(() -> {
+                    // Read values from the persistent entries
+                    double targetRPS = rpsEntry.getDouble(0);
+                    double targetAngle = angleEntry.getDouble(5);
+                    boolean shouldFeed = feederEntry.getBoolean(false);
+
+                    // Apply to hardware
+                    setHoodPosition(targetAngle);
+                    setShooterSpeeds(targetRPS, targetRPS);
+                    setFeederVelocity(shouldFeed ? 80 : 0);
                 });
                 break;
 
