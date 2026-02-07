@@ -1,290 +1,293 @@
-package frc.robot.subsystems.HoodShooter;
+    package frc.robot.subsystems.HoodShooter;
 
-import java.util.stream.IntStream;
+    import java.util.stream.IntStream;
 
-import com.ctre.phoenix6.configs.CANrangeConfiguration;
-import com.ctre.phoenix6.configs.MotorOutputConfigs;
-import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.Follower;
-import com.ctre.phoenix6.controls.MotionMagicVoltage;
-import com.ctre.phoenix6.controls.PositionVoltage;
-import com.ctre.phoenix6.controls.StrictFollower;
-import com.ctre.phoenix6.controls.VelocityVoltage;
-import com.ctre.phoenix6.hardware.CANrange;
-import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.InvertedValue;
-import com.ctre.phoenix6.signals.MotorAlignmentValue;
-import com.ctre.phoenix6.signals.NeutralModeValue;
+    import com.ctre.phoenix6.configs.CANrangeConfiguration;
+    import com.ctre.phoenix6.configs.MotorOutputConfigs;
+    import com.ctre.phoenix6.configs.TalonFXConfiguration;
+    import com.ctre.phoenix6.controls.Follower;
+    import com.ctre.phoenix6.controls.MotionMagicVoltage;
+    import com.ctre.phoenix6.controls.PositionVoltage;
+    import com.ctre.phoenix6.controls.StrictFollower;
+    import com.ctre.phoenix6.controls.VelocityVoltage;
+    import com.ctre.phoenix6.hardware.CANrange;
+    import com.ctre.phoenix6.hardware.TalonFX;
+    import com.ctre.phoenix6.signals.InvertedValue;
+    import com.ctre.phoenix6.signals.MotorAlignmentValue;
+    import com.ctre.phoenix6.signals.NeutralModeValue;
 
-import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.networktables.GenericEntry;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
-import frc.robot.Constants;
-import frc.robot.subsystems.SuperStructure;
-
-
-public class ShooterSubsystem extends SubsystemBase {
-    private GenericEntry rpsEntry;
-    private GenericEntry angleEntry;
-    private GenericEntry feederEntry;
-        // Shooter Motors
-    private final TalonFX shooterLeftMotor;
-    private final TalonFX shooterCenterMotor;
-    private final TalonFX shooterRightMotor;
-    private final TalonFX backspinMotor;
-
-    // Logic Motors
-    private final TalonFX feederMotor;
-    private final TalonFX hoodPivotMotor;
-    
-    //sensors
-    private final CANrange leftCANrange;
-    private final CANrange rightCANrange;
-
-    // Control Requests with FOC enabled
-    private final VelocityVoltage m_velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
-    private final MotionMagicVoltage m_motionMagic = new MotionMagicVoltage(0).withEnableFOC(true);
-    private final PositionVoltage m_positionVoltage = new PositionVoltage(0).withEnableFOC(true);
-    private final double MOTION_MAGIC_THRESHOLD = 0.1;
-
-    private final Debouncer m_currentDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising);
+    import edu.wpi.first.math.filter.Debouncer;
+    import edu.wpi.first.math.util.Units;
+    import edu.wpi.first.networktables.GenericEntry;
+    import edu.wpi.first.wpilibj.Timer;
+    import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+    import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+    import edu.wpi.first.wpilibj2.command.Command;
+    import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+    import edu.wpi.first.wpilibj2.command.SubsystemBase;
+    import edu.wpi.first.wpilibj2.command.button.Trigger;
+    import frc.robot.Constants;
+    import frc.robot.subsystems.SuperStructure;
 
 
-    public ShooterSubsystem() {
-        rpsEntry = Shuffleboard.getTab("SmartDashboard").add("Input RPS", 0).getEntry();
-        angleEntry = Shuffleboard.getTab("SmartDashboard").add("Input Pivot Angle", 5).getEntry();
-        feederEntry = Shuffleboard.getTab("SmartDashboard").add("ctivate Feeder", false).getEntry();
-        shooterLeftMotor = new TalonFX(Constants.CANID.shooterLeft,Constants.CANivore);
-        shooterCenterMotor = new TalonFX(Constants.CANID.shooterMiddle,Constants.CANivore);
-        shooterRightMotor = new TalonFX(Constants.CANID.shooterRight,Constants.CANivore);
-        backspinMotor = new TalonFX(Constants.CANID.shooterBackSpin,Constants.CANivore);
-        feederMotor = new TalonFX(Constants.CANID.shooterFeed,Constants.CANivore);
-        hoodPivotMotor = new TalonFX(Constants.CANID.shooterHoodPivot,Constants.CANivore);
-        leftCANrange = new CANrange(Constants.CANID.leftCANrange,Constants.CANivore);
-        rightCANrange = new CANrange(Constants.CANID.rightCANrange,Constants.CANivore);
+    public class ShooterSubsystem extends SubsystemBase {
+        private double inputRPS;
+        private double inputHoodAngle;
+        private boolean enableFeeder;
+            // Shooter Motors
+        private final TalonFX shooterLeftMotor;
+        private final TalonFX shooterCenterMotor;
+        private final TalonFX shooterRightMotor;
+        private final TalonFX backspinMotor;
 
-        /* --- Flywheel Configuration (Left, Center, Right, Backspin) --- */
-        var flywheelConfig = new TalonFXConfiguration();
-        flywheelConfig.CurrentLimits.StatorCurrentLimit = 60;
-        flywheelConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-        flywheelConfig.CurrentLimits.SupplyCurrentLimit = 40;
+        // Logic Motors
+        private final TalonFX feederMotor;
+        private final TalonFX hoodPivotMotor;
         
-        // PID for Velocity
-        flywheelConfig.Slot0.kS = 0.25; 
-        flywheelConfig.Slot0.kV = 0.12; 
-        flywheelConfig.Slot0.kP = 0.11;
-        flywheelConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+        //sensors
+        private final CANrange leftCANrange;
+        private final CANrange rightCANrange;
 
-        // Apply to Left (Leader)
-        flywheelConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
-        shooterLeftMotor.getConfigurator().apply(flywheelConfig);
+        // Control Requests with FOC enabled
+        private final VelocityVoltage m_velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
+        private final MotionMagicVoltage m_motionMagic = new MotionMagicVoltage(0).withEnableFOC(true);
+        private final PositionVoltage m_positionVoltage = new PositionVoltage(0).withEnableFOC(true);
+        private final double MOTION_MAGIC_THRESHOLD = 0.1;
 
-        // Apply to Backspin (Independent but similar)
-        flywheelConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-        backspinMotor.getConfigurator().apply(flywheelConfig);
+        private final Debouncer m_currentDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising);
 
-        // Configure Followers: Using the boolean parameter to oppose leader direction
-        // This is cleaner than manual inversion configs for followers
-        shooterCenterMotor.setControl(new Follower(shooterLeftMotor.getDeviceID(), MotorAlignmentValue.Opposed));
-        shooterRightMotor.setControl(new Follower(shooterLeftMotor.getDeviceID(),MotorAlignmentValue.Opposed));
 
-        /* --- Hood Pivot Config (Position) --- */
-        var pivotConfig = new TalonFXConfiguration();
-        pivotConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-        pivotConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
-        
-        pivotConfig.MotionMagic.MotionMagicCruiseVelocity = 50; 
-        pivotConfig.MotionMagic.MotionMagicAcceleration = 100; 
+        public ShooterSubsystem() {
+            inputRPS = 0;
+            inputHoodAngle = 10;
+            enableFeeder = false;
+            SmartDashboard.putNumber("Input RPS", inputRPS);
+            SmartDashboard.putNumber("Input Hood Angle", inputHoodAngle);
+            SmartDashboard.putBoolean("Enable Feeder", enableFeeder);
+            shooterLeftMotor = new TalonFX(Constants.CANID.shooterLeft,Constants.CANivore);
+            shooterCenterMotor = new TalonFX(Constants.CANID.shooterMiddle,Constants.CANivore);
+            shooterRightMotor = new TalonFX(Constants.CANID.shooterRight,Constants.CANivore);
+            backspinMotor = new TalonFX(Constants.CANID.shooterBackSpin,Constants.CANivore);
+            feederMotor = new TalonFX(Constants.CANID.shooterFeed,Constants.CANivore);
+            hoodPivotMotor = new TalonFX(Constants.CANID.shooterHoodPivot,Constants.CANivore);
+            leftCANrange = new CANrange(Constants.CANID.leftCANrange,Constants.CANivore);
+            rightCANrange = new CANrange(Constants.CANID.rightCANrange,Constants.CANivore);
 
-        // Gear Ratio: (48/12) * (160/10) = 4 * 16 = 64:1
-        pivotConfig.Feedback.SensorToMechanismRatio = ((48.0 / 12.0) * (160.0 / 10.0));
+            /* --- Flywheel Configuration (Left, Center, Right, Backspin) --- */
+            var flywheelConfig = new TalonFXConfiguration();
+            flywheelConfig.CurrentLimits.StatorCurrentLimit = 60;
+            flywheelConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+            flywheelConfig.CurrentLimits.SupplyCurrentLimit = 40;
+            
+            // PID for Velocity
+            flywheelConfig.Slot0.kS = 0.25; 
+            flywheelConfig.Slot0.kV = 0.12; 
+            flywheelConfig.Slot0.kP = 0.11;
+            flywheelConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
 
-        pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 45.0 / 360.0; // 45 degrees
-        pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-        pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = 0.0; // 0 degrees
-        pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
-        
-        pivotConfig.Slot0.kS = 0.25; 
-        pivotConfig.Slot0.kV = (0.12*64); //64:1 ratio and 0.12 kV  
-        pivotConfig.Slot0.kP = 20; 
-        pivotConfig.Slot0.kI = 0;
-        pivotConfig.Slot0.kD = 0.2;
+            // Apply to Left (Leader)
+            flywheelConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+            shooterLeftMotor.getConfigurator().apply(flywheelConfig);
 
-        hoodPivotMotor.getConfigurator().apply(pivotConfig);
+            // Apply to Backspin (Independent but similar)
+            flywheelConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+            backspinMotor.getConfigurator().apply(flywheelConfig);
 
-        /* --- Feeder Config --- */
-        var feederConfig = new TalonFXConfiguration();
-        feederConfig.CurrentLimits.StatorCurrentLimit = 40;
-        feederConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-        feederConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
-        feederConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-        
-        feederMotor.getConfigurator().apply(feederConfig);
+            // Configure Followers: Using the boolean parameter to oppose leader direction
+            // This is cleaner than manual inversion configs for followers
+            shooterCenterMotor.setControl(new Follower(shooterLeftMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+            shooterRightMotor.setControl(new Follower(shooterLeftMotor.getDeviceID(),MotorAlignmentValue.Opposed));
 
-        CANrangeConfiguration CANrangeConfig = new CANrangeConfiguration();
-        CANrangeConfig.ProximityParams.ProximityThreshold = 0.15; //Change as found
-        leftCANrange.getConfigurator().apply(CANrangeConfig);
-        rightCANrange.getConfigurator().apply(CANrangeConfig);
-    }
+            /* --- Hood Pivot Config (Position) --- */
+            var pivotConfig = new TalonFXConfiguration();
+            pivotConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+            pivotConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+            
+            pivotConfig.MotionMagic.MotionMagicCruiseVelocity = 50; 
+            pivotConfig.MotionMagic.MotionMagicAcceleration = 100; 
 
-    /**
-     * Set Shooter Speed
-     * @param mainRPS The speed of the main 3-motor flywheel
-     * @param backspinRPS The speed of the backspin roller
-     */
-    public void setShooterSpeeds(double mainRPS, double backspinRPS) {
-        shooterLeftMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
-        backspinMotor.setControl(m_velocityRequest.withVelocity(backspinRPS));
-    }
+            // Gear Ratio: (48/12) * (160/10) = 4 * 16 = 64:1
+            pivotConfig.Feedback.SensorToMechanismRatio = ((48.0 / 12.0) * (160.0 / 10.0));
 
-    /**
-     * Set Hood Position
-     * @param rotations Target position in degrees
-     */
-    public void setHoodPosition(double targetRotations) {
-        targetRotations = Units.degreesToRotations(targetRotations);
-        double currentPosition = hoodPivotMotor.getPosition().getValueAsDouble();
-        double error = Math.abs(targetRotations - currentPosition);
+            pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 45.0 / 360.0; // 45 degrees
+            pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
+            pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = 0.0; // 0 degrees
+            pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
+            
+            pivotConfig.Slot0.kS = 0.25; 
+            pivotConfig.Slot0.kV = (0.12*64); //64:1 ratio and 0.12 kV  
+            pivotConfig.Slot0.kP = 20; 
+            pivotConfig.Slot0.kI = 0;
+            pivotConfig.Slot0.kD = 0.2;
 
-        if (error > MOTION_MAGIC_THRESHOLD) {
-            // USE MOTION MAGIC for large travel to prevent mechanical jar
-            hoodPivotMotor.setControl(m_motionMagic
-                .withPosition(targetRotations));
-        } else {
-            // USE POSITION VOLTAGE for small, high-frequency tracking elinating trailing lag
-            hoodPivotMotor.setControl(m_positionVoltage
-                .withPosition(targetRotations)); 
+            hoodPivotMotor.getConfigurator().apply(pivotConfig);
+
+            /* --- Feeder Config --- */
+            var feederConfig = new TalonFXConfiguration();
+            feederConfig.CurrentLimits.StatorCurrentLimit = 40;
+            feederConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+            feederConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+            feederConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+            
+            feederMotor.getConfigurator().apply(feederConfig);
+
+            CANrangeConfiguration CANrangeConfig = new CANrangeConfiguration();
+            CANrangeConfig.ProximityParams.ProximityThreshold = 0.15; //Change as found
+            leftCANrange.getConfigurator().apply(CANrangeConfig);
+            rightCANrange.getConfigurator().apply(CANrangeConfig);
         }
-    }
 
-    public void driveHoodVoltage(double voltage){
-        hoodPivotMotor.setVoltage(voltage);
-    }
-
-    public void resetHoodEncoder(){
-        hoodPivotMotor.setPosition(0);
-    }
-
-    public void setFeederVelocity(double rps) {
-        feederMotor.setControl(m_velocityRequest.withVelocity(rps));
-    }
-
-    public void stopFeeder(){
-        feederMotor.setControl(m_velocityRequest.withVelocity(0));
-    }
-
-    public void stopShooter(){
-        shooterLeftMotor.stopMotor();
-    }
-
-    public void stopAll() {
-        shooterLeftMotor.stopMotor();
-        backspinMotor.stopMotor();
-        feederMotor.stopMotor();
-        hoodPivotMotor.stopMotor();
-    }
-
-    public double getTimeSinceLastDetected() {
-        return Timer.getFPGATimestamp() - m_lastDetectedTime;
-    }
-
-    public void setSoftLimits(boolean active){
-        hoodPivotMotor.getConfigurator().apply(new TalonFXConfiguration().SoftwareLimitSwitch.withForwardSoftLimitEnable(active));     
-        hoodPivotMotor.getConfigurator().apply(new TalonFXConfiguration().SoftwareLimitSwitch.withReverseSoftLimitEnable(active));     
-    }
-
-
-    private double m_lastDetectedTime = Timer.getFPGATimestamp();
-
-    @Override
-    public void periodic() {
-        SmartDashboard.putNumber("Shooter Vel RPS", shooterLeftMotor.getVelocity().getValueAsDouble());
-        SmartDashboard.putNumber("Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble());
-        SmartDashboard.putNumber("Left CANRange Distance", leftCANrange.getDistance().getValueAsDouble());
-        SmartDashboard.putNumber("Right CANRange Distance", rightCANrange.getDistance().getValueAsDouble());
-        
-        if (leftCANrange.getIsDetected().refresh().getValue() || rightCANrange.getIsDetected().refresh().getValue()) {
-            m_lastDetectedTime = Timer.getFPGATimestamp();
+        /**
+         * Set Shooter Speed
+         * @param mainRPS The speed of the main 3-motor flywheel
+         * @param backspinRPS The speed of the backspin roller
+         */
+        public void setShooterSpeeds(double mainRPS, double backspinRPS) {
+            shooterLeftMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
+            backspinMotor.setControl(m_velocityRequest.withVelocity(backspinRPS));
         }
-        ShotCalculator.getInstance().clearShootingParameters(); //Clear params every 20ms
-        super.periodic();
+
+        /**
+         * Set Hood Position
+         * @param rotations Target position in degrees
+         */
+        public void setHoodPosition(double targetRotations) {
+            targetRotations = Units.degreesToRotations(targetRotations);
+            double currentPosition = hoodPivotMotor.getPosition().getValueAsDouble();
+            double error = Math.abs(targetRotations - currentPosition);
+
+            if (error > MOTION_MAGIC_THRESHOLD) {
+                // USE MOTION MAGIC for large travel to prevent mechanical jar
+                hoodPivotMotor.setControl(m_motionMagic
+                    .withPosition(targetRotations));
+            } else {
+                // USE POSITION VOLTAGE for small, high-frequency tracking elinating trailing lag
+                hoodPivotMotor.setControl(m_positionVoltage
+                    .withPosition(targetRotations)); 
+            }
+        }
+
+        public void driveHoodVoltage(double voltage){
+            hoodPivotMotor.setVoltage(voltage);
+        }
+
+        public void resetHoodEncoder(){
+            hoodPivotMotor.setPosition(0);
+        }
+
+        public void setFeederVelocity(double rps) {
+            feederMotor.setControl(m_velocityRequest.withVelocity(rps));
+        }
+
+        public void stopFeeder(){
+            feederMotor.setControl(m_velocityRequest.withVelocity(0));
+        }
+
+        public void stopShooter(){
+            shooterLeftMotor.stopMotor();
+        }
+
+        public void stopAll() {
+            shooterLeftMotor.stopMotor();
+            backspinMotor.stopMotor();
+            feederMotor.stopMotor();
+            hoodPivotMotor.stopMotor();
+        }
+
+        public double getTimeSinceLastDetected() {
+            return Timer.getFPGATimestamp() - m_lastDetectedTime;
+        }
+
+        public void setSoftLimits(boolean active){
+            hoodPivotMotor.getConfigurator().apply(new TalonFXConfiguration().SoftwareLimitSwitch.withForwardSoftLimitEnable(active));     
+            hoodPivotMotor.getConfigurator().apply(new TalonFXConfiguration().SoftwareLimitSwitch.withReverseSoftLimitEnable(active));     
+        }
+
+
+        private double m_lastDetectedTime = Timer.getFPGATimestamp();
+
+        @Override
+        public void periodic() {
+            SmartDashboard.putNumber("Shooter Vel RPS", shooterLeftMotor.getVelocity().getValueAsDouble());
+            SmartDashboard.putNumber("Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble()*360);
+            SmartDashboard.putNumber("Left CANRange Distance", leftCANrange.getDistance().getValueAsDouble());
+            SmartDashboard.putNumber("Right CANRange Distance", rightCANrange.getDistance().getValueAsDouble());
+            
+            if (leftCANrange.getIsDetected().refresh().getValue() || rightCANrange.getIsDetected().refresh().getValue()) {
+                m_lastDetectedTime = Timer.getFPGATimestamp();
+            }
+            ShotCalculator.getInstance().clearShootingParameters(); //Clear params every 20ms
+            super.periodic();
+        }
+
+        public boolean atState(){
+            return (Math.abs(hoodPivotMotor.getClosedLoopError().refresh().getValueAsDouble()) < 3.0);
+        }
+
+        public Command setState(SuperStructure.ShooterStates state){
+            Command command;
+            switch (state){
+                case AIMING:
+                    command = run(()->{
+                        var params = ShotCalculator.getInstance().getParameters();
+                        setHoodPosition(params.hoodAngle());
+                        setShooterSpeeds(params.flywheelSpeed(), params.flywheelSpeed());
+                        stopFeeder();
+                    });
+                    break;
+
+            case TEST:
+                    command = run(() -> {
+
+                        double targetRPS = SmartDashboard.getNumber("Input RPS",0 );
+                        double targetAngle = SmartDashboard.getNumber("Input Hood Angle", 0);
+                        boolean shouldFeed = SmartDashboard.getBoolean("Enable Feeder", false);
+
+                        // Apply to hardware
+                        setHoodPosition(targetAngle);
+                        setShooterSpeeds(targetRPS, targetRPS);
+                        setFeederVelocity(shouldFeed ? 80 : 0);
+                    });
+                    break;
+
+                case SHOOTING:
+                    command = run(()->{
+                        var params = ShotCalculator.getInstance().getParameters();
+                        setHoodPosition(params.hoodAngle());
+                        setShooterSpeeds(params.flywheelSpeed(), params.flywheelSpeed());
+                        setFeederVelocity(80);
+                    });
+                    break;
+
+                case IDLE:
+                    command = runOnce(()->{
+                        setHoodPosition(10);
+                        stopFeeder();
+                        setShooterSpeeds(30, 30);
+                    });
+                    break;
+
+                case REZERO:
+                    command = new SequentialCommandGroup(
+                        startRun(() -> m_currentDebouncer.calculate(false), 
+                        ()->{
+                            driveHoodVoltage(2);
+                        }).until(()-> m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20)&& hoodPivotMotor.getVelocity().getValueAsDouble() < 0.05)
+                        .beforeStarting(() -> setSoftLimits(false)),
+
+                        runOnce(() -> setSoftLimits(true)),
+                        startRun(() -> resetHoodEncoder(), () -> setHoodPosition(10.0))
+                    );
+                    break;
+
+                default: //home
+                    command = run(()->{
+                        setHoodPosition(10.0);
+                        stopShooter();
+                        stopFeeder();
+                    });
+                    break;
+            };
+            return command;
     }
-
-    public boolean atState(){
-        return (Math.abs(hoodPivotMotor.getClosedLoopError().refresh().getValueAsDouble()) < 3.0);
     }
-
-    public Command setState(SuperStructure.ShooterStates state){
-        Command command;
-        switch (state){
-            case AIMING:
-                command = run(()->{
-                    var params = ShotCalculator.getInstance().getParameters();
-                    setHoodPosition(params.hoodAngle());
-                    setShooterSpeeds(params.flywheelSpeed(), params.flywheelSpeed());
-                    stopFeeder();
-                });
-                break;
-
-           case TEST:
-                command = run(() -> {
-                    // Read values from the persistent entries
-                    double targetRPS = rpsEntry.getDouble(0);
-                    double targetAngle = angleEntry.getDouble(5);
-                    boolean shouldFeed = feederEntry.getBoolean(false);
-
-                    // Apply to hardware
-                    setHoodPosition(targetAngle);
-                    setShooterSpeeds(targetRPS, targetRPS);
-                    setFeederVelocity(shouldFeed ? 80 : 0);
-                });
-                break;
-
-            case SHOOTING:
-                command = run(()->{
-                    var params = ShotCalculator.getInstance().getParameters();
-                    setHoodPosition(params.hoodAngle());
-                    setShooterSpeeds(params.flywheelSpeed(), params.flywheelSpeed());
-                    setFeederVelocity(80);
-                });
-                break;
-
-            case IDLE:
-                command = runOnce(()->{
-                    setHoodPosition(10);
-                    stopFeeder();
-                    setShooterSpeeds(30, 30);
-                });
-                break;
-
-            case REZERO:
-                command = new SequentialCommandGroup(
-                    startRun(() -> m_currentDebouncer.calculate(false), 
-                    ()->{
-                        driveHoodVoltage(2);
-                    }).until(()-> m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20)&& hoodPivotMotor.getVelocity().getValueAsDouble() < 0.05)
-                    .beforeStarting(() -> setSoftLimits(false)),
-
-                    runOnce(() -> setSoftLimits(true)),
-                    startRun(() -> resetHoodEncoder(), () -> setHoodPosition(10.0))
-                );
-                break;
-
-            default: //home
-                command = run(()->{
-                    setHoodPosition(10.0);
-                    stopShooter();
-                    stopFeeder();
-                });
-                break;
-        };
-        return command;
-   }
-}
