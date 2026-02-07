@@ -31,7 +31,7 @@ public class Constants {
 
         public static final int intakePivot = 14;
         public static final int intakeRoller = 7;
-        public static final int intakeCANcoder = 0;
+        public static final int intakeCANcoder = 29;
 
         public static final int hopperRoller = 6;
 

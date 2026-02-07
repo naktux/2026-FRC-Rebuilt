@@ -203,6 +203,9 @@ public class ShooterSubsystem extends SubsystemBase {
 
     @Override
     public void periodic() {
+        SmartDashboard.putNumber("Input RPS", testRPS);
+        SmartDashboard.putNumber("Input Pivot Angle", testAngle);
+        SmartDashboard.putBoolean("activate feeder?", runFeeder);
         double testRPS = SmartDashboard.getNumber("Input RPS", 0);
         double testAngle = SmartDashboard.getNumber("Input Pivot Angle", 10);
         Boolean runFeeder = SmartDashboard.getBoolean("activate feeder?", false);
