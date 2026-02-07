@@ -50,15 +50,15 @@ public class IntakeSubsystem extends SubsystemBase{
 
         //configure CANcoder
         var cancoderConfig = new CANcoderConfiguration();
-        cancoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
-        // cancoderConfig.MagnetSensor.AbsoluteSensorRange = AbsoluteSensorRangeValu
+        cancoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.Clockwise_Positive;
+        cancoderConfig.MagnetSensor.MagnetOffset = -0.2;
 
         intakePivotCANcoder.getConfigurator().apply(cancoderConfig);
 
         // Intake pivot configuration
         var pivotConfig = new TalonFXConfiguration();
         pivotConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-        pivotConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+        pivotConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
 
         pivotConfig.CurrentLimits.StatorCurrentLimitEnable = true;
         pivotConfig.CurrentLimits.StatorCurrentLimit = 50;
