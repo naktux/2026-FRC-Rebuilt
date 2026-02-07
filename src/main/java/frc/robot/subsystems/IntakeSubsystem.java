@@ -155,7 +155,7 @@ public class IntakeSubsystem extends SubsystemBase{
                     });
                 break;
 
-            case SHOOTING: // shooting sans intaking, shaking pivot (when not lazy)
+            case AGITATING: // shooting sans intaking, shaking pivot (when not lazy)
                 command = runOnce(()->{
                     setIntakePosition(10);
                     stopRoller(); 

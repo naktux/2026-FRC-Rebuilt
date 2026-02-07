@@ -101,7 +101,7 @@ public class RobotContainer {
         joystick.start().whileTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
         //REZERO Gyro
 
-        joystick.b().onTrue(m_ShooterSubsystem.setState(ShooterStates.TEST).alongWith(m_ClimberSubsystem.setState(ClimbStates.TEST)));
+        joystick.b().whileTrue(m_ShooterSubsystem.setState(ShooterStates.TEST).alongWith(m_ClimberSubsystem.setState(ClimbStates.TEST)));
 
 
 

@@ -47,12 +47,18 @@ public class ShooterSubsystem extends SubsystemBase {
     private final VelocityVoltage m_velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
     private final MotionMagicVoltage m_motionMagic = new MotionMagicVoltage(0).withEnableFOC(true);
     private final PositionVoltage m_positionVoltage = new PositionVoltage(0).withEnableFOC(true);
+    double testRPS;
+    double testAngle;
+    Boolean runFeeder;
     private final double MOTION_MAGIC_THRESHOLD = 0.1;
 
     private final Debouncer m_currentDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising);
 
 
     public ShooterSubsystem() {
+        testRPS = 0;
+        testAngle = 0;
+        runFeeder = false;
         shooterLeftMotor = new TalonFX(Constants.CANID.shooterLeft,Constants.CANivore);
         shooterCenterMotor = new TalonFX(Constants.CANID.shooterMiddle,Constants.CANivore);
         shooterRightMotor = new TalonFX(Constants.CANID.shooterRight,Constants.CANivore);
@@ -197,6 +203,9 @@ public class ShooterSubsystem extends SubsystemBase {
 
     @Override
     public void periodic() {
+        double testRPS = SmartDashboard.getNumber("Input RPS", 0);
+        double testAngle = SmartDashboard.getNumber("Input Pivot Angle", 10);
+        Boolean runFeeder = SmartDashboard.getBoolean("activate feeder?", false);
         SmartDashboard.putNumber("Shooter Vel RPS", shooterLeftMotor.getVelocity().getValueAsDouble());
         SmartDashboard.putNumber("Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble());
         SmartDashboard.putNumber("Left CANRange Distance", leftCANrange.getDistance().getValueAsDouble());
@@ -227,9 +236,6 @@ public class ShooterSubsystem extends SubsystemBase {
 
             case TEST:
                 command = run(()-> {
-                    double testRPS = SmartDashboard.getNumber("Input RPS", 0);
-                    double testAngle = SmartDashboard.getNumber("Input Pivot Angle", 10);
-                    Boolean runFeeder = SmartDashboard.getBoolean("activate feeder?", false);
                     setHoodPosition(testAngle);
                     setShooterSpeeds(testRPS, testRPS);
                     setFeederVelocity((runFeeder) ? 80 : 0);
