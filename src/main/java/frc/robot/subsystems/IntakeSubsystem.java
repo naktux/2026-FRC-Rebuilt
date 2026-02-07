@@ -58,7 +58,7 @@ public class IntakeSubsystem extends SubsystemBase{
         // Intake pivot configuration
         var pivotConfig = new TalonFXConfiguration();
         pivotConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-        pivotConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+        pivotConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
         pivotConfig.CurrentLimits.StatorCurrentLimitEnable = true;
         pivotConfig.CurrentLimits.StatorCurrentLimit = 50;
@@ -68,7 +68,8 @@ public class IntakeSubsystem extends SubsystemBase{
         pivotConfig.MotionMagic.MotionMagicAcceleration = 100; //placeholder
 
         // Gear Ratio: 63:1 = 9/1*48/24*42/12 
-        pivotConfig.Feedback.SensorToMechanismRatio = 63;
+        pivotConfig.Feedback.SensorToMechanismRatio = 1;
+        pivotConfig.Feedback.RotorToSensorRatio = 63;
         pivotConfig.Feedback.FeedbackRemoteSensorID = intakePivotCANcoder.getDeviceID();
         pivotConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.FusedCANcoder;
 
@@ -99,6 +100,7 @@ public class IntakeSubsystem extends SubsystemBase{
     @Override
     public void periodic(){
         SmartDashboard.putNumber("Intake Angle", intakePivotMotor.getPosition().getValueAsDouble()*360);
+        SmartDashboard.putNumber("CANCoder", intakePivotCANcoder.getPosition().getValueAsDouble()*360);
     }
 
     public void setIntakePosition (double targetRotations){
