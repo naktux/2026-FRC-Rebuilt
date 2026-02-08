@@ -439,14 +439,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         SwerveRequest.FieldCentric alignRequest = new SwerveRequest.FieldCentric();
 
         return applyRequest(() -> {
-            double angleVel = InverRot * rotController.calculate(
-                this.getState().Pose.getRotation().getRadians(), 
-                targetAngle
-            );
-            
+            double angleVel = InverRot * rotController.calculate(this.getState().Pose.getRotation().getRadians(), targetAngle);
             return alignRequest
-                .withVelocityX(xSupplier.getAsDouble() * MaxSpeed)
-                .withVelocityY(ySupplier.getAsDouble() * MaxSpeed)
+                .withVelocityX(xSupplier.getAsDouble() * MaxSpeed*-1)
+                .withVelocityY(ySupplier.getAsDouble() * MaxSpeed*-1)
                 .withRotationalRate(angleVel);
         }).withName("DriveWithAngle");
     }

@@ -16,6 +16,8 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.pathplanner.lib.util.FlippingUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.util.Units;
+import edu.wpi.first.units.Unit;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
@@ -104,7 +106,7 @@ public class RobotContainer {
 
         joystick.b().whileTrue(m_ShooterSubsystem.setState(ShooterStates.TEST).alongWith(m_ClimberSubsystem.setState(ClimbStates.TEST)));
 
-        joystick.a().whileTrue(drivetrain.DriveWithAngle(() -> joystick.getLeftX(),() -> joystick.getRightX(), 0.0, MaxSpeed));
+        joystick.a().whileTrue(drivetrain.DriveWithAngle(() -> joystick.getLeftX(),() -> joystick.getRightX(), drivetrain.getAngleToTarget(drivetrain.getState().Pose,Constants.fieldPoses.blueAllianceHub), MaxSpeed));
 
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
         // Aiming
