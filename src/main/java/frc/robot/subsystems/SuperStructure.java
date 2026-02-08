@@ -78,7 +78,12 @@ public class SuperStructure extends SubsystemBase {
 
     private void setIntakeState(IntakeStates requestedState) {
         this.intakeState = requestedState;
-        m_intake.setState(requestedState);
+        
+        // Get the command from the method
+        Command stateCommand = m_intake.setState(requestedState);
+        
+        // Schedule it so the robot actually executes the logic
+        stateCommand.schedule();
     }
 
     private void setIntakeRollerState(IntakeRollerState rollerState) {
