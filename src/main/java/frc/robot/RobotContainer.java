@@ -117,6 +117,7 @@ public class RobotContainer {
             .and(joystick.rightTrigger().negate())
             .whileTrue(aiming);
 
+            
         joystick.leftTrigger()
             .whileTrue(shooting);
 

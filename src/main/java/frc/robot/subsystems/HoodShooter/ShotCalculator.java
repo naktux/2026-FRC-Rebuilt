@@ -57,16 +57,13 @@ public class ShotCalculator {
     static {
 
         //test Values
-        passingShotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0)); // distance, angle
-        passingShotHoodAngleMap.put(1.75, Rotation2d.fromDegrees(21.0));
-        passingShotHoodAngleMap.put(2.15, Rotation2d.fromDegrees(22.0));
-        passingShotHoodAngleMap.put(2.50, Rotation2d.fromDegrees(23.0));
-        passingShotFlywheelSpeedMap.put(1.45, 75.0); //distance RPS
-        passingShotFlywheelSpeedMap.put(5.28, 95.0);
+        passingShotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0));
+        passingShotHoodAngleMap.put(2.0, Rotation2d.fromDegrees(35)); // distance, angle
+        passingShotFlywheelSpeedMap.put(1.45, 50.0); //distance RPS
+        passingShotFlywheelSpeedMap.put(2.0, 70.0); //distance RPS
+
 
         passingTimeOfFlightMap.put(1.64227, 0.93); //distance, time
-        passingTimeOfFlightMap.put(2.859544, 1.0);
-        passingTimeOfFlightMap.put(4.27071, 1.05);
     }
 
 
@@ -79,23 +76,13 @@ public class ShotCalculator {
     static {
 
         //test Values
-        shotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0)); // distance, angle
-        shotHoodAngleMap.put(1.75, Rotation2d.fromDegrees(21.0));
-        shotHoodAngleMap.put(2.15, Rotation2d.fromDegrees(22.0));
-        shotHoodAngleMap.put(2.50, Rotation2d.fromDegrees(23.0));
-        shotHoodAngleMap.put(2.84, Rotation2d.fromDegrees(24.0));
-        shotHoodAngleMap.put(3.15, Rotation2d.fromDegrees(25.5));
-        shotHoodAngleMap.put(3.58, Rotation2d.fromDegrees(26.5));
-        shotHoodAngleMap.put(4.16, Rotation2d.fromDegrees(29.0));
-        shotHoodAngleMap.put(4.43, Rotation2d.fromDegrees(30.5));
-        shotHoodAngleMap.put(5.28, Rotation2d.fromDegrees(34.0));
+        shotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0));
+        shotHoodAngleMap.put(2.0, Rotation2d.fromDegrees(35)); // distance, angle
+        shotFlywheelSpeedMap.put(1.45, 50.0); //distance RPS
+        shotFlywheelSpeedMap.put(2.0, 70.0); //distance RPS
 
-        shotFlywheelSpeedMap.put(1.45, 75.0); //distance RPS
-        shotFlywheelSpeedMap.put(5.28, 95.0);
 
         timeOfFlightMap.put(1.64227, 0.93); //distance, time
-        timeOfFlightMap.put(2.859544, 1.0);
-        timeOfFlightMap.put(4.27071, 1.05);
     }
 
     public ShootParameters getParameters() {
