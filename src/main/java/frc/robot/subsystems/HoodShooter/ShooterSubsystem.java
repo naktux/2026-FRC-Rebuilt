@@ -115,7 +115,7 @@
             pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
             
             pivotConfig.Slot0.kS = 0.25; 
-            pivotConfig.Slot0.kV = (0.12*64); //64:1 ratio and 0.12 kV  
+            pivotConfig.Slot0.kV = (0.12*64.0); //64:1 ratio and 0.12 kV  
             pivotConfig.Slot0.kP = 20; 
             pivotConfig.Slot0.kI = 0;
             pivotConfig.Slot0.kD = 0.2;

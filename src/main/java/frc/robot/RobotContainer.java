@@ -8,6 +8,7 @@ import static edu.wpi.first.units.Units.*;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
@@ -120,11 +121,14 @@ public class RobotContainer {
             .whileTrue(shooting);
 
         //intake
-        joystick.rightBumper().toggleOnTrue(
-            new ConditionalCommand(
-                m_SuperStructure.intakeRequest(IntakeStates.HOME), 
-                m_SuperStructure.intakeRequest(IntakeStates.INTAKE_DEPLOYED), 
-                () -> m_IntakeSubsystem.isDeployed())
+        joystick.rightBumper().onTrue(
+            Commands.defer(() -> {
+                if (m_IntakeSubsystem.isDeployed()) {
+                    return m_SuperStructure.intakeRequest(IntakeStates.HOME);
+                } else {
+                    return m_SuperStructure.intakeRequest(IntakeStates.INTAKE_DEPLOYED);
+                }
+            }, Set.of(m_IntakeSubsystem, m_SuperStructure)) 
         );
 
         joystick.leftBumper().whileTrue(
