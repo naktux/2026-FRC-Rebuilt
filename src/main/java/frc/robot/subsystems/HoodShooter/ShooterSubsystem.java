@@ -50,6 +50,8 @@
 
         // Control Requests with FOC enabled
         private final VelocityVoltage m_velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
+        private final VelocityVoltage m_velocityRequest2 = new VelocityVoltage(0).withEnableFOC(true);
+
         private final MotionMagicVoltage m_motionMagic = new MotionMagicVoltage(0).withEnableFOC(true);
         private final PositionVoltage m_positionVoltage = new PositionVoltage(0).withEnableFOC(true);
         private final double MOTION_MAGIC_THRESHOLD = 0.1;
@@ -179,7 +181,7 @@
         }
 
         public void setFeederVelocity(double rps) {
-            feederMotor.setControl(m_velocityRequest.withVelocity(rps));
+            feederMotor.setControl(m_velocityRequest2.withVelocity(rps));
         }
 
         public void stopFeeder(){
