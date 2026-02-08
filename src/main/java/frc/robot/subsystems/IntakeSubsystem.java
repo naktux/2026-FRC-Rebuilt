@@ -83,7 +83,7 @@ public class IntakeSubsystem extends SubsystemBase{
         
         pivotConfig.Slot0.kS = 0.25; 
         pivotConfig.Slot0.kV = (0.124*63.0); // placeholder, 63 gr 
-        pivotConfig.Slot0.kP = 30; // mkae big
+        pivotConfig.Slot0.kP = 100; // mkae big
         pivotConfig.Slot0.kI = 0;
         pivotConfig.Slot0.kD = 0.2;
 
