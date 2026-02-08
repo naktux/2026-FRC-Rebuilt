@@ -105,9 +105,9 @@ public class SuperStructure extends SubsystemBase {
             var params = ShotCalculator.getInstance().getParameters();
             
             if (driveState == DriveStates.AIMING) {
-                m_drive.DriveWithAngle(xSupplier, ySupplier, params.robotHeadingRadians(), maxSpeed);
+                m_drive.DriveWithAngle(xSupplier, ySupplier, ()->params.robotHeadingRadians(), maxSpeed);
             } else if (driveState == DriveStates.SOTF) {
-                m_drive.DriveWithAngle(xSupplier, ySupplier, params.robotHeadingRadians(), maxSpeed * 0.5);
+                m_drive.DriveWithAngle(xSupplier, ySupplier, ()->params.robotHeadingRadians(), maxSpeed * 0.5);
             }
             updateLED();
         }).finallyDo((interrupted) -> {
@@ -157,9 +157,9 @@ public class SuperStructure extends SubsystemBase {
             this.driveState = dState;
             var params = ShotCalculator.getInstance().getParameters();
             if (driveState == DriveStates.AIMING) {
-                m_drive.DriveWithAngle(x, y, params.robotHeadingRadians(), maxSpeed);
+                m_drive.DriveWithAngle(x, y, ()-> params.robotHeadingRadians(), maxSpeed);
             } else if (driveState == DriveStates.SOTF) {
-                m_drive.DriveWithAngle(x, y, params.robotHeadingRadians(), maxSpeed * 0.5);
+                m_drive.DriveWithAngle(x, y, ()-> params.robotHeadingRadians(), maxSpeed * 0.5);
             }
             updateLED();
         }).finallyDo((interrupted) -> {

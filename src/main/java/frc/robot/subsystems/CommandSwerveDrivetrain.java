@@ -41,7 +41,7 @@ import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
  * https://v6.docs.ctr-electronics.com/en/stable/docs/tuner/tuner-swerve/index.html
  */
 public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Subsystem {
-        private final Field2d m_field = new Field2d();
+    private final Field2d m_field = new Field2d();
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
     private double m_lastSimTime;
@@ -431,15 +431,15 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         .withName("DriveToPoseWithAngle");
     }
 
-    public Command DriveWithAngle(DoubleSupplier xSupplier, DoubleSupplier ySupplier, double targetAngle, double MaxSpeed) {
+    public Command DriveWithAngle(DoubleSupplier xSupplier, DoubleSupplier ySupplier, DoubleSupplier targetAngle, double MaxSpeed) {
         // target Angle is in Radians relative to WPILIB blue origin
         rotController.enableContinuousInput(0, 2 * Math.PI);
-        rotController.calculate(this.getState().Pose.getRotation().getRadians(), targetAngle);
+        rotController.calculate(this.getState().Pose.getRotation().getRadians(), targetAngle.getAsDouble());
 
         SwerveRequest.FieldCentric alignRequest = new SwerveRequest.FieldCentric();
 
         return applyRequest(() -> {
-            double angleVel = InverRot * rotController.calculate(this.getState().Pose.getRotation().getRadians(), targetAngle);
+            double angleVel = InverRot * rotController.calculate(this.getState().Pose.getRotation().getRadians(), targetAngle.getAsDouble());
             return alignRequest
                 .withVelocityX(ySupplier.getAsDouble() * MaxSpeed*-1)
                 .withVelocityY(xSupplier.getAsDouble() * MaxSpeed*-1)
