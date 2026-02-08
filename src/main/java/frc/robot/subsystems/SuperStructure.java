@@ -68,12 +68,15 @@ public class SuperStructure extends SubsystemBase {
         if (requestedState == ShooterStates.TEST){
             this.shooterState = ShooterStates.TEST;
         }
-        m_shooter.setState(this.shooterState);
+        Command stateCommand = m_shooter.setState(this.shooterState);
+        stateCommand.schedule();
     }
 
     private void setHopperState(HopperStates requestedState) {
         this.hopperState = requestedState;
-        m_hopper.setState(requestedState);
+        Command stateCommand = m_hopper.setState(requestedState);
+
+        stateCommand.schedule();
     }
 
     private void setIntakeState(IntakeStates requestedState) {
@@ -88,7 +91,9 @@ public class SuperStructure extends SubsystemBase {
 
     private void setIntakeRollerState(IntakeRollerState rollerState) {
         this.intaking = (rollerState == IntakeRollerState.INTAKE_ACTIVE);
-        m_intake.setRollerState(rollerState);
+        Command stateCommand = m_intake.setRollerState(rollerState);
+        stateCommand.schedule();
+        
     }
 
     // --- PUBLIC COMMANDS ---

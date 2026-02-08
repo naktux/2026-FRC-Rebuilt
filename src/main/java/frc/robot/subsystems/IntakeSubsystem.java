@@ -106,6 +106,7 @@ public class IntakeSubsystem extends SubsystemBase{
 
     public void setIntakePosition (double targetRotations){
         targetRotations = Units.degreesToRotations(targetRotations);
+        System.out.println(targetRotations);
         intakePivotMotor.setControl(m_motionMagic
         .withPosition(targetRotations));
     }
@@ -149,23 +150,23 @@ public class IntakeSubsystem extends SubsystemBase{
         Command command;
         switch(state){
             case HOME:
-                command = run(()->{
-                    setIntakePosition(110);
+                command = runOnce(()->{
+                    setIntakePosition(100);
                     stopRoller();
                     isDeployed = false;
                 });
                 break;
             case INTAKE_DEPLOYED:
-                command = run(()->{
-                    setIntakePosition(2);
+                command = runOnce(()->{
+                    setIntakePosition(30);
                     stopRoller(); 
                     isDeployed = true;
                     });
                 break;
 
             case AGITATING: // shooting sans intaking, shaking pivot (when not lazy)
-                command = run(()->{
-                    setIntakePosition(10);
+                command = runOnce(()->{
+                    setIntakePosition(30);
                     stopRoller(); 
                     });
                     isDeployed = true;
@@ -173,15 +174,15 @@ public class IntakeSubsystem extends SubsystemBase{
 
             case SHOOTING_INTAKE: // what the flippy is this supposed ot look like
                 // shooting while intaking
-                command = run(()->{
+                command = runOnce(()->{
                     setIntakePosition(70);
                     });
                     isDeployed = true;
                 break;
 
             default: // starting position
-                command = run(()->{
-                    setIntakePosition(125);
+                command = runOnce(()->{
+                    setIntakePosition(100);
                     stopRoller(); 
                     });
                 break;
