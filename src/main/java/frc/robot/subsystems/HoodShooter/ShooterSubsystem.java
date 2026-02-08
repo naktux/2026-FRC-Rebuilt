@@ -54,7 +54,6 @@
 
         private final MotionMagicVoltage m_motionMagic = new MotionMagicVoltage(0).withEnableFOC(true);
         private final PositionVoltage m_positionVoltage = new PositionVoltage(0).withEnableFOC(true);
-        private final double MOTION_MAGIC_THRESHOLD = 0.1;
 
         private final Debouncer m_currentDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising);
 
@@ -164,20 +163,9 @@
          * Set Hood Position
          * @param rotations Target position in degrees
          */
-        public void setHoodPosition(double targetRotations) {
-            targetRotations = Units.degreesToRotations(targetRotations);
-            double currentPosition = hoodPivotMotor.getPosition().getValueAsDouble();
-            double error = Math.abs(targetRotations - currentPosition);
-
-            if (error > MOTION_MAGIC_THRESHOLD) {
-                // USE MOTION MAGIC for large travel to prevent mechanical jar
-                hoodPivotMotor.setControl(m_motionMagic
-                    .withPosition(targetRotations));
-            } else {
-                // USE POSITION VOLTAGE for small, high-frequency tracking elinating trailing lag
-                hoodPivotMotor.setControl(m_positionVoltage
-                    .withPosition(targetRotations)); 
-            }
+        public void setHoodPosition(double targetDegrees) {
+            targetDegrees = Units.degreesToRotations(targetDegrees);
+            hoodPivotMotor.setControl(m_motionMagic.withPosition(targetDegrees));
         }
 
         public void driveHoodVoltage(double voltage){
