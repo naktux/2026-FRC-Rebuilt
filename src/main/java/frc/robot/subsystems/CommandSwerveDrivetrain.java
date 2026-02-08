@@ -381,7 +381,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     private PIDController rotController = new PIDController(4, 0, 0.15);
     private PIDController xYvController = new PIDController(4, 0, 0.15);
-    private int InvertSystem = -1; //change as needed (-1 is inverted)
+    private int InverRot = 1; //change as needed (-1 is inverted)
+    private int InvertDrive = -1;
 
 
     public double getDistanceError(){
@@ -400,9 +401,9 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
        SwerveRequest.FieldCentric alignRequest = new SwerveRequest.FieldCentric();
        return applyRequest(() -> {
            double distanceError = targetPose.getTranslation().getDistance(this.getState().Pose.getTranslation());
-           double velocity = InvertSystem*xYvController.calculate(distanceError,0);
+           double velocity = InvertDrive*xYvController.calculate(distanceError,0);
            double angle = (targetPose.getTranslation().minus(this.getState().Pose.getTranslation())).getAngle().getRadians();
-           double angleVel = InvertSystem*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetPose.getRotation().getRadians());
+           double angleVel = InverRot*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetPose.getRotation().getRadians());
            return alignRequest
             .withVelocityX(Math.cos(angle)*velocity)
             .withVelocityY(Math.sin(angle)*velocity)
@@ -419,9 +420,9 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         SwerveRequest.FieldCentric alignRequest = new SwerveRequest.FieldCentric();
         return applyRequest(() -> {
             double distanceError = targetPose.getTranslation().getDistance(this.getState().Pose.getTranslation());
-            double velocity = InvertSystem*xYvController.calculate(distanceError,0);
+            double velocity = InvertDrive*xYvController.calculate(distanceError,0);
             double angle = (targetPose.getTranslation().minus(this.getState().Pose.getTranslation())).getAngle().getRadians();
-            double angleVel = InvertSystem*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetAngle);
+            double angleVel = InverRot*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetAngle);
             return alignRequest
                 .withVelocityX(Math.cos(angle)*velocity)
                 .withVelocityY(Math.sin(angle)*velocity)
@@ -438,7 +439,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         SwerveRequest.FieldCentric alignRequest = new SwerveRequest.FieldCentric();
 
         return applyRequest(() -> {
-            double angleVel = InvertSystem * rotController.calculate(
+            double angleVel = InverRot * rotController.calculate(
                 this.getState().Pose.getRotation().getRadians(), 
                 targetAngle
             );
