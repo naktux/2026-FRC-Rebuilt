@@ -106,7 +106,7 @@ public class RobotContainer {
 
         joystick.b().whileTrue(m_ShooterSubsystem.setState(ShooterStates.TEST).alongWith(m_ClimberSubsystem.setState(ClimbStates.TEST)));
 
-        joystick.a().whileTrue(drivetrain.DriveWithAngle(() -> joystick.getLeftX(),() -> joystick.getRightX(), drivetrain.getAngleToTarget(drivetrain.getState().Pose,Constants.fieldPoses.blueAllianceHub), MaxSpeed));
+        joystick.a().whileTrue(drivetrain.DriveWithAngle(() -> joystick.getLeftX(),() -> joystick.getLeftY(), drivetrain.getAngleToTarget(drivetrain.getState().Pose,Constants.fieldPoses.blueAllianceHub), MaxSpeed));
 
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
         // Aiming
