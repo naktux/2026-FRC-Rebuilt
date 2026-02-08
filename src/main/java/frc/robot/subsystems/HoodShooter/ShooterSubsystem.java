@@ -90,13 +90,15 @@
             // Apply to Left (Leader)
             flywheelConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
             shooterLeftMotor.getConfigurator().apply(flywheelConfig);
+            shooterRightMotor.getConfigurator().apply(flywheelConfig);
+            shooterCenterMotor.getConfigurator().apply(flywheelConfig);
+
 
             // Apply to Backspin (Independent but similar)
             flywheelConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
             backspinMotor.getConfigurator().apply(flywheelConfig);
 
             // Configure Followers: Using the boolean parameter to oppose leader direction
-            // This is cleaner than manual inversion configs for followers
             shooterCenterMotor.setControl(new Follower(shooterLeftMotor.getDeviceID(), MotorAlignmentValue.Opposed));
             shooterRightMotor.setControl(new Follower(shooterLeftMotor.getDeviceID(),MotorAlignmentValue.Opposed));
 
