@@ -129,6 +129,11 @@ public class IntakeSubsystem extends SubsystemBase{
         return isDeployed;
     }
 
+    public double getIntakeAngle(){
+        //degree
+        return intakePivotMotor.getPosition().getValueAsDouble()*360;
+    }
+
     public Command setRollerState(SuperStructure.IntakeRollerState state){
         
         Command command;

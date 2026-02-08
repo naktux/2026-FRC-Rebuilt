@@ -55,7 +55,7 @@ public class SuperStructure extends SubsystemBase {
         boolean isActionState = (requestedState == ShooterStates.AIMING || 
                                 requestedState == ShooterStates.SHOOTING || 
                                 requestedState == ShooterStates.TEST);
-        boolean isIntakeSafe = (intakeState != IntakeStates.START_POS && intakeState != IntakeStates.HOME);
+        boolean isIntakeSafe = (m_intake.getIntakeAngle() < 120);
 
         final ShooterStates finalState = (isActionState && !isIntakeSafe) 
                                         ? this.shooterState 

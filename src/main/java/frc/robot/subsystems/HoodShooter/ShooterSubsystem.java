@@ -123,6 +123,7 @@
             pivotConfig.Slot0.kD = 0.2;
 
             hoodPivotMotor.getConfigurator().apply(pivotConfig);
+            hoodPivotMotor.setPosition(0);
 
             /* --- Feeder Config --- */
             var feederConfig = new TalonFXConfiguration();
@@ -257,7 +258,7 @@
 
                 case SHOOTING:
                     command = run(()->{
-                        System.out.println("SHOOTING");
+                        System.out.println("SHOOTING"); 
                         var params = ShotCalculator.getInstance().getParameters();
                         setHoodPosition(params.hoodAngle());
                         setShooterSpeeds(params.flywheelSpeed(), params.flywheelSpeed());
