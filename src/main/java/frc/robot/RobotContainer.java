@@ -113,11 +113,12 @@ public class RobotContainer {
         // Shooting
         Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING,  () -> joystick.getLeftX(), () -> joystick.getLeftY(), MaxSpeed);
 
+        // Aim only if right is pressed AND left is NOT pressed
         joystick.rightTrigger()
-            .and(joystick.rightTrigger().negate())
+            .and(joystick.leftTrigger().negate())
             .whileTrue(aiming);
 
-            
+
         joystick.leftTrigger()
             .whileTrue(shooting);
 
