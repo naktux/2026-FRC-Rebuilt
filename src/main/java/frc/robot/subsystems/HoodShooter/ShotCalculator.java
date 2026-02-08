@@ -59,8 +59,8 @@ public class ShotCalculator {
         //test Values
         passingShotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0));
         passingShotHoodAngleMap.put(2.0, Rotation2d.fromDegrees(35)); // distance, angle
-        passingShotFlywheelSpeedMap.put(1.45, 50.0); //distance RPS
-        passingShotFlywheelSpeedMap.put(2.0, 70.0); //distance RPS
+        passingShotFlywheelSpeedMap.put(1.45, 20.0); //distance RPS
+        passingShotFlywheelSpeedMap.put(2.0, 50.0); //distance RPS
 
 
         passingTimeOfFlightMap.put(1.64227, 0.93); //distance, time
@@ -78,8 +78,8 @@ public class ShotCalculator {
         //test Values
         shotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0));
         shotHoodAngleMap.put(2.0, Rotation2d.fromDegrees(35)); // distance, angle
-        shotFlywheelSpeedMap.put(1.45, 50.0); //distance RPS
-        shotFlywheelSpeedMap.put(2.0, 70.0); //distance RPS
+        shotFlywheelSpeedMap.put(1.45, 20.0); //distance RPS
+        shotFlywheelSpeedMap.put(2.0, 50.0); //distance RPS
 
 
         timeOfFlightMap.put(1.64227, 0.93); //distance, time

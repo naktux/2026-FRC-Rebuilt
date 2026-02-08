@@ -257,6 +257,7 @@
 
                 case SHOOTING:
                     command = run(()->{
+                        System.out.println("SHOOTING");
                         var params = ShotCalculator.getInstance().getParameters();
                         setHoodPosition(params.hoodAngle());
                         setShooterSpeeds(params.flywheelSpeed(), params.flywheelSpeed());
