@@ -27,6 +27,7 @@ public class IntakeSubsystem extends SubsystemBase{
     // motors
     private final TalonFX intakePivotMotor;
     private final TalonFX intakeRollerMotor;
+    private SuperStructure.IntakeStates currentIntakeState;
     
     private boolean isDeployed;
 
@@ -102,6 +103,7 @@ public class IntakeSubsystem extends SubsystemBase{
         SmartDashboard.putNumber("Intake Angle", intakePivotMotor.getPosition().getValueAsDouble()*360);
         SmartDashboard.putNumber("CANCoder", intakePivotCANcoder.getPosition().getValueAsDouble()*360);
         SmartDashboard.putNumber(("Desired pos"), intakePivotMotor.getClosedLoopReference().refresh().getValueAsDouble());
+        SmartDashboard.putString("Current State", currentIntakeState.toString());
     }
 
     public void setIntakePosition (double targetRotations){
@@ -124,6 +126,7 @@ public class IntakeSubsystem extends SubsystemBase{
     }
 
     public Command setRollerState(SuperStructure.IntakeRollerState state){
+        
         Command command;
         switch (state) {
             case INTAKE_ACTIVE:
@@ -147,6 +150,7 @@ public class IntakeSubsystem extends SubsystemBase{
     }
 
     public Command setState (SuperStructure.IntakeStates state){
+        currentIntakeState = state;
         Command command;
         switch(state){
             case HOME:
