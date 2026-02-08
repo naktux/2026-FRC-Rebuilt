@@ -31,8 +31,8 @@ public class HopperSubsystem extends SubsystemBase{
         HopperMotor.getConfigurator().apply(config);
     }
 
-    public void setRollerRPS(double rps){
-        HopperMotor.setControl(m_velocityRequest.withVelocity(rps));
+    public void enableHopper(){
+        HopperMotor.setVoltage(10);;
     }
 
     public void stopRoller(){
@@ -44,13 +44,13 @@ public class HopperSubsystem extends SubsystemBase{
         switch (state) {
             case FEED:
                 command = runOnce(()->{
-                    setRollerRPS(45);
+                    enableHopper();
                 });
             break;
 
             case OFF:
                 command = runOnce(()->{
-                    setRollerRPS(0);
+                    enableHopper();
                 });
         
             default:
