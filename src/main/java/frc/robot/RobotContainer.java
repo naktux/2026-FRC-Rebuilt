@@ -104,7 +104,7 @@ public class RobotContainer {
 
         joystick.b().whileTrue(m_ShooterSubsystem.setState(ShooterStates.TEST).alongWith(m_ClimberSubsystem.setState(ClimbStates.TEST)));
 
-
+        joystick.a().whileTrue(drivetrain.DriveToPose(new Pose2d(2.5,4, Rotation2d.fromDegrees(0))));
 
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
         // Aiming

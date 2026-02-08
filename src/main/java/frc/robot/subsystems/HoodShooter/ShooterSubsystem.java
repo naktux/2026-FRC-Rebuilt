@@ -77,9 +77,11 @@
 
             /* --- Flywheel Configuration (Left, Center, Right, Backspin) --- */
             var flywheelConfig = new TalonFXConfiguration();
-            flywheelConfig.CurrentLimits.StatorCurrentLimit = 60;
+            flywheelConfig.CurrentLimits.StatorCurrentLimit = 120;
             flywheelConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-            flywheelConfig.CurrentLimits.SupplyCurrentLimit = 40;
+            flywheelConfig.CurrentLimits.SupplyCurrentLimit = 60;
+            flywheelConfig.CurrentLimits.SupplyCurrentLowerTime = 2;
+            flywheelConfig.CurrentLimits.SupplyCurrentLowerLimit = 40;
             
             // PID for Velocity
             flywheelConfig.Slot0.kS = 0.25; 
@@ -129,8 +131,11 @@
 
             /* --- Feeder Config --- */
             var feederConfig = new TalonFXConfiguration();
-            feederConfig.CurrentLimits.StatorCurrentLimit = 40;
+            feederConfig.CurrentLimits.StatorCurrentLimit = 120;
             feederConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+            feederConfig.CurrentLimits.SupplyCurrentLimit = 60;
+            feederConfig.CurrentLimits.SupplyCurrentLowerLimit = 40 ;
+            feederConfig.CurrentLimits.SupplyCurrentLowerTime = 2;
             feederConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
             feederConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
             feederConfig.Slot0.kS = 0.25; 

@@ -24,6 +24,8 @@ public class HopperSubsystem extends SubsystemBase{
         config.CurrentLimits.StatorCurrentLimitEnable = true;
         config.CurrentLimits.SupplyCurrentLimit = 30;
         config.CurrentLimits.StatorCurrentLimit = 50;
+        config.CurrentLimits.SupplyCurrentLowerTime = 2;
+        config.CurrentLimits.SupplyCurrentLowerLimit = 40;
         config.Slot0.kS = 0.25; 
         config.Slot0.kV = 0.12; 
         config.Slot0.kP = 0.11;
