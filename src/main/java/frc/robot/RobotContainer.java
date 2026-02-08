@@ -120,7 +120,7 @@ public class RobotContainer {
             .whileTrue(shooting);
 
         //intake
-        joystick.rightBumper().onTrue(
+        joystick.rightBumper().toggleOnTrue(
             new ConditionalCommand(
                 m_SuperStructure.intakeRequest(IntakeStates.HOME), 
                 m_SuperStructure.intakeRequest(IntakeStates.INTAKE_DEPLOYED), 

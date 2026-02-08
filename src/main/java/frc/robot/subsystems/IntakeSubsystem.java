@@ -22,6 +22,7 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
+import frc.robot.subsystems.SuperStructure.IntakeStates;
 
 public class IntakeSubsystem extends SubsystemBase{
     // motors
@@ -45,6 +46,7 @@ public class IntakeSubsystem extends SubsystemBase{
     // START_POS,HOME,INTAKE_DEPLOYED,INTAKE_ACTIVE,SHOOTING,SHOOTING_INTAKE
 
     public IntakeSubsystem (){
+        currentIntakeState = IntakeStates.START_POS;
         intakePivotMotor = new TalonFX(Constants.CANID.intakePivot,Constants.CANivore);
         intakeRollerMotor = new TalonFX(Constants.CANID.intakeRoller,Constants.CANivore);
         intakePivotCANcoder = new CANcoder(Constants.CANID.intakeCANcoder,Constants.CANivore);
@@ -59,7 +61,7 @@ public class IntakeSubsystem extends SubsystemBase{
         // Intake pivot configuration
         var pivotConfig = new TalonFXConfiguration();
         pivotConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-        pivotConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+        pivotConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
         pivotConfig.CurrentLimits.StatorCurrentLimitEnable = true;
         pivotConfig.CurrentLimits.StatorCurrentLimit = 50;
@@ -80,10 +82,10 @@ public class IntakeSubsystem extends SubsystemBase{
         pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
         
         pivotConfig.Slot0.kS = 0.25; 
-        pivotConfig.Slot0.kV = (0.12*63); // placeholder, 63 gr 
+        pivotConfig.Slot0.kV = (0.12*63.0); // placeholder, 63 gr 
         pivotConfig.Slot0.kP = 20; // mkae big
         pivotConfig.Slot0.kI = 0;
-        pivotConfig.Slot0.kD = 0.2;
+        pivotConfig.Slot0.kD = 0;
 
         intakePivotMotor.getConfigurator().apply(pivotConfig);
 
@@ -108,7 +110,6 @@ public class IntakeSubsystem extends SubsystemBase{
 
     public void setIntakePosition (double targetRotations){
         targetRotations = Units.degreesToRotations(targetRotations);
-        System.out.println(targetRotations);
         intakePivotMotor.setControl(m_motionMagic
         .withPosition(targetRotations));
     }
