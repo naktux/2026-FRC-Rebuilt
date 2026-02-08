@@ -88,12 +88,15 @@ public class IntakeSubsystem extends SubsystemBase{
         pivotConfig.Slot0.kD = 0.2;
 
         intakePivotMotor.getConfigurator().apply(pivotConfig);
-
+        
         var intakeRollerConfig = new TalonFXConfiguration();
         intakeRollerConfig.Feedback.SensorToMechanismRatio = (20.0/14.0);
         intakeRollerConfig.CurrentLimits.StatorCurrentLimitEnable = true;
         intakeRollerConfig.CurrentLimits.StatorCurrentLimit = 50;
         intakeRollerConfig.CurrentLimits.SupplyCurrentLimit = 30;
+        intakeRollerConfig.Slot0.kS = 0.25; 
+        intakeRollerConfig.Slot0.kV = 0.12; 
+        intakeRollerConfig.Slot0.kP = 0.11;
 
         intakeRollerMotor.getConfigurator().apply(intakeRollerConfig);
 
