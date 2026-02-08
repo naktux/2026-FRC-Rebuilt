@@ -135,7 +135,7 @@ public class IntakeSubsystem extends SubsystemBase{
         switch (state) {
             case INTAKE_ACTIVE:
                 command = runOnce(() ->{
-                    setRollerVelocity(30);
+                    setRollerVelocity(60);
                 });
                 break;
             case INTAKE_OFF:

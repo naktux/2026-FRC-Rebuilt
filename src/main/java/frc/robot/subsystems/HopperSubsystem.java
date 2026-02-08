@@ -24,6 +24,10 @@ public class HopperSubsystem extends SubsystemBase{
         config.CurrentLimits.StatorCurrentLimitEnable = true;
         config.CurrentLimits.SupplyCurrentLimit = 30;
         config.CurrentLimits.StatorCurrentLimit = 50;
+        config.Slot0.kS = 0.25; 
+        config.Slot0.kV = 0.12; 
+        config.Slot0.kP = 0.11;
+        
         HopperMotor.getConfigurator().apply(config);
     }
 
@@ -41,7 +45,7 @@ public class HopperSubsystem extends SubsystemBase{
         switch (state) {
             case FEED:
                 command = runOnce(()->{
-                    setRollerRPS(40);
+                    setRollerRPS(45);
                 });
             break;
 
