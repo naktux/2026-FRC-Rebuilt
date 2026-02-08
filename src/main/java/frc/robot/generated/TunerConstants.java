@@ -81,7 +81,7 @@ public class TunerConstants {
     private static final double kCoupleRatio = 3.125;
 
     private static final double kDriveGearRatio = 5.902777777777778;
-    private static final double kSteerGearRatio = 18.75;
+    private static final double kSteerGearRatio = ((50.0/14.0)*6.0);
     private static final Distance kWheelRadius = Inches.of(2);
 
     private static final boolean kInvertLeftSide = false;
@@ -133,7 +133,7 @@ public class TunerConstants {
     private static final boolean kFrontLeftSteerMotorInverted = true;
     private static final boolean kFrontLeftEncoderInverted = false;
 
-    private static final Distance kFrontLeftXPos = Inches.of(11.5);
+    private static final Distance kFrontLeftXPos = Inches.of(11.375);
     private static final Distance kFrontLeftYPos = Inches.of(10.625);
 
     // Front Right
@@ -144,7 +144,7 @@ public class TunerConstants {
     private static final boolean kFrontRightSteerMotorInverted = true;
     private static final boolean kFrontRightEncoderInverted = false;
 
-    private static final Distance kFrontRightXPos = Inches.of(11.5);
+    private static final Distance kFrontRightXPos = Inches.of(11.375);
     private static final Distance kFrontRightYPos = Inches.of(-10.625);
 
     // Back Left
@@ -155,7 +155,7 @@ public class TunerConstants {
     private static final boolean kBackLeftSteerMotorInverted = true;
     private static final boolean kBackLeftEncoderInverted = false;
 
-    private static final Distance kBackLeftXPos = Inches.of(-11.5);
+    private static final Distance kBackLeftXPos = Inches.of(-11.375);
     private static final Distance kBackLeftYPos = Inches.of(10.625);
 
     // Back Right
@@ -166,7 +166,7 @@ public class TunerConstants {
     private static final boolean kBackRightSteerMotorInverted = true;
     private static final boolean kBackRightEncoderInverted = false;
 
-    private static final Distance kBackRightXPos = Inches.of(-11.5);
+    private static final Distance kBackRightXPos = Inches.of(-11.375);
     private static final Distance kBackRightYPos = Inches.of(-10.625);
 
 
