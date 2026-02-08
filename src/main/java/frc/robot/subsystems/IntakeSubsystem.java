@@ -82,10 +82,10 @@ public class IntakeSubsystem extends SubsystemBase{
         pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
         
         pivotConfig.Slot0.kS = 0.25; 
-        pivotConfig.Slot0.kV = (0.12*63.0); // placeholder, 63 gr 
-        pivotConfig.Slot0.kP = 20; // mkae big
+        pivotConfig.Slot0.kV = (0.124*63.0); // placeholder, 63 gr 
+        pivotConfig.Slot0.kP = 30; // mkae big
         pivotConfig.Slot0.kI = 0;
-        pivotConfig.Slot0.kD = 0;
+        pivotConfig.Slot0.kD = 0.2;
 
         intakePivotMotor.getConfigurator().apply(pivotConfig);
 
@@ -156,14 +156,14 @@ public class IntakeSubsystem extends SubsystemBase{
         switch(state){
             case HOME:
                 command = runOnce(()->{
-                    setIntakePosition(100);
+                    setIntakePosition(120);
                     stopRoller();
                     isDeployed = false;
                 });
                 break;
             case INTAKE_DEPLOYED:
                 command = runOnce(()->{
-                    setIntakePosition(30);
+                    setIntakePosition(10);
                     stopRoller(); 
                     isDeployed = true;
                     });
