@@ -116,7 +116,7 @@
             
             pivotConfig.Slot0.kS = 0.25; 
             pivotConfig.Slot0.kV = (0.12*64.0); //64:1 ratio and 0.12 kV  
-            pivotConfig.Slot0.kP = 20; 
+            pivotConfig.Slot0.kP = 100; 
             pivotConfig.Slot0.kI = 0;
             pivotConfig.Slot0.kD = 0.2;
 
@@ -153,18 +153,8 @@
          */
         public void setHoodPosition(double targetRotations) {
             targetRotations = Units.degreesToRotations(targetRotations);
-            double currentPosition = hoodPivotMotor.getPosition().getValueAsDouble();
-            double error = Math.abs(targetRotations - currentPosition);
-
-            if (error > MOTION_MAGIC_THRESHOLD) {
-                // USE MOTION MAGIC for large travel to prevent mechanical jar
-                hoodPivotMotor.setControl(m_motionMagic
-                    .withPosition(targetRotations));
-            } else {
-                // USE POSITION VOLTAGE for small, high-frequency tracking elinating trailing lag
-                hoodPivotMotor.setControl(m_positionVoltage
-                    .withPosition(targetRotations)); 
-            }
+            hoodPivotMotor.setControl(m_motionMagic
+            .withPosition(targetRotations));
         }
 
         public void driveHoodVoltage(double voltage){
