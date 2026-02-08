@@ -412,7 +412,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
        .withName("DriveToPose");
    }
 
-    public Command DriveToPoseWithAngle(Pose2d targetPose, double targetAngle) {
+    public Command DriveToPoseWithAngle(Pose2d targetPose, DoubleSupplier targetAngle) {
         xYvController.calculate(Double.MAX_VALUE,0); //Check Distance doesn't instantly give 0
         rotController.calculate(Double.MAX_VALUE ,0); //Check Rotation doesn't instantly give 0
         rotController.enableContinuousInput(0, 2*Math.PI);
@@ -422,7 +422,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             double distanceError = targetPose.getTranslation().getDistance(this.getState().Pose.getTranslation());
             double velocity = InvertDrive*xYvController.calculate(distanceError,0);
             double angle = (targetPose.getTranslation().minus(this.getState().Pose.getTranslation())).getAngle().getRadians();
-            double angleVel = InverRot*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetAngle);
+            double angleVel = InverRot*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetAngle.getAsDouble());
             return alignRequest
                 .withVelocityX(Math.cos(angle)*velocity)
                 .withVelocityY(Math.sin(angle)*velocity)

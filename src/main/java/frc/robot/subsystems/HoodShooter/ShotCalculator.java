@@ -11,6 +11,7 @@ import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.interpolation.InverseInterpolator;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -182,6 +183,8 @@ public class ShotCalculator {
         //Calculate Target Hood Velocity (Rate of change)
         if (Double.isNaN(lastHoodAngle)) lastHoodAngle = hoodAngle;
         lastHoodAngle = hoodAngle;
+        SmartDashboard.putNumber("Distance", initialDistance);
+        SmartDashboard.putNumber("Desired Robot Heading", Units.radiansToDegrees(robotHeadingRadians));
 
         latestParameters = new ShootParameters(
             hoodAngle,

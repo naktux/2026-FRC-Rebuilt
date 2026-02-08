@@ -9,6 +9,7 @@ import static edu.wpi.first.units.Units.*;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.DoubleSupplier;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
@@ -189,7 +190,7 @@ public class RobotContainer {
                         .until(() -> drivetrain.getDistanceError() < errorMargin);
     }
 
-    public Command driveToWithAngle(positions pos, double errorMargin, double angle){
+    public Command driveToWithAngle(positions pos, double errorMargin, DoubleSupplier angle){
         return drivetrain.DriveToPoseWithAngle(waypoints.get(pos), angle)
             .until(() -> drivetrain.getDistanceError() < errorMargin);
     }
@@ -209,7 +210,7 @@ public class RobotContainer {
             driveTo(positions.StartLeft, 1.0),
             new ParallelCommandGroup(
                 m_SuperStructure.shooterRequest(SuperStructure.ShooterStates.AIMING),
-                driveToWithAngle(positions.ScoreTopLeft, 0.1,drivetrain.getAngleToTarget(drivetrain.getState().Pose, targetPose))
+                driveToWithAngle(positions.ScoreTopLeft, 0.1,()->drivetrain.getAngleToTarget(drivetrain.getState().Pose, targetPose))
             ),
             m_SuperStructure.shooterRequest(SuperStructure.ShooterStates.SHOOTING)
             // Add more actions like: new IntakeCommand(s_intake)
