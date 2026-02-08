@@ -32,7 +32,6 @@ public class HopperSubsystem extends SubsystemBase{
     }
 
     public void setRollerRPS(double rps){
-        rps = Units.degreesToRotations(rps);
         HopperMotor.setControl(m_velocityRequest.withVelocity(rps));
     }
 
