@@ -134,7 +134,7 @@ public class RobotContainer {
                 () -> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 
                 MaxSpeed
             )));
-
+        
 
         joystick.leftTrigger()
             .whileTrue(shooting.alongWith(drivetrain.DriveWithAngle(
