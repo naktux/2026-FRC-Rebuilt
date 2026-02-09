@@ -113,10 +113,11 @@ public class RobotContainer {
             drivetrain.DriveWithAngle(
                 () -> joystick.getLeftX(),
                 () -> joystick.getLeftY(),
-                () -> drivetrain.getAngleToTarget(drivetrain.getState().Pose, Constants.fieldPoses.blueAllianceHub), 
+                () -> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 
                 MaxSpeed
             )
-);
+        );
+        
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
         // Aiming
         Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING,() -> joystick.getLeftX(), () -> joystick.getLeftY(), MaxSpeed);
