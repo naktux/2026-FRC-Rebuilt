@@ -262,9 +262,9 @@
 
                 case IDLE:
                     command = runOnce(()->{
-                        setHoodPosition(10);
+                        setHoodPosition(2);
                         stopFeeder();
-                        setShooterSpeeds(30, 30);
+                        setShooterSpeeds(0, 0);
                     });
                     break;
 
