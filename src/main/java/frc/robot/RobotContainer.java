@@ -128,11 +128,21 @@ public class RobotContainer {
         // Aim only if right is pressed AND left is NOT pressed
         joystick.rightTrigger()
             .and(joystick.leftTrigger().negate())
-            .whileTrue(aiming);
+            .whileTrue(aiming.alongWith(drivetrain.DriveWithAngle(
+                () -> joystick.getLeftX(),
+                () -> joystick.getLeftY(),
+                () -> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 
+                MaxSpeed
+            )));
 
 
         joystick.leftTrigger()
-            .whileTrue(shooting);
+            .whileTrue(shooting.alongWith(drivetrain.DriveWithAngle(
+                () -> joystick.getLeftX(),
+                () -> joystick.getLeftY(),
+                () -> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 
+                MaxSpeed
+            )));
 
         //intake
         joystick.rightBumper().onTrue(
