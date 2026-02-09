@@ -212,11 +212,12 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
         @Override
         public void periodic() {
+            setShooterSpeeds(30,30);
             SmartDashboard.putNumber("Shooter Vel RPS", shooterLeftMotor.getVelocity().getValueAsDouble());
             SmartDashboard.putNumber("Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble()*360);
             SmartDashboard.putNumber("Left CANRange Distance", leftCANrange.getDistance().getValueAsDouble());
             SmartDashboard.putNumber("Right CANRange Distance", rightCANrange.getDistance().getValueAsDouble());
-            SmartDashboard.putString("current State", currentState.toString());
+            SmartDashboard.putString("shooter State", currentState.toString());
             
             if (leftCANrange.getIsDetected().refresh().getValue() || rightCANrange.getIsDetected().refresh().getValue()) {
                 m_lastDetectedTime = Timer.getFPGATimestamp();
