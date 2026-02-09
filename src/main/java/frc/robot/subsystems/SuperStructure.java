@@ -155,9 +155,9 @@ public class SuperStructure extends SubsystemBase {
             setHopperState(hState);
             
             this.driveState = dState;
-            if (driveState == DriveStates.AIMING) {
+            if (dState == DriveStates.AIMING) {
                 m_drive.DriveWithAngle(x, y, ()->  ShotCalculator.getInstance().getParameters().robotHeadingRadians(), maxSpeed);
-            } else if (driveState == DriveStates.SOTF) {
+            } else if (dState == DriveStates.SOTF) {
                 m_drive.DriveWithAngle(x, y, ()-> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), maxSpeed * 0.5);
             }
             updateLED();
