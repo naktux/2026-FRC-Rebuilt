@@ -28,9 +28,11 @@
     import edu.wpi.first.wpilibj2.command.button.Trigger;
     import frc.robot.Constants;
     import frc.robot.subsystems.SuperStructure;
+import frc.robot.subsystems.SuperStructure.ShooterStates;
 
 
     public class ShooterSubsystem extends SubsystemBase {
+        private ShooterStates currentState;
         private double inputRPS;
         private double inputHoodAngle;
         private boolean enableFeeder;
@@ -59,7 +61,7 @@
 
 
         public ShooterSubsystem() {
-
+            currentState = ShooterStates.HOME;
             inputRPS = 0;
             inputHoodAngle = 10;
             enableFeeder = false;
@@ -214,6 +216,7 @@
             SmartDashboard.putNumber("Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble()*360);
             SmartDashboard.putNumber("Left CANRange Distance", leftCANrange.getDistance().getValueAsDouble());
             SmartDashboard.putNumber("Right CANRange Distance", rightCANrange.getDistance().getValueAsDouble());
+            SmartDashboard.putString("current State", currentState.toString());
             
             if (leftCANrange.getIsDetected().refresh().getValue() || rightCANrange.getIsDetected().refresh().getValue()) {
                 m_lastDetectedTime = Timer.getFPGATimestamp();
@@ -226,6 +229,7 @@
         }
 
         public Command setState(SuperStructure.ShooterStates state){
+            this.currentState = state;
             Command command;
             switch (state){
                 case AIMING:
