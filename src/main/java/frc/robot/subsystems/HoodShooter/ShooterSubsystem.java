@@ -114,7 +114,7 @@
             // Gear Ratio: (48/12) * (160/10) = 4 * 16 = 64:1
             pivotConfig.Feedback.SensorToMechanismRatio = ((48.0 / 12.0) * (160.0 / 10.0));
 
-            pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 45.0 / 360.0; // 45 degrees
+            pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 35.0 / 360.0; // 45 degrees
             pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
             pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = 0.0; // 0 degrees
             pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
