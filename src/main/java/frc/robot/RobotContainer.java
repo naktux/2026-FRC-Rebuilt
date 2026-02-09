@@ -74,11 +74,13 @@ public class RobotContainer {
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
 
+    private final ShotCalculator m_ShotCalculator = new ShotCalculator(drivetrain);
+
+
     private final SuperStructure m_SuperStructure = new SuperStructure(m_IntakeSubsystem, m_ShooterSubsystem, drivetrain, m_ClimberSubsystem, m_HopperSubsystem, m_LedSubsystem);
 
     public RobotContainer() {
         // m_SuperStructure.intakeRequest(IntakeStates.HOME); //Uncomment WHEN everything is configured
-        ShotCalculator.getInstance(drivetrain);
         configureBindings();
         isAimingMode = false;
     }

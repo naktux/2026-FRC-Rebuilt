@@ -15,10 +15,11 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 
-public class ShotCalculator {
+public class ShotCalculator extends SubsystemBase{
     private static ShotCalculator instance;
     private final CommandSwerveDrivetrain drive;
 
@@ -26,7 +27,7 @@ public class ShotCalculator {
     private double lastHoodAngle = Double.NaN;
     private ShootParameters latestParameters = null;
 
-    private ShotCalculator(CommandSwerveDrivetrain drive) {
+    public ShotCalculator(CommandSwerveDrivetrain drive) {
         this.drive = drive;
     }
 
@@ -43,6 +44,7 @@ public class ShotCalculator {
      * Data record containing all calculated parameters for a shot.
      */
     public record ShootParameters(
+        double initialDistance,
         double hoodAngle,
         double flywheelSpeed,
         double lookaheadDistance,
@@ -84,6 +86,15 @@ public class ShotCalculator {
 
 
         timeOfFlightMap.put(1.64227, 0.93); //distance, time
+    }
+
+
+    @Override
+    public void periodic() {
+        clearShootingParameters();
+        SmartDashboard.putNumber("Distance", getInstance().getParameters().initialDistance);
+        SmartDashboard.putNumber("Desired Robot Heading", Units.radiansToDegrees(getInstance().getParameters().robotHeadingRadians));
+        SmartDashboard.putNumber("Desired Angle", getInstance().getParameters().hoodAngle);
     }
 
     public ShootParameters getParameters() {
@@ -183,11 +194,10 @@ public class ShotCalculator {
         //Calculate Target Hood Velocity (Rate of change)
         if (Double.isNaN(lastHoodAngle)) lastHoodAngle = hoodAngle;
         lastHoodAngle = hoodAngle;
-        SmartDashboard.putNumber("Distance", initialDistance);
-        SmartDashboard.putNumber("Desired Robot Heading", Units.radiansToDegrees(robotHeadingRadians));
-        SmartDashboard.putNumber("Desired Angle", hoodAngle);
+
 
         latestParameters = new ShootParameters(
+            initialDistance,
             hoodAngle,
             flywheelSpeed,
             lookaheadDistance,

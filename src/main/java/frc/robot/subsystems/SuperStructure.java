@@ -47,6 +47,8 @@ public class SuperStructure extends SubsystemBase {
         this.m_hopper = hopper;
         this.m_LED = LED;
         intaking = false;
+        ShotCalculator.getInstance(m_drive);
+
     }
 
     // --- INTERNAL SETTERS (Non-Command) ---

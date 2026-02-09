@@ -59,6 +59,7 @@
 
 
         public ShooterSubsystem() {
+
             inputRPS = 0;
             inputHoodAngle = 10;
             enableFeeder = false;
@@ -217,7 +218,6 @@
             if (leftCANrange.getIsDetected().refresh().getValue() || rightCANrange.getIsDetected().refresh().getValue()) {
                 m_lastDetectedTime = Timer.getFPGATimestamp();
             }
-            ShotCalculator.getInstance().clearShootingParameters(); //Clear params every 20ms
             super.periodic();
         }
 
