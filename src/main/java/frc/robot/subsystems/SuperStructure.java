@@ -150,23 +150,30 @@ public class SuperStructure extends SubsystemBase {
      * This avoids the "Multiple Requirements" crash because it is ONE command.
      */
     public Command firingCommand(ShooterStates sState, HopperStates hState, DriveStates dState, DoubleSupplier x, DoubleSupplier y, double maxSpeed) {
-        return run(() -> {
+        // 1. Create the Drive Command from the drivetrain subsystem itself
+        Command drivePart = m_drive.run(() -> {
+            if (dState == DriveStates.AIMING) {
+                m_drive.DriveWithAngle(x, y, () -> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), maxSpeed);
+            } else if (dState == DriveStates.SOTF) {
+                m_drive.DriveWithAngle(x, y, () -> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), maxSpeed * 0.5);
+            }
+        });
+
+        // 2. Create the Shooter/Hopper Part
+        Command shooterPart = run(() -> {
             setShooterState(sState);
             setHopperState(hState);
-            
-            this.driveState = dState;
-            if (dState == DriveStates.AIMING) {
-                m_drive.DriveWithAngle(x, y, ()->  ShotCalculator.getInstance().getParameters().robotHeadingRadians(), maxSpeed);
-            } else if (dState == DriveStates.SOTF) {
-                m_drive.DriveWithAngle(x, y, ()-> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), maxSpeed * 0.5);
-            }
-            updateLED();
-        }).finallyDo((interrupted) -> {
-            setShooterState(ShooterStates.IDLE);
-            setHopperState(HopperStates.OFF);
-            this.driveState = DriveStates.FIELD;
             updateLED();
         });
+
+        // 3. Compose them together in Parallel
+        return shooterPart.alongWith(drivePart)
+            .finallyDo((interrupted) -> {
+                setShooterState(ShooterStates.IDLE);
+                setHopperState(HopperStates.OFF);
+                this.driveState = DriveStates.FIELD;
+                updateLED();
+            });
     }
 
     public Command intaking(IntakeRollerState rollerStateInput, HopperStates hopperStateInput) {
