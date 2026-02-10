@@ -169,11 +169,11 @@ public class SuperStructure extends SubsystemBase {
     public Command intaking(IntakeRollerState rollerStateInput, HopperStates hopperStateInput) {
         return run(() -> {
             setIntakeRollerState(rollerStateInput);
-            setHopperState(hopperStateInput);
+            // setHopperState(hopperStateInput);
             updateLED();
         }).finallyDo((interrupted) -> {
             setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
-            setHopperState(HopperStates.OFF);
+            // setHopperState(HopperStates.OFF);
             updateLED();
         });
     }
