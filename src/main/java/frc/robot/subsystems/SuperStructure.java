@@ -174,6 +174,7 @@ public class SuperStructure extends SubsystemBase {
         }).finallyDo((interrupted) -> {
             setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
             // setHopperState(HopperStates.OFF);
+            //setHopperState(hopperStateInput);
             updateLED();
         });
     }

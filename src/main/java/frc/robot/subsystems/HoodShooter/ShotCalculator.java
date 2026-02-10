@@ -79,10 +79,11 @@ public class ShotCalculator extends SubsystemBase{
     static {
 
         //test Values
-        shotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0));
-        shotHoodAngleMap.put(5.0, Rotation2d.fromDegrees(35)); // distance, angle
-        shotFlywheelSpeedMap.put(1.45, 20.0); //distance RPS
-        shotFlywheelSpeedMap.put(5.0, 50.0); //distance RPS
+        shotHoodAngleMap.put(4.5, Rotation2d.fromDegrees(20)); // distance, angle
+        shotHoodAngleMap.put(3.0, Rotation2d.fromDegrees(17)); // distance, angle
+        shotFlywheelSpeedMap.put(3.0, 43.0); //distance RPS
+        shotFlywheelSpeedMap.put(4.5, 50.0); //distance RPS
+
 
 
         timeOfFlightMap.put(1.64227, 0.93); //distance, time

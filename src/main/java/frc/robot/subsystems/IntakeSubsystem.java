@@ -111,10 +111,10 @@ public class IntakeSubsystem extends SubsystemBase{
         SmartDashboard.putString("Current State", currentIntakeState.toString());
     }
 
-    public void setIntakePosition (double targetRotations){
-        targetRotations = Units.degreesToRotations(targetRotations);
+    public void setIntakePosition (double targetDegrees){
+        targetDegrees = Units.degreesToRotations(targetDegrees);
         intakePivotMotor.setControl(m_motionMagic
-        .withPosition(targetRotations));
+        .withPosition(targetDegrees));
     }
 
     public void setRollerVelocity (double rps){
@@ -171,7 +171,7 @@ public class IntakeSubsystem extends SubsystemBase{
                 break;
             case INTAKE_DEPLOYED:
                 command = runOnce(()->{
-                    setIntakePosition(10);
+                    setIntakePosition(2);
                     stopRoller(); 
                     isDeployed = true;
                     });
