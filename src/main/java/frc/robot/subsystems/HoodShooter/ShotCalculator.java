@@ -93,9 +93,9 @@ public class ShotCalculator extends SubsystemBase{
     @Override
     public void periodic() {
         clearShootingParameters();
-        SmartDashboard.putNumber("Distance", getInstance().getParameters().initialDistance);
+        SmartDashboard.putNumber("Distance to hub", getInstance().getParameters().initialDistance);
         SmartDashboard.putNumber("Desired Robot Heading", Units.radiansToDegrees(getInstance().getParameters().robotHeadingRadians));
-        SmartDashboard.putNumber("Desired Angle", getInstance().getParameters().hoodAngle);
+        SmartDashboard.putNumber("Desired Hood Angle", getInstance().getParameters().hoodAngle);
     }
 
     public ShootParameters getParameters() {

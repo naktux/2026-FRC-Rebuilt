@@ -1,10 +1,13 @@
     package frc.robot.subsystems.HoodShooter;
 
-    import java.util.stream.IntStream;
+    import static edu.wpi.first.units.Units.Rotation;
+
+import java.util.stream.IntStream;
 
     import com.ctre.phoenix6.configs.CANrangeConfiguration;
     import com.ctre.phoenix6.configs.MotorOutputConfigs;
-    import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.configs.SoftwareLimitSwitchConfigs;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
     import com.ctre.phoenix6.controls.Follower;
     import com.ctre.phoenix6.controls.MotionMagicVoltage;
     import com.ctre.phoenix6.controls.PositionVoltage;
@@ -52,7 +55,6 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
         // Control Requests with FOC enabled
         private final VelocityVoltage m_velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
-        private final VelocityVoltage m_velocityRequest2 = new VelocityVoltage(0).withEnableFOC(true);
 
         private final MotionMagicVoltage m_motionMagic = new MotionMagicVoltage(0).withEnableFOC(true);
         private final PositionVoltage m_positionVoltage = new PositionVoltage(0).withEnableFOC(true);
@@ -94,17 +96,15 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             // Apply to Left (Leader)
             flywheelConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
             shooterLeftMotor.getConfigurator().apply(flywheelConfig);
-            shooterRightMotor.getConfigurator().apply(flywheelConfig);
-            shooterCenterMotor.getConfigurator().apply(flywheelConfig);
-
 
             // Apply to Backspin (Independent but similar)
             flywheelConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
             backspinMotor.getConfigurator().apply(flywheelConfig);
+            shooterRightMotor.getConfigurator().apply(flywheelConfig);
+            shooterCenterMotor.getConfigurator().apply(flywheelConfig);
 
             // Configure Followers: Using the boolean parameter to oppose leader direction
-            shooterCenterMotor.setControl(new Follower(shooterLeftMotor.getDeviceID(), MotorAlignmentValue.Opposed));
-            shooterRightMotor.setControl(new Follower(shooterLeftMotor.getDeviceID(),MotorAlignmentValue.Opposed));
+  
 
             /* --- Hood Pivot Config (Position) --- */
             var pivotConfig = new TalonFXConfiguration();
@@ -159,6 +159,10 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
          */
         public void setShooterSpeeds(double mainRPS, double backspinRPS) {
             shooterLeftMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
+            shooterCenterMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
+            shooterRightMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
+
+
             backspinMotor.setControl(m_velocityRequest.withVelocity(backspinRPS));
         }
 
@@ -180,7 +184,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
         }
 
         public void setFeederVelocity(double rps) {
-            feederMotor.setControl(m_velocityRequest2.withVelocity(rps));
+            feederMotor.setControl(m_velocityRequest.withVelocity(rps));
         }
 
         public void stopFeeder(){
@@ -189,10 +193,15 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
         public void stopShooter(){
             shooterLeftMotor.stopMotor();
+            shooterCenterMotor.stopMotor();
+            shooterRightMotor.stopMotor();
+            backspinMotor.stopMotor();
         }
 
         public void stopAll() {
             shooterLeftMotor.stopMotor();
+            shooterCenterMotor.stopMotor();
+            shooterRightMotor.stopMotor();
             backspinMotor.stopMotor();
             feederMotor.stopMotor();
             hoodPivotMotor.stopMotor();
@@ -203,8 +212,11 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
         }
 
         public void setSoftLimits(boolean active){
-            hoodPivotMotor.getConfigurator().apply(new TalonFXConfiguration().SoftwareLimitSwitch.withForwardSoftLimitEnable(active));     
-            hoodPivotMotor.getConfigurator().apply(new TalonFXConfiguration().SoftwareLimitSwitch.withReverseSoftLimitEnable(active));     
+            var limitConfigs = new SoftwareLimitSwitchConfigs();
+            limitConfigs.ForwardSoftLimitEnable = active;
+            limitConfigs.ReverseSoftLimitEnable = false;
+            hoodPivotMotor.getConfigurator().apply(limitConfigs);     
+            hoodPivotMotor.getConfigurator().apply(limitConfigs);     
         }
 
 
@@ -212,11 +224,14 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
         @Override
         public void periodic() {
-            SmartDashboard.putNumber("Shooter Vel RPS", shooterLeftMotor.getVelocity().getValueAsDouble());
+            SmartDashboard.putNumber("Shooter Left RPS", shooterLeftMotor.getVelocity().getValueAsDouble());
+            SmartDashboard.putNumber("Shooter Center RPS", shooterCenterMotor.getVelocity().getValueAsDouble());
+            SmartDashboard.putNumber("Shooter Right RPS", shooterRightMotor.getVelocity().getValueAsDouble());
+
             SmartDashboard.putNumber("Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble()*360);
             SmartDashboard.putNumber("Left CANRange Distance", leftCANrange.getDistance().getValueAsDouble());
             SmartDashboard.putNumber("Right CANRange Distance", rightCANrange.getDistance().getValueAsDouble());
-            SmartDashboard.putString("shooter State", currentState.toString());
+            SmartDashboard.putString("Current Shooter State", currentState.toString());
             
             if (leftCANrange.getIsDetected().refresh().getValue() || rightCANrange.getIsDetected().refresh().getValue()) {
                 m_lastDetectedTime = Timer.getFPGATimestamp();
@@ -224,8 +239,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             super.periodic();
         }
 
-        public boolean atState(){
-            return (Math.abs(hoodPivotMotor.getClosedLoopError().refresh().getValueAsDouble()) < 3.0);
+        public boolean atState(double tolerance){
+            return (Units.rotationsToDegrees(Math.abs(hoodPivotMotor.getClosedLoopError().refresh().getValueAsDouble())) < tolerance);
         }
 
         public Command setState(SuperStructure.ShooterStates state){

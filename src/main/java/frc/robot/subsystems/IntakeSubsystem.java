@@ -64,8 +64,10 @@ public class IntakeSubsystem extends SubsystemBase{
         pivotConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
         pivotConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-        pivotConfig.CurrentLimits.StatorCurrentLimit = 50;
-        pivotConfig.CurrentLimits.StatorCurrentLimit = 30;
+        pivotConfig.CurrentLimits.StatorCurrentLimit = 60;
+        pivotConfig.CurrentLimits.SupplyCurrentLimit = 40;
+        pivotConfig.CurrentLimits.SupplyCurrentLowerLimit = 30;
+        pivotConfig.CurrentLimits.SupplyCurrentLowerTime = 2;
         
         pivotConfig.MotionMagic.MotionMagicCruiseVelocity = 50; //placeholder
         pivotConfig.MotionMagic.MotionMagicAcceleration = 100; //placeholder
@@ -76,7 +78,7 @@ public class IntakeSubsystem extends SubsystemBase{
         pivotConfig.Feedback.FeedbackRemoteSensorID = intakePivotCANcoder.getDeviceID();
         pivotConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.FusedCANcoder;
 
-        pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 80.0 / 360.0; // degrees
+        pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 135.0 / 360.0; // degrees
         pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
         pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = 0.0; // 0 degrees
         pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
@@ -105,10 +107,9 @@ public class IntakeSubsystem extends SubsystemBase{
 
     @Override
     public void periodic(){
-        SmartDashboard.putNumber("Intake Angle", intakePivotMotor.getPosition().getValueAsDouble()*360);
-        SmartDashboard.putNumber("CANCoder", intakePivotCANcoder.getPosition().getValueAsDouble()*360);
-        SmartDashboard.putNumber(("Desired pos"), intakePivotMotor.getClosedLoopReference().refresh().getValueAsDouble());
-        SmartDashboard.putString("Current State", currentIntakeState.toString());
+        SmartDashboard.putNumber("Current Intake Angle", intakePivotMotor.getPosition().getValueAsDouble()*360);
+        SmartDashboard.putNumber("Intake CANCoder (degree)", intakePivotCANcoder.getPosition().getValueAsDouble()*360);
+        SmartDashboard.putString("Current Intake State", currentIntakeState.toString());
     }
 
     public void setIntakePosition (double targetDegrees){
@@ -181,16 +182,16 @@ public class IntakeSubsystem extends SubsystemBase{
                 command = runOnce(()->{
                     setIntakePosition(30);
                     stopRoller(); 
-                    });
                     isDeployed = true;
+                    });
                 break;
 
             case SHOOTING_INTAKE: // what the flippy is this supposed ot look like
                 // shooting while intaking
                 command = runOnce(()->{
                     setIntakePosition(70);
-                    });
                     isDeployed = true;
+                    });
                 break;
 
             default: // starting position
