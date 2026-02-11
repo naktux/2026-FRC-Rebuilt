@@ -65,7 +65,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
         public ShooterSubsystem() {
             currentState = ShooterStates.HOME;
             inputRPS = 0;
-            inputHoodAngle = 10;
+            inputHoodAngle = 2;
             enableFeeder = false;
             SmartDashboard.putNumber("Input RPS", inputRPS);
             SmartDashboard.putNumber("Input Hood Angle", inputHoodAngle);
@@ -86,7 +86,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             flywheelConfig.CurrentLimits.SupplyCurrentLimit = 60;
             flywheelConfig.CurrentLimits.SupplyCurrentLowerTime = 2;
             flywheelConfig.CurrentLimits.SupplyCurrentLowerLimit = 40;
-            
+            flywheelConfig.Voltage.PeakReverseVoltage = 0;
             // PID for Velocity
             flywheelConfig.Slot0.kS = 0.25; 
             flywheelConfig.Slot0.kV = 0.12; 
