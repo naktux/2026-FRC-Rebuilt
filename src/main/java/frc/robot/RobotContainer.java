@@ -145,7 +145,7 @@ public class RobotContainer {
             )));
 
         //intake
-        joystick.rightBumper().onTrue(
+        joystick.leftBumper().onTrue(
             Commands.defer(() -> {
                 if (m_IntakeSubsystem.isDeployed()) {
                     return m_SuperStructure.intakeRequest(IntakeStates.HOME);
@@ -155,7 +155,7 @@ public class RobotContainer {
             }, Set.of(m_IntakeSubsystem, m_SuperStructure)) 
         );
 
-        joystick.leftBumper().whileTrue(
+        joystick.rightBumper().whileTrue(
                 m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE,HopperStates.FEED)
             ).onFalse(
                 m_SuperStructure.intaking(IntakeRollerState.INTAKE_OFF,HopperStates.OFF)
