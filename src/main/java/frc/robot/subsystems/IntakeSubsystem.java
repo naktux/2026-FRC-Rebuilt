@@ -54,7 +54,7 @@ public class IntakeSubsystem extends SubsystemBase{
         //configure CANcoder
         var cancoderConfig = new CANcoderConfiguration();
         cancoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.Clockwise_Positive;
-        cancoderConfig.MagnetSensor.MagnetOffset = -0.2;
+        cancoderConfig.MagnetSensor.MagnetOffset = 0.070068359375;
 
         intakePivotCANcoder.getConfigurator().apply(cancoderConfig);
 
@@ -172,7 +172,7 @@ public class IntakeSubsystem extends SubsystemBase{
                 break;
             case INTAKE_DEPLOYED:
                 command = runOnce(()->{
-                    setIntakePosition(2);
+                    setIntakePosition(8);
                     stopRoller(); 
                     isDeployed = true;
                     });
