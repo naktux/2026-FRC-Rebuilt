@@ -36,6 +36,7 @@ import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.AlectronaLib.SwerveDriveInput;
 import frc.robot.Constants.fieldPoses;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.ClimberSubsystem;
@@ -82,7 +83,7 @@ public class RobotContainer {
 
     private final SuperStructure m_SuperStructure = new SuperStructure(m_IntakeSubsystem, m_ShooterSubsystem, drivetrain, m_ClimberSubsystem, m_HopperSubsystem, m_LedSubsystem);
 
-    private SwerveDriveInput m_DriveInput = new SwerveDriveInput(3.0);
+    private SwerveDriveInput m_DriveInput = new SwerveDriveInput(Constants.driveConstants.slewRateLimit, Constants.driveConstants.jerkRateLimit);
 
     private Translation2d modifiedDriveInput = new Translation2d(0,0);
 

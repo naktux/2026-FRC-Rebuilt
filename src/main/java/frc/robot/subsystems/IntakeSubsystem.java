@@ -23,6 +23,7 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
+import frc.robot.Constants.intakeConstants;
 import frc.robot.subsystems.SuperStructure.IntakeStates;
 
 public class IntakeSubsystem extends SubsystemBase{
@@ -55,7 +56,7 @@ public class IntakeSubsystem extends SubsystemBase{
         //configure CANcoder
         var cancoderConfig = new CANcoderConfiguration();
         cancoderConfig.MagnetSensor.SensorDirection = SensorDirectionValue.Clockwise_Positive;
-        cancoderConfig.MagnetSensor.MagnetOffset = 0.070068359375;
+        cancoderConfig.MagnetSensor.MagnetOffset = Constants.intakeConstants.CANCoderMagnetOffset;
 
         intakePivotCANcoder.getConfigurator().apply(cancoderConfig);
 
@@ -144,7 +145,7 @@ public class IntakeSubsystem extends SubsystemBase{
         switch (state) {
             case INTAKE_ACTIVE:
                 command = runOnce(() ->{
-                    setRollerVelocity(60);
+                    setRollerVelocity(Constants.intakeConstants.intakeRollerRPS);
                 });
                 break;
             case INTAKE_OFF:
@@ -168,20 +169,20 @@ public class IntakeSubsystem extends SubsystemBase{
         switch(state){
             case HOME:
                 command = runOnce(()->{
-                    setIntakePosition(120);
+                    setIntakePosition(Constants.intakeConstants.homeAngle);
                     stopRoller();
                     isDeployed = false;
                 });
                 break;
             case INTAKE_DEPLOYED:
                 command = runOnce(()->{
-                    setIntakePosition(5);
+                    setIntakePosition(Constants.intakeConstants.deployedAngle);
                     stopRoller(); 
                     isDeployed = true;
                     });
                 break;
 
-            case AGITATING: // shooting sans intaking, shaking pivot (when not lazy)
+            case AGITATING: //do NOT use rn
                 command = runOnce(()->{
                     setIntakePosition(30);
                     stopRoller(); 
@@ -189,14 +190,15 @@ public class IntakeSubsystem extends SubsystemBase{
                     });
                 break;
 
+
             case SHOOTING_INTAKE: 
                 command = run(() -> {
                     double currentTime = Timer.getFPGATimestamp();
-                    if ((currentTime % 1.5) < 0.75) {
-                        setIntakePosition(35);
+                    if ((currentTime % Constants.intakeConstants.agitateTimer) < (Constants.intakeConstants.agitateTimer / 2.0)) {
+                        setIntakePosition(Constants.intakeConstants.shootingAngle);
                         isDeployed = true;
                     } else {
-                        setIntakePosition(5);
+                        setIntakePosition(Constants.intakeConstants.deployedAngle);
                         isDeployed = false;
                     }
                 });
@@ -204,7 +206,7 @@ public class IntakeSubsystem extends SubsystemBase{
 
             default: // starting position
                 command = runOnce(()->{
-                    setIntakePosition(100);
+                    setIntakePosition(Constants.intakeConstants.startingPosAngle);
                     stopRoller(); 
                     });
                 break;

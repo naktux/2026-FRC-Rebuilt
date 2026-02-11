@@ -147,7 +147,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             feederMotor.getConfigurator().apply(feederConfig);
 
             CANrangeConfiguration CANrangeConfig = new CANrangeConfiguration();
-            CANrangeConfig.ProximityParams.ProximityThreshold = 0.15; //Change as found
+            CANrangeConfig.ProximityParams.ProximityThreshold = Constants.shooterConstants.CANRangeProximity; 
             leftCANrange.getConfigurator().apply(CANrangeConfig);
             rightCANrange.getConfigurator().apply(CANrangeConfig);
         }
