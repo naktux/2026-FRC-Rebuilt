@@ -2,6 +2,7 @@ package frc.robot.subsystems;
 
 import static edu.wpi.first.units.Units.*;
 
+import java.security.Timestamp;
 import java.util.Optional;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
@@ -31,6 +32,8 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Subsystem;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.AlectronaLib.EstimatePose;
+import frc.AlectronaLib.LimelightHelpers;
 import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
 
 /**
@@ -57,6 +60,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private final SwerveRequest.SysIdSwerveTranslation m_translationCharacterization = new SwerveRequest.SysIdSwerveTranslation();
     private final SwerveRequest.SysIdSwerveSteerGains m_steerCharacterization = new SwerveRequest.SysIdSwerveSteerGains();
     private final SwerveRequest.SysIdSwerveRotation m_rotationCharacterization = new SwerveRequest.SysIdSwerveRotation();
+
+    private final EstimatePose m_EstimatePose = new EstimatePose("limelight");
 
     /* SysId routine for characterizing translation. This is used to find PID gains for the drive motors. */
     private final SysIdRoutine m_sysIdRoutineTranslation = new SysIdRoutine(
@@ -233,7 +238,18 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public void periodic() {
         m_field.setRobotPose(this.getState().Pose);
         SmartDashboard.putData(m_field);
-        estimatePose();
+        var drivetrainState = this.getState();
+
+        m_field.setRobotPose(drivetrainState.Pose);
+        SmartDashboard.putData(m_field);
+
+        // Use the captured state for the record
+        var currentState = new EstimatePose.RobotState(drivetrainState.Speeds, drivetrainState.Pose);
+
+        m_EstimatePose.update(currentState, (visionPose, timestamp, stdDevs) -> {
+            this.setVisionMeasurementStdDevs(stdDevs);
+            this.addVisionMeasurement(visionPose, timestamp);
+        });
         /*
          * Periodically try to apply the operator perspective.
          * If we haven't applied the operator perspective before, then we should apply it regardless of DS state.
@@ -313,70 +329,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         return super.samplePoseAt(Utils.fpgaToCurrentTime(timestampSeconds));
     }
 
-    // Name all Limelights
-    private static final String[] m_limelightNames = {"limelight"};
-    private double m_lastTagTimestamp = 0;
-
-    public void estimatePose() {
-        for (String llName : m_limelightNames) {
-            processLimelight(llName);
-        }
-        // SmartDashboard.putNumber("Vision/Seconds Since Tag", Timer.getFPGATimestamp() - m_lastTagTimestamp);
-    }
-
-    private void processLimelight(String llName) {
-        // 1. Handle MT1 / Rotation updates during Disabled/Auto
-        if (DriverStation.isDisabled() || DriverStation.isAutonomous()) {
-            LimelightHelpers.PoseEstimate mt1 = LimelightHelpers.getBotPoseEstimate_wpiBlue(llName);
-            if (mt1 != null && LimelightHelpers.getTV(llName)) {
-                m_lastTagTimestamp = Timer.getFPGATimestamp(); 
-                
-                this.addVisionMeasurement(
-                    mt1.pose,
-                    mt1.timestampSeconds,
-                    VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, 0.7));
-            }
-        }
-
-        // 2. Manage Limelight IMU Modes based on robot velocity
-        if (Math.abs(this.getState().Speeds.vxMetersPerSecond) < 1
-            && Math.abs(this.getState().Speeds.vyMetersPerSecond) < 1
-            && Math.abs(this.getState().Speeds.omegaRadiansPerSecond) < Math.PI) {
-            LimelightHelpers.SetIMUMode(llName, 1); // Reseed
-        } else {
-            LimelightHelpers.SetIMUMode(llName, 2); // Normal
-        }
-
-        // 3. Update Robot Orientation for MegaTag2
-        LimelightHelpers.SetRobotOrientation(
-            llName,
-            this.getState().Pose.getRotation().getDegrees(),
-            0, 0, 0, 0, 0);
-
-        LimelightHelpers.setCameraPose_RobotSpace(llName, 0.33401,0 ,0.45578 , 0,25,0 );
-
-        // 4. Process MegaTag2 Pose Estimate
-        LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(llName);
-    
-        if (mt2 != null && mt2.tagCount > 0) {
-            m_lastTagTimestamp = Timer.getFPGATimestamp();
-
-            boolean doRejectUpdate = false;
-
-            // Reject if rotating too fast (using 360 deg/s threshold)
-            if (Math.abs(Units.radiansToDegrees(this.getState().Speeds.omegaRadiansPerSecond)) > 360) { 
-                doRejectUpdate = true;
-            }
-
-            if (!doRejectUpdate) {
-                this.setVisionMeasurementStdDevs(VecBuilder.fill(.7, .7, Double.MAX_VALUE));
-                this.addVisionMeasurement(mt2.pose, mt2.timestampSeconds);
-            }
-        }
-    }
-
     public double getTimeSinceLastTagSeen() {
-        return Timer.getFPGATimestamp() - m_lastTagTimestamp; //seconds
+        return Timer.getFPGATimestamp() - m_EstimatePose.getLastTagTimestamp(); //seconds
     }
 
     private PIDController rotController = new PIDController(4, 0, 0.15);

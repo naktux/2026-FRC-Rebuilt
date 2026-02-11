@@ -43,6 +43,29 @@ public class Constants {
         public static final int CANdle = 28;
     }
 
+    public class intakeConstants{
+        public static final double homeAngle = 120;
+        public static final double deployedAngle = 5;
+        public static final double shootingAngle = 35;
+        public static final double startingPosAngle = 130; 
+        public static final double agitateTimer = 1.5;
+        public static final double CANCoderMagnetOffset = 0.070068359375;
+        public static final double intakeRollerRPS = 60;
+    }
+
+    public class shooterConstants{
+        public static final double idleRPS = 0.0;
+        public static final double idleHoodAngle = 2.0;
+        public static final double CANRangeProximity = 0.15;
+
+    }
+
+    public class driveConstants{
+        public static final double slewRateLimit = 3.0;
+        public static final double jerkRateLimit = 12.0;
+        public static final double deadband = 0.08;
+    }
+
     public static final CANBus CANivore = new CANBus("CANivore");       
     public static Transform3d robotToShooter = new Transform3d(0.2286,0.0, 0.3937, Rotation3d.kZero);
 
