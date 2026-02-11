@@ -1,5 +1,6 @@
 package frc.robot.subsystems;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import com.ctre.phoenix6.signals.RGBWColor;
 import edu.wpi.first.math.util.Units;
@@ -104,8 +105,6 @@ public class SuperStructure extends SubsystemBase {
     public Command driveRequest(DriveStates requestedState, DoubleSupplier xSupplier, DoubleSupplier ySupplier, double maxSpeed) {
         return run(() -> {
             this.driveState = requestedState;
-
-            
             if (driveState == DriveStates.AIMING) {
                 m_drive.DriveWithAngle(xSupplier, ySupplier, ()->ShotCalculator.getInstance().getParameters().robotHeadingRadians(), maxSpeed);
             } else if (driveState == DriveStates.SOTF) {
@@ -126,14 +125,6 @@ public class SuperStructure extends SubsystemBase {
         return runOnce(() -> setIntakeRollerState(rollerState));
     }
 
-    public void intakeShootRequest(IntakeStates requestedState){
-        Command command = run(() -> {
-            setIntakeState(requestedState);
-        }).finallyDo((interrupted) -> {
-            setIntakeState(this.intakeState);
-        });
-        command.schedule();
-    }
 
     public Command shooterRequest(ShooterStates requestedState) {
         return run(() -> {
@@ -160,18 +151,23 @@ public class SuperStructure extends SubsystemBase {
      * Unified Command to fire: Combines Shooter, Hopper, and Drive.
      * This avoids the "Multiple Requirements" crash because it is ONE command.
      */
-    public Command firingCommand(ShooterStates sState, HopperStates hState, DriveStates dState, DoubleSupplier x, DoubleSupplier y, double maxSpeed) {
+    public Command firingCommand(ShooterStates sState, HopperStates hState, DriveStates dState, DoubleSupplier x, DoubleSupplier y, double maxSpeed, Boolean shakeHopper) {
         return run(() -> {
             setShooterState(sState);
             setHopperState(hState);
-            
             this.driveState = dState;
             updateLED();
+            if (shakeHopper){
+                setIntakeState(IntakeStates.SHOOTING_INTAKE);
+            }
         }).finallyDo((interrupted) -> {
             setShooterState(ShooterStates.IDLE);
             setHopperState(HopperStates.OFF);
             this.driveState = DriveStates.FIELD;
+            setIntakeState(this.intakeState);
+
             updateLED();
+            
         });
     }
 

@@ -133,10 +133,10 @@ public class RobotContainer {
         
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
         // Aiming
-        Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING,() -> modifiedDriveInput.getX(), () -> modifiedDriveInput.getY(), MaxSpeed);
+        Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING,() -> modifiedDriveInput.getX(), () -> modifiedDriveInput.getY(), MaxSpeed, false);
 
         // Shooting
-        Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING,() -> modifiedDriveInput.getX(), () -> modifiedDriveInput.getY(), MaxSpeed);
+        Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING,() -> modifiedDriveInput.getX(), () -> modifiedDriveInput.getY(), MaxSpeed, true);
 
         // Aim only if right is pressed AND left is NOT pressed
         joystick.rightTrigger()
@@ -155,8 +155,6 @@ public class RobotContainer {
                 () -> joystick.getLeftY(),
                 () -> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 
                 MaxSpeed
-            ).alongWith(
-                m_SuperStructure.intakeShootRequest(IntakeStates.SHOOTING_INTAKE)
             )));
 
         //intake
