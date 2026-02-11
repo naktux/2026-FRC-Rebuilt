@@ -158,7 +158,7 @@ public class SuperStructure extends SubsystemBase {
             this.driveState = dState;
             updateLED();
             if (shakeHopper){
-                setIntakeState(IntakeStates.SHOOTING_INTAKE);
+                m_intake.setState(IntakeStates.SHOOTING_INTAKE);
             }
         }).finallyDo((interrupted) -> {
             setShooterState(ShooterStates.IDLE);
