@@ -126,12 +126,13 @@ public class SuperStructure extends SubsystemBase {
         return runOnce(() -> setIntakeRollerState(rollerState));
     }
 
-    public Command intakeShootRequest(IntakeStates requestedState){
-        return run(() -> {
+    public void intakeShootRequest(IntakeStates requestedState){
+        Command command = run(() -> {
             setIntakeState(requestedState);
         }).finallyDo((interrupted) -> {
             setIntakeState(this.intakeState);
         });
+        command.schedule();
     }
 
     public Command shooterRequest(ShooterStates requestedState) {
