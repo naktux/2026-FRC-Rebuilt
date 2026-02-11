@@ -61,9 +61,9 @@ public class Constants {
     }
 
     public class driveConstants{
-        public static final double slewRateLimit = 3.0;
+        public static final double slewRateLimit = 4.5;
         public static final double jerkRateLimit = 12.0;
-        public static final double deadband = 0.08;
+        public static final double deadband = 0.01;
     }
 
     public static final CANBus CANivore = new CANBus("CANivore");       

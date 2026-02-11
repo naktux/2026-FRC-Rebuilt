@@ -151,13 +151,13 @@ public class SuperStructure extends SubsystemBase {
      * Unified Command to fire: Combines Shooter, Hopper, and Drive.
      * This avoids the "Multiple Requirements" crash because it is ONE command.
      */
-    public Command firingCommand(ShooterStates sState, HopperStates hState, DriveStates dState, DoubleSupplier x, DoubleSupplier y, double maxSpeed, Boolean shakeHopper) {
+    public Command firingCommand(ShooterStates sState, HopperStates hState, DriveStates dState, DoubleSupplier x, DoubleSupplier y, double maxSpeed, BooleanSupplier shakeHopper) {
         return run(() -> {
             setShooterState(sState);
             setHopperState(hState);
             this.driveState = dState;
             updateLED();
-            if (shakeHopper){
+            if (shakeHopper.getAsBoolean()){
                 m_intake.setState(IntakeStates.SHOOTING_INTAKE);
             }
         }).finallyDo((interrupted) -> {
