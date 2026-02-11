@@ -142,6 +142,8 @@ public class RobotContainer {
                 () -> joystick.getLeftY(),
                 () -> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 
                 MaxSpeed
+            ).alongWith(
+                m_SuperStructure.intakeShootRequest(IntakeStates.SHOOTING_INTAKE)
             )));
 
         //intake

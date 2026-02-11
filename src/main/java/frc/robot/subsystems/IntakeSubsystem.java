@@ -173,7 +173,7 @@ public class IntakeSubsystem extends SubsystemBase{
                 break;
             case INTAKE_DEPLOYED:
                 command = runOnce(()->{
-                    setIntakePosition(2);
+                    setIntakePosition(5);
                     stopRoller(); 
                     isDeployed = true;
                     });
@@ -187,13 +187,18 @@ public class IntakeSubsystem extends SubsystemBase{
                     });
                 break;
 
-            case SHOOTING_INTAKE: // what the flippy is this supposed ot look like
-                // shooting while intaking
-                command = runOnce(()->{
-                    setIntakePosition(70);
-                    isDeployed = true;
-                    });
-                break;
+            case SHOOTING_INTAKE: 
+                command = run(() -> {
+                    double currentTime = Timer.getFPGATimestamp();
+                    if ((currentTime % 1.5) < 0.75) {
+                        setIntakePosition(35);
+                        isDeployed = true;
+                    } else {
+                        setIntakePosition(5);
+                        isDeployed = false;
+                    }
+                });
+            break;
 
             default: // starting position
                 command = runOnce(()->{
