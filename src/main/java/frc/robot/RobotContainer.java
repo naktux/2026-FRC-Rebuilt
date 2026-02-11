@@ -15,8 +15,11 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import com.pathplanner.lib.util.FlippingUtil;
+
+import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.Unit;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -79,11 +82,21 @@ public class RobotContainer {
 
     private final SuperStructure m_SuperStructure = new SuperStructure(m_IntakeSubsystem, m_ShooterSubsystem, drivetrain, m_ClimberSubsystem, m_HopperSubsystem, m_LedSubsystem);
 
+    private SwerveDriveInput m_DriveInput = new SwerveDriveInput(3.0);
+
+    private Translation2d modifiedDriveInput = new Translation2d(0,0);
+
     public RobotContainer() {
         // m_SuperStructure.intakeRequest(IntakeStates.HOME); //Uncomment WHEN everything is configured
         configureBindings();
         isAimingMode = false;
     }
+
+    public void updateDriveInput(){
+        modifiedDriveInput = m_DriveInput.getShapedInput(()-> joystick.getLeftX(),()-> joystick.getLeftY());
+        
+    }
+
 
     private void configureBindings(){
         // Note that X is defined as forward according to WPILib convention,
@@ -91,8 +104,8 @@ public class RobotContainer {
         drivetrain.setDefaultCommand(
             // Drivetrain will execute this command periodically
             drivetrain.applyRequest(() ->
-                drive.withVelocityX(-joystick.getLeftY() * MaxSpeed) // Drive forward with negative Y (forward)
-                    .withVelocityY(-joystick.getLeftX() * MaxSpeed) // Drive left with negative X (left)
+                drive.withVelocityX(-modifiedDriveInput.getY() * MaxSpeed) // Drive forward with negative Y (forward)
+                    .withVelocityY(-modifiedDriveInput.getX() * MaxSpeed) // Drive left with negative X (left)
                     .withRotationalRate(-joystick.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
             )
         );
@@ -111,8 +124,8 @@ public class RobotContainer {
 
         joystick.a().whileTrue(
             drivetrain.DriveWithAngle(
-                () -> joystick.getLeftX(),
-                () -> joystick.getLeftY(),
+                () -> modifiedDriveInput.getX(),
+                () -> modifiedDriveInput.getY(),
                 () -> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 
                 MaxSpeed
             )
@@ -120,10 +133,10 @@ public class RobotContainer {
         
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
         // Aiming
-        Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING,() -> joystick.getLeftX(), () -> joystick.getLeftY(), MaxSpeed);
+        Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING,() -> modifiedDriveInput.getX(), () -> modifiedDriveInput.getY(), MaxSpeed);
 
         // Shooting
-        Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING,  () -> joystick.getLeftX(), () -> joystick.getLeftY(), MaxSpeed);
+        Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING,() -> modifiedDriveInput.getX(), () -> modifiedDriveInput.getY(), MaxSpeed);
 
         // Aim only if right is pressed AND left is NOT pressed
         joystick.rightTrigger()
