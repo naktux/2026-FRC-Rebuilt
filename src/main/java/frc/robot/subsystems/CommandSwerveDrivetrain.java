@@ -333,7 +333,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         return Timer.getFPGATimestamp() - m_EstimatePose.getLastTagTimestamp(); //seconds
     }
 
-    private PIDController rotController = new PIDController(4, 0, 0.15);
+    private PIDController rotController = new PIDController(6, 0, 0.15);
     private PIDController xYvController = new PIDController(4, 0, 0.15);
     private int InverRot = 1; //change as needed (-1 is inverted)
     private int InvertDrive = -1;
