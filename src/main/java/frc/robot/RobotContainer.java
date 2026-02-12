@@ -240,7 +240,7 @@ public class RobotContainer {
             driveTo(positions.StartLeft, 1.0),
             new ParallelCommandGroup(
                 m_SuperStructure.shooterRequest(SuperStructure.ShooterStates.AIMING),
-                driveToWithAngle(positions.ScoreTopLeft, 0.1,()->drivetrain.getAngleToTarget(drivetrain.getState().Pose, targetPose))
+                driveToWithAngle(positions.ScoreTopLeft, 0.1,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians())
             ),
             m_SuperStructure.shooterRequest(SuperStructure.ShooterStates.SHOOTING)
             // Add more actions like: new IntakeCommand(s_intake)
