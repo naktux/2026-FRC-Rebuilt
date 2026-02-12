@@ -62,7 +62,7 @@ public class Constants {
     }
 
     public class driveConstants{
-        public static final double slewRateLimit = 15;
+        public static final double slewRateLimit = 20;
         public static final double jerkRateLimit = 45;
         public static final double deadband = 0.01;
         public static final PIDController translationController = new PIDController(4, 0, 0,0.15);
