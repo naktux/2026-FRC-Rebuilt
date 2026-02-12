@@ -65,7 +65,7 @@ public class SuperStructure extends SubsystemBase {
                                         : requestedState;
 
         if (this.shooterState == ShooterStates.REZERO){
-            if (m_shooter.atState(3.0)) this.shooterState = finalState;
+            if (m_shooter.atState(3.0,10)) this.shooterState = finalState;
         } else {
             this.shooterState = finalState;
         } 
@@ -187,7 +187,7 @@ public class SuperStructure extends SubsystemBase {
     // --- HELPERS ---
 
     public boolean readyToShoot() {
-        return m_shooter.atState(3.0) 
+        return m_shooter.atState(1.0,1.0) 
             && m_drive.getRotationalError() < Units.degreesToRadians(5) 
             && m_drive.getTimeSinceLastTagSeen() < 0.1;
     }

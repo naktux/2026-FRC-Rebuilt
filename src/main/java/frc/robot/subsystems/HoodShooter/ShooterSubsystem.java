@@ -239,8 +239,15 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             super.periodic();
         }
 
-        public boolean atState(double tolerance){
-            return (Units.rotationsToDegrees(Math.abs(hoodPivotMotor.getClosedLoopError().refresh().getValueAsDouble())) < tolerance);
+        public boolean shooterAtSpeed(double velocityTolerance){
+            return(shooterCenterMotor.getClosedLoopError().refresh().getValueAsDouble() < velocityTolerance)&&
+            (shooterLeftMotor.getClosedLoopError().refresh().getValueAsDouble() < velocityTolerance)&&
+            (shooterRightMotor.getClosedLoopError().refresh().getValueAsDouble() < velocityTolerance);
+        }
+
+        public boolean atState(double angleTolerance, double velocityTolerance){
+            return (Units.rotationsToDegrees(Math.abs(hoodPivotMotor.getClosedLoopError().refresh().getValueAsDouble())) < angleTolerance) &&
+            shooterAtSpeed(velocityTolerance);
         }
 
         public Command setState(SuperStructure.ShooterStates state){
