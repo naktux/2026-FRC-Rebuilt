@@ -45,7 +45,7 @@ public class Constants {
 
     public class intakeConstants{
         public static final double homeAngle = 120;
-        public static final double deployedAngle = 5;
+        public static final double deployedAngle = 3;
         public static final double shootingAngle = 35;
         public static final double startingPosAngle = 130; 
         public static final double agitateTimer = 1.5;
