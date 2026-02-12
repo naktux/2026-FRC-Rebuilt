@@ -108,7 +108,7 @@ public class RobotContainer {
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
         drivetrain.setDefaultCommand(
-            drivetrain.SwerveControllerDrive(null, ()->joystick.getLeftX(), ()->joystick.getLeftY(), null, ()->joystick.getRightX())
+            drivetrain.SwerveControllerDrive(null, ()->modifiedDriveInput.getX(), ()->modifiedDriveInput.getY(), null, ()->joystick.getRightX())
         );
 
         // Idle while the robot is disabled. This ensures the configured
@@ -126,10 +126,10 @@ public class RobotContainer {
         joystick.a().whileTrue(
             drivetrain.SwerveControllerDrive(
                 null, 
-                ()->joystick.getLeftX(), 
-                ()->joystick.getLeftY(),
+                ()->modifiedDriveInput.getX(), 
+                ()->modifiedDriveInput.getY(),
                 ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
-                ()->joystick.getRightX())
+                null)
         );
         
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
@@ -144,10 +144,10 @@ public class RobotContainer {
             .and(joystick.leftTrigger().negate())
             .whileTrue(aiming.alongWith(drivetrain.SwerveControllerDrive(
                 null, 
-                ()->joystick.getLeftX(), 
-                ()->joystick.getLeftY(),
+                ()->modifiedDriveInput.getX(), 
+                ()->modifiedDriveInput.getY(),
                 ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
-                ()->joystick.getRightX())
+                null)
             ));
         
 
@@ -155,10 +155,10 @@ public class RobotContainer {
             .whileTrue(shooting.alongWith(
                 drivetrain.SwerveControllerDrive(
                 null, 
-                ()->joystick.getLeftX(), 
-                ()->joystick.getLeftY(),
+                ()->modifiedDriveInput.getX(), 
+                ()->modifiedDriveInput.getY(),
                 ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
-                ()->joystick.getRightX())
+                null)
             ));
 
         //intake
