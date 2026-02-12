@@ -3,7 +3,6 @@ package frc.robot.subsystems.HoodShooter;
 import com.pathplanner.lib.util.FlippingUtil;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -78,11 +77,27 @@ public class ShotCalculator extends SubsystemBase{
 
     static {
 
-        //test Values
-        shotHoodAngleMap.put(4.5, Rotation2d.fromDegrees(20)); // distance, angle
-        shotHoodAngleMap.put(3.0, Rotation2d.fromDegrees(17)); // distance, angle
-        shotFlywheelSpeedMap.put(3.0, 43.0); //distance RPS
-        shotFlywheelSpeedMap.put(4.5, 50.0); //distance RPS
+        // these the real values :coolface:
+        // shotHoodAngleMap.put(2.5, Rotation2d.fromDegrees(14)); // distance, angle
+        // shotHoodAngleMap.put(3.0, Rotation2d.fromDegrees(14)); // distance, angle
+        shotHoodAngleMap.put(4.8, Rotation2d.fromDegrees(16.2)); // distance, angle
+        shotHoodAngleMap.put(1.0, Rotation2d.fromDegrees(0)); // distance, angle
+        shotHoodAngleMap.put(1.5, Rotation2d.fromDegrees(0.5)); // distance, angle
+        shotHoodAngleMap.put(2.0, Rotation2d.fromDegrees(3)); // distance, angle
+        shotHoodAngleMap.put(2.5, Rotation2d.fromDegrees(6)); // distance, angle
+        shotHoodAngleMap.put(3.0, Rotation2d.fromDegrees(10)); // distance, angle
+
+
+
+
+        // shotFlywheelSpeedMap.put(3.0, 43.0); //distance RPS
+        // shotFlywheelSpeedMap.put(2.5, 40.0); //distance RPS
+        shotFlywheelSpeedMap.put(4.8, 50.0); //distance RPS
+        shotFlywheelSpeedMap.put(1.0, 35.0); //distance RPS
+        shotFlywheelSpeedMap.put(1.5, 38.0); //distance RPS
+        shotFlywheelSpeedMap.put(2.0, 40.0); //distance RPS
+        shotFlywheelSpeedMap.put(2.5, 43.0); //distance RPS
+        shotFlywheelSpeedMap.put(3.0, 45.0); //distance RPS
 
 
 
