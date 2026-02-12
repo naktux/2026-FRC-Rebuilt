@@ -11,6 +11,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.DoubleSupplier;
 
+import javax.print.attribute.standard.JobState;
+import javax.xml.crypto.KeySelector.Purpose;
+
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
@@ -36,7 +39,9 @@ import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
+import frc.AlectronaLib.SwerveController;
 import frc.AlectronaLib.SwerveDriveInput;
+import frc.AlectronaLib.SwerveController.Speeds;
 import frc.robot.Constants.fieldPoses;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.ClimberSubsystem;
@@ -83,7 +88,7 @@ public class RobotContainer {
 
     private final SuperStructure m_SuperStructure = new SuperStructure(m_IntakeSubsystem, m_ShooterSubsystem, drivetrain, m_ClimberSubsystem, m_HopperSubsystem, m_LedSubsystem);
 
-    private SwerveDriveInput m_DriveInput = new SwerveDriveInput(Constants.driveConstants.slewRateLimit, Constants.driveConstants.jerkRateLimit);
+    private SwerveDriveInput m_DriveInput = new SwerveDriveInput();
 
     private Translation2d modifiedDriveInput = new Translation2d(0,0);
 
@@ -103,12 +108,7 @@ public class RobotContainer {
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
         drivetrain.setDefaultCommand(
-            // Drivetrain will execute this command periodically
-            drivetrain.applyRequest(() ->
-                drive.withVelocityX(-modifiedDriveInput.getY() * MaxSpeed) // Drive forward with negative Y (forward)
-                    .withVelocityY(-modifiedDriveInput.getX() * MaxSpeed) // Drive left with negative X (left)
-                    .withRotationalRate(-joystick.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
-            )
+            drivetrain.SwerveControllerDrive(null, ()->joystick.getLeftX(), ()->joystick.getLeftY(), null, ()->joystick.getRightX())
         );
 
         // Idle while the robot is disabled. This ensures the configured
@@ -124,12 +124,12 @@ public class RobotContainer {
         joystick.b().whileTrue(m_ShooterSubsystem.setState(ShooterStates.TEST).alongWith(m_ClimberSubsystem.setState(ClimbStates.TEST)));
 
         joystick.a().whileTrue(
-            drivetrain.DriveWithAngle(
-                () -> modifiedDriveInput.getX(),
-                () -> modifiedDriveInput.getY(),
-                () -> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 
-                MaxSpeed
-            )
+            drivetrain.SwerveControllerDrive(
+                null, 
+                ()->joystick.getLeftX(), 
+                ()->joystick.getLeftY(),
+                ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
+                ()->joystick.getRightX())
         );
         
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
@@ -142,21 +142,24 @@ public class RobotContainer {
         // Aim only if right is pressed AND left is NOT pressed
         joystick.rightTrigger()
             .and(joystick.leftTrigger().negate())
-            .whileTrue(aiming.alongWith(drivetrain.DriveWithAngle(
-                () -> joystick.getLeftX(),
-                () -> joystick.getLeftY(),
-                () -> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 
-                MaxSpeed
-            )));
+            .whileTrue(aiming.alongWith(drivetrain.SwerveControllerDrive(
+                null, 
+                ()->joystick.getLeftX(), 
+                ()->joystick.getLeftY(),
+                ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
+                ()->joystick.getRightX())
+            ));
         
 
         joystick.leftTrigger()
-            .whileTrue(shooting.alongWith(drivetrain.DriveWithAngle(
-                () -> joystick.getLeftX(),
-                () -> joystick.getLeftY(),
-                () -> ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 
-                MaxSpeed
-            )));
+            .whileTrue(shooting.alongWith(
+                drivetrain.SwerveControllerDrive(
+                null, 
+                ()->joystick.getLeftX(), 
+                ()->joystick.getLeftY(),
+                ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
+                ()->joystick.getRightX())
+            ));
 
         //intake
         joystick.leftBumper().onTrue(
@@ -213,12 +216,12 @@ public class RobotContainer {
 
     // 2. Helper to create a drive command with the error check
     private Command driveTo(positions pos, double errorMargin) {
-        return drivetrain.DriveToPose(waypoints.get(pos))
+        return drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, null, null)
                         .until(() -> drivetrain.getDistanceError() < errorMargin);
     }
 
     public Command driveToWithAngle(positions pos, double errorMargin, DoubleSupplier angle){
-        return drivetrain.DriveToPoseWithAngle(waypoints.get(pos), angle)
+        return drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null,null,()->Rotation2d.fromRadians(angle.getAsDouble()),null)
             .until(() -> drivetrain.getDistanceError() < errorMargin);
     }
 

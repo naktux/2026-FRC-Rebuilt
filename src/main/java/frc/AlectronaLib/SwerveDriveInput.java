@@ -1,18 +1,12 @@
 package frc.AlectronaLib;
 
 import java.util.function.DoubleSupplier;
-
-import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Translation2d;
 import frc.robot.Constants;
 
 public class SwerveDriveInput {
-    // Replace WPILib SlewRateLimiter with your custom one
-    private final OPRSlewRateLimiter magnitudeLimiter;
 
-    public SwerveDriveInput(double rateLimit, double jerkLimit) {
-        // Now passing two parameters: how fast it can go, and how fast it gets there
-        this.magnitudeLimiter = new OPRSlewRateLimiter(rateLimit, jerkLimit);
+    public SwerveDriveInput() {
     }
 
     public Translation2d getShapedInput(DoubleSupplier x, DoubleSupplier y) {
@@ -20,21 +14,22 @@ public class SwerveDriveInput {
         double yInput = y.getAsDouble();
         double rawMagnitude = Math.sqrt(xInput * xInput + yInput * yInput);
 
+        // Apply deadband
         if (rawMagnitude < Constants.driveConstants.deadband) {
-            magnitudeLimiter.reset(0); 
             return new Translation2d(0, 0);
         }
 
+        // Remap magnitude to 0-1 range after deadband
         double remappedMagnitude = Math.min(1.0, (rawMagnitude - Constants.driveConstants.deadband) / (1.0 - Constants.driveConstants.deadband));
+        
+        // Apply sine-based curve for smoother low-speed control
         double shapedMagnitude = Math.pow(Math.sin((Math.PI / 2.0) * remappedMagnitude), 2);
 
-        // This now uses your J-Curve / S-Curve logic
-        double limitedMagnitude = magnitudeLimiter.calculate(shapedMagnitude);
-
+        // Calculate angle and return translation without rate limiting
         double angle = Math.atan2(yInput, xInput);
         return new Translation2d(
-            limitedMagnitude * Math.cos(angle),
-            limitedMagnitude * Math.sin(angle)
+            shapedMagnitude * Math.cos(angle),
+            shapedMagnitude * Math.sin(angle)
         );
     }
 }

@@ -102,14 +102,9 @@ public class SuperStructure extends SubsystemBase {
 
     // --- PUBLIC COMMANDS ---
 
-    public Command driveRequest(DriveStates requestedState, DoubleSupplier xSupplier, DoubleSupplier ySupplier, double maxSpeed) {
+    public Command driveRequest(DriveStates requestedState) {
         return run(() -> {
             this.driveState = requestedState;
-            if (driveState == DriveStates.AIMING) {
-                m_drive.DriveWithAngle(xSupplier, ySupplier, ()->ShotCalculator.getInstance().getParameters().robotHeadingRadians(), maxSpeed);
-            } else if (driveState == DriveStates.SOTF) {
-                m_drive.DriveWithAngle(xSupplier, ySupplier, ()->ShotCalculator.getInstance().getParameters().robotHeadingRadians(), maxSpeed * 0.5);
-            }
             updateLED();
         }).finallyDo((interrupted) -> {
             this.driveState = DriveStates.FIELD;

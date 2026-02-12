@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import com.ctre.phoenix6.CANBus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -61,9 +62,11 @@ public class Constants {
     }
 
     public class driveConstants{
-        public static final double slewRateLimit = 4.5;
-        public static final double jerkRateLimit = 12.0;
+        public static final double slewRateLimit = 15;
+        public static final double jerkRateLimit = 45;
         public static final double deadband = 0.01;
+        public static final PIDController translationController = new PIDController(4, 0, 0,0.15);
+        public static final PIDController rotationalController = new PIDController(6, 0, 0.15);
     }
 
     public static final CANBus CANivore = new CANBus("CANivore");       
