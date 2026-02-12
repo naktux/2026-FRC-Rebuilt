@@ -1,7 +1,5 @@
 package frc.AlectronaLib;
 
-import static edu.wpi.first.units.Units.Degree;
-
 import java.util.function.DoubleSupplier;
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -39,7 +37,7 @@ public class SwerveController {
         this.translationLimiter = new OPRSlewRateLimiter(driveRateLimit, driveJerkLimit);
         this.translationController.calculate(Double.MAX_VALUE,0);
         this.rotationController.calculate(Double.MAX_VALUE, 0);
-        this.rotationController.setTolerance(Units.radiansToDegrees(3));
+        this.rotationController.setTolerance(Units.degreesToRadians(3));
     }
 
     public Speeds calculate(Pose2d currentPose, Pose2d target, DoubleSupplier XTranslationInput, DoubleSupplier YTranslationInput, Rotation2d targetRotation, DoubleSupplier rightX) {
