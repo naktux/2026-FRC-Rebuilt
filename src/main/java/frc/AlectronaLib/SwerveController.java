@@ -42,6 +42,13 @@ public class SwerveController {
 
     public Speeds calculate(Pose2d currentPose, Pose2d target, DoubleSupplier XTranslationInput, DoubleSupplier YTranslationInput, Rotation2d targetRotation, DoubleSupplier rightX) {
         double vx, vy, vr;
+        double rawY = YTranslationInput.getAsDouble() * -1;
+        double rawX = XTranslationInput.getAsDouble() * -1;
+        double magnitude = Math.hypot(rawX, rawY);
+        if (magnitude > 1.0) {
+            rawX /= magnitude;
+            rawY /= magnitude;
+        }
 
         if (target != null) {
             // drive to pose, override pose target rot if target rotation exists
@@ -57,14 +64,14 @@ public class SwerveController {
 
         } else if (targetRotation != null) {
             // Drive w angle
-            vx = YTranslationInput.getAsDouble() * maxSpeed * -1;
-            vy = XTranslationInput.getAsDouble() * maxSpeed * -1;
+            vx = rawY * maxSpeed;
+            vy = rawX * maxSpeed;
             vr = rotationController.calculate(currentPose.getRotation().getRadians(), targetRotation.getRadians()) * invertRot;
             
         } else {
             // manual Drive
-            vx = YTranslationInput.getAsDouble() * maxSpeed * -1;
-            vy = XTranslationInput.getAsDouble() * maxSpeed * -1;
+            vx = rawY * maxSpeed;
+            vy = rawX * maxSpeed;
             vr = rightX.getAsDouble() * maxAngularRate * -1;
         }
 
