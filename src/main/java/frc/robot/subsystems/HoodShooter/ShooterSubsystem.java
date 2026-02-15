@@ -43,7 +43,6 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
         private final TalonFX shooterLeftMotor;
         private final TalonFX shooterCenterMotor;
         private final TalonFX shooterRightMotor;
-        private final TalonFX backspinMotor;
 
         // Logic Motors
         private final TalonFX feederMotor;
@@ -73,7 +72,6 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             shooterLeftMotor = new TalonFX(Constants.CANID.shooterLeft,Constants.CANivore);
             shooterCenterMotor = new TalonFX(Constants.CANID.shooterMiddle,Constants.CANivore);
             shooterRightMotor = new TalonFX(Constants.CANID.shooterRight,Constants.CANivore);
-            backspinMotor = new TalonFX(Constants.CANID.shooterBackSpin,Constants.CANivore);
             feederMotor = new TalonFX(Constants.CANID.shooterFeed,Constants.CANivore);
             hoodPivotMotor = new TalonFX(Constants.CANID.shooterHoodPivot,Constants.CANivore);
             leftCANrange = new CANrange(Constants.CANID.leftCANrange,Constants.CANivore);
@@ -99,7 +97,6 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
             // Apply to Backspin (Independent but similar)
             flywheelConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-            backspinMotor.getConfigurator().apply(flywheelConfig);
             shooterRightMotor.getConfigurator().apply(flywheelConfig);
             shooterCenterMotor.getConfigurator().apply(flywheelConfig);
 
@@ -157,13 +154,10 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
          * @param mainRPS The speed of the main 3-motor flywheel
          * @param backspinRPS The speed of the backspin roller
          */
-        public void setShooterSpeeds(double mainRPS, double backspinRPS) {
+        public void setShooterSpeeds(double mainRPS) {
             shooterLeftMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
             shooterCenterMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
             shooterRightMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
-
-
-            backspinMotor.setControl(m_velocityRequest.withVelocity(backspinRPS));
         }
 
         /**
@@ -195,14 +189,12 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             shooterLeftMotor.stopMotor();
             shooterCenterMotor.stopMotor();
             shooterRightMotor.stopMotor();
-            backspinMotor.stopMotor();
         }
 
         public void stopAll() {
             shooterLeftMotor.stopMotor();
             shooterCenterMotor.stopMotor();
             shooterRightMotor.stopMotor();
-            backspinMotor.stopMotor();
             feederMotor.stopMotor();
             hoodPivotMotor.stopMotor();
         }
@@ -258,7 +250,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                     command = run(()->{
                         var params = ShotCalculator.getInstance().getParameters();
                         setHoodPosition(params.hoodAngle());
-                        setShooterSpeeds(params.flywheelSpeed(), params.flywheelSpeed());
+                        setShooterSpeeds(params.flywheelSpeed());
                         stopFeeder();
                     });
                     break;
@@ -272,7 +264,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
                         // Apply to hardware
                         setHoodPosition(targetAngle);
-                        setShooterSpeeds(targetRPS, targetRPS);
+                        setShooterSpeeds(targetRPS);
                         setFeederVelocity(shouldFeed ? 80 : 0);
                     });
                     break;
@@ -281,7 +273,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                     command = run(()->{
                         var params = ShotCalculator.getInstance().getParameters();
                         setHoodPosition(params.hoodAngle());
-                        setShooterSpeeds(params.flywheelSpeed(), params.flywheelSpeed());
+                        setShooterSpeeds(params.flywheelSpeed());
                         setFeederVelocity(80);
                     });
                     break;
@@ -290,7 +282,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                     command = runOnce(()->{
                         setHoodPosition(2);
                         stopFeeder();
-                        setShooterSpeeds(0, 0);
+                        setShooterSpeeds(0);
                     });
                     break;
 
