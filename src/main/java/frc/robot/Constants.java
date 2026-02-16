@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import com.ctre.phoenix6.CANBus;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -45,25 +46,29 @@ public class Constants {
 
     public class intakeConstants{
         public static final double homeAngle = 120;
-        public static final double deployedAngle = 3;
-        public static final double shootingAngle = 35;
-        public static final double startingPosAngle = 130; 
+        public static final double deployedAngle = 0;
+        public static final double travelAngle = 15;
+        public static final double shootingAngle = 60;
+        public static final double startingPosAngle = 120; 
         public static final double agitateTimer = 1.5;
-        public static final double CANCoderMagnetOffset = 0.070068359375;
-        public static final double intakeRollerRPS = 60;
+        public static final double CANCoderMagnetOffset = 1-0.44873;
+        public static final double intakeRollerRPS = 40;
+        public static final double intakeRollerShootRPS = 5;
     }
 
     public class shooterConstants{
-        public static final double idleRPS = 0.0;
+        public static final double idleRPS = 10.0;
         public static final double idleHoodAngle = 2.0;
         public static final double CANRangeProximity = 0.15;
 
     }
 
     public class driveConstants{
-        public static final double slewRateLimit = 4.5;
-        public static final double jerkRateLimit = 12.0;
+        public static final double slewRateLimit = 20;
+        public static final double jerkRateLimit = 45;
         public static final double deadband = 0.01;
+        public static final PIDController translationController = new PIDController(4, 0, 0,0.15);
+        public static final PIDController rotationController = new PIDController(6, 0, 0.15);
     }
 
     public static final CANBus CANivore = new CANBus("CANivore");       

@@ -34,6 +34,10 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.AlectronaLib.EstimatePose;
 import frc.AlectronaLib.LimelightHelpers;
+import frc.AlectronaLib.SwerveController;
+import frc.robot.Constants;
+import frc.robot.Constants.driveConstants;
+import frc.robot.generated.TunerConstants;
 import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
 
 /**
@@ -60,8 +64,11 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private final SwerveRequest.SysIdSwerveTranslation m_translationCharacterization = new SwerveRequest.SysIdSwerveTranslation();
     private final SwerveRequest.SysIdSwerveSteerGains m_steerCharacterization = new SwerveRequest.SysIdSwerveSteerGains();
     private final SwerveRequest.SysIdSwerveRotation m_rotationCharacterization = new SwerveRequest.SysIdSwerveRotation();
-
     private final EstimatePose m_EstimatePose = new EstimatePose("limelight");
+    private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
+    private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
+    private final SwerveController m_SwerveController = new SwerveController(driveConstants.translationController, driveConstants.rotationController, MaxSpeed, MaxAngularRate, true, false, Constants.driveConstants.slewRateLimit, Constants.driveConstants.jerkRateLimit);
+    
 
     /* SysId routine for characterizing translation. This is used to find PID gains for the drive motors. */
     private final SysIdRoutine m_sysIdRoutineTranslation = new SysIdRoutine(
@@ -239,12 +246,13 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         m_field.setRobotPose(this.getState().Pose);
         SmartDashboard.putData(m_field);
         var drivetrainState = this.getState();
-
         m_field.setRobotPose(drivetrainState.Pose);
         SmartDashboard.putData(m_field);
 
+
         // Use the captured state for the record
         var currentState = new EstimatePose.RobotState(drivetrainState.Speeds, drivetrainState.Pose);
+
 
         m_EstimatePose.update(currentState, (visionPose, timestamp, stdDevs) -> {
             this.setVisionMeasurementStdDevs(stdDevs);
@@ -329,76 +337,41 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         return super.samplePoseAt(Utils.fpgaToCurrentTime(timestampSeconds));
     }
 
-    public double getTimeSinceLastTagSeen() {
-        return Timer.getFPGATimestamp() - m_EstimatePose.getLastTagTimestamp(); //seconds
+    public Command SwerveControllerDrive(
+        Supplier<Pose2d> targetSupplier, 
+        DoubleSupplier xInput, 
+        DoubleSupplier yInput, 
+        Supplier<Rotation2d> rotSupplier, 
+        DoubleSupplier vR
+    ) {
+        final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
+        return applyRequest(() -> {
+            var speeds = m_SwerveController.calculate(
+                ()->this.getState().Pose, 
+                targetSupplier,
+                xInput, 
+                yInput, 
+                rotSupplier, 
+                vR
+            );
+            return driveRequest
+                .withVelocityX(speeds.vx().getAsDouble())
+                .withVelocityY(speeds.vy().getAsDouble())
+                .withRotationalRate(speeds.vr().getAsDouble());
+        }).withName("SwerveControllerDrive");
     }
 
-    private PIDController rotController = new PIDController(6, 0, 0.15);
-    private PIDController xYvController = new PIDController(4, 0, 0.15);
-    private int InverRot = 1; //change as needed (-1 is inverted)
-    private int InvertDrive = -1;
-
-
     public double getDistanceError(){
-        return Math.abs(xYvController.getError());
+        return m_SwerveController.getDistanceError();
     }
 
     public double getRotationalError(){
-        return Math.abs(rotController.getError()); //Radians
+        return m_SwerveController.getRotationalError();
     }
 
-     public Command DriveToPose(Pose2d targetPose) {
-       xYvController.calculate(Double.MAX_VALUE,0); //Check Distance doesn't instantly give 0
-       rotController.calculate(Double.MAX_VALUE ,0); //Check Rotation doesn't instantly give 0
-       rotController.enableContinuousInput(0, 2*Math.PI);
-       xYvController.setTolerance(0.1,0); // Distance & Velocity
-       SwerveRequest.FieldCentric alignRequest = new SwerveRequest.FieldCentric();
-       return applyRequest(() -> {
-           double distanceError = targetPose.getTranslation().getDistance(this.getState().Pose.getTranslation());
-           double velocity = InvertDrive*xYvController.calculate(distanceError,0);
-           double angle = (targetPose.getTranslation().minus(this.getState().Pose.getTranslation())).getAngle().getRadians();
-           double angleVel = InverRot*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetPose.getRotation().getRadians());
-           return alignRequest
-            .withVelocityX(Math.cos(angle)*velocity)
-            .withVelocityY(Math.sin(angle)*velocity)
-            .withRotationalRate(angleVel);
-       })
-       .withName("DriveToPose");
-   }
 
-    public Command DriveToPoseWithAngle(Pose2d targetPose, DoubleSupplier targetAngle) {
-        xYvController.calculate(Double.MAX_VALUE,0); //Check Distance doesn't instantly give 0
-        rotController.calculate(Double.MAX_VALUE ,0); //Check Rotation doesn't instantly give 0
-        rotController.enableContinuousInput(0, 2*Math.PI);
-        xYvController.setTolerance(0.1,0); // Distance & Velocity
-        SwerveRequest.FieldCentric alignRequest = new SwerveRequest.FieldCentric();
-        return applyRequest(() -> {
-            double distanceError = targetPose.getTranslation().getDistance(this.getState().Pose.getTranslation());
-            double velocity = InvertDrive*xYvController.calculate(distanceError,0);
-            double angle = (targetPose.getTranslation().minus(this.getState().Pose.getTranslation())).getAngle().getRadians();
-            double angleVel = InverRot*rotController.calculate(this.getState().Pose.getRotation().getRadians(),targetAngle.getAsDouble());
-            return alignRequest
-                .withVelocityX(Math.cos(angle)*velocity)
-                .withVelocityY(Math.sin(angle)*velocity)
-                .withRotationalRate(angleVel);
-        })
-        .withName("DriveToPoseWithAngle");
-    }
-
-    public Command DriveWithAngle(DoubleSupplier xSupplier, DoubleSupplier ySupplier, DoubleSupplier targetAngle, double MaxSpeed) {
-        // target Angle is in Radians relative to WPILIB blue origin
-        rotController.enableContinuousInput(0, 2 * Math.PI);
-        rotController.calculate(this.getState().Pose.getRotation().getRadians(), targetAngle.getAsDouble());
-
-        SwerveRequest.FieldCentric alignRequest = new SwerveRequest.FieldCentric();
-
-        return applyRequest(() -> {
-            double angleVel = InverRot * rotController.calculate(this.getState().Pose.getRotation().getRadians(), targetAngle.getAsDouble());
-            return alignRequest
-                .withVelocityX(ySupplier.getAsDouble() * MaxSpeed*-1)
-                .withVelocityY(xSupplier.getAsDouble() * MaxSpeed*-1)
-                .withRotationalRate(angleVel);
-        }).withName("DriveWithAngle");
+    public double getTimeSinceLastTagSeen() {
+        return Timer.getFPGATimestamp() - m_EstimatePose.getLastTagTimestamp(); //seconds
     }
 
     public double getAngleToTarget(Pose2d robotPose, Pose2d targetPose) {

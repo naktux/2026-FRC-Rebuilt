@@ -21,8 +21,8 @@ public class SuperStructure extends SubsystemBase {
 
     public enum ShooterStates { HOME, AIMING, SHOOTING, TEST, IDLE, REZERO }
     public enum HopperStates { OFF, FEED }
-    public enum IntakeStates { START_POS, HOME, INTAKE_DEPLOYED, AGITATING, SHOOTING_INTAKE }
-    public enum IntakeRollerState { INTAKE_ACTIVE, INTAKE_OFF }
+    public enum IntakeStates { START_POS, HOME, INTAKE_DEPLOYED,INTAKE_TRAVEL, AGITATING}
+    public enum IntakeRollerState { INTAKE_ACTIVE, INTAKE_OFF, INTAKE_SLOW}
     public enum DriveStates { FIELD, AIMING, SOTF }
     public enum ClimbStates { HOME, EXTENDED, RETRACTED, REZERO, TEST }
 
@@ -102,14 +102,9 @@ public class SuperStructure extends SubsystemBase {
 
     // --- PUBLIC COMMANDS ---
 
-    public Command driveRequest(DriveStates requestedState, DoubleSupplier xSupplier, DoubleSupplier ySupplier, double maxSpeed) {
+    public Command driveRequest(DriveStates requestedState) {
         return run(() -> {
             this.driveState = requestedState;
-            if (driveState == DriveStates.AIMING) {
-                m_drive.DriveWithAngle(xSupplier, ySupplier, ()->ShotCalculator.getInstance().getParameters().robotHeadingRadians(), maxSpeed);
-            } else if (driveState == DriveStates.SOTF) {
-                m_drive.DriveWithAngle(xSupplier, ySupplier, ()->ShotCalculator.getInstance().getParameters().robotHeadingRadians(), maxSpeed * 0.5);
-            }
             updateLED();
         }).finallyDo((interrupted) -> {
             this.driveState = DriveStates.FIELD;
@@ -147,39 +142,42 @@ public class SuperStructure extends SubsystemBase {
     return run(() -> setHopperState(requestedState))
            .finallyDo((interrupted) -> setHopperState(HopperStates.OFF));
     }
-    /**
-     * Unified Command to fire: Combines Shooter, Hopper, and Drive.
-     * This avoids the "Multiple Requirements" crash because it is ONE command.
-     */
-    public Command firingCommand(ShooterStates sState, HopperStates hState, DriveStates dState, DoubleSupplier x, DoubleSupplier y, double maxSpeed, BooleanSupplier shakeHopper) {
+
+    public Command firingCommand(ShooterStates sState, HopperStates hState, DriveStates dState, DoubleSupplier x, DoubleSupplier y, double maxSpeed) {
         return run(() -> {
             setShooterState(sState);
             setHopperState(hState);
             this.driveState = dState;
             updateLED();
-            if (shakeHopper.getAsBoolean()){
-                m_intake.setState(IntakeStates.SHOOTING_INTAKE);
+            if (this.intakeState == IntakeStates.INTAKE_TRAVEL && sState == ShooterStates.SHOOTING){
+                setIntakeState(IntakeStates.AGITATING);
+                setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);
             }
         }).finallyDo((interrupted) -> {
             setShooterState(ShooterStates.IDLE);
             setHopperState(HopperStates.OFF);
             this.driveState = DriveStates.FIELD;
-            setIntakeState(this.intakeState);
-
+            if (this.intakeState == IntakeStates.AGITATING){
+                setIntakeState(IntakeStates.INTAKE_TRAVEL);
+                setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
+            }
             updateLED();
             
         });
     }
 
-    public Command intaking(IntakeRollerState rollerStateInput, HopperStates hopperStateInput) {
+    public Command intaking(IntakeRollerState rollerStateInput) {
         return run(() -> {
             setIntakeRollerState(rollerStateInput);
-            // setHopperState(hopperStateInput);
+            if (this.intakeState == IntakeStates.INTAKE_TRAVEL){
+                setIntakeState(IntakeStates.INTAKE_DEPLOYED);
+            }
             updateLED();
         }).finallyDo((interrupted) -> {
             setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
-            // setHopperState(HopperStates.OFF);
-            //setHopperState(hopperStateInput);
+            if (this.intakeState == IntakeStates.INTAKE_DEPLOYED){
+                setIntakeState(IntakeStates.INTAKE_TRAVEL);
+            }
             updateLED();
         });
     }
