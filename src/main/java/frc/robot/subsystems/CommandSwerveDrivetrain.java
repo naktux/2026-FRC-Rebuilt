@@ -36,6 +36,7 @@ import frc.AlectronaLib.EstimatePose;
 import frc.AlectronaLib.LimelightHelpers;
 import frc.AlectronaLib.SwerveController;
 import frc.robot.Constants;
+import frc.robot.Constants.driveConstants;
 import frc.robot.generated.TunerConstants;
 import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
 
@@ -66,7 +67,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private final EstimatePose m_EstimatePose = new EstimatePose("limelight");
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
-    private final SwerveController m_SwerveController = new SwerveController(null, null, MaxSpeed, MaxAngularRate, true, false, Constants.driveConstants.slewRateLimit, Constants.driveConstants.jerkRateLimit);
+    private final SwerveController m_SwerveController = new SwerveController(driveConstants.translationController, driveConstants.rotationController, MaxSpeed, MaxAngularRate, true, false, Constants.driveConstants.slewRateLimit, Constants.driveConstants.jerkRateLimit);
     
 
     /* SysId routine for characterizing translation. This is used to find PID gains for the drive motors. */
@@ -346,11 +347,11 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
         return applyRequest(() -> {
             var speeds = m_SwerveController.calculate(
-                this.getState().Pose, 
-                targetSupplier.get(),
+                ()->this.getState().Pose, 
+                targetSupplier,
                 xInput, 
                 yInput, 
-                rotSupplier.get(), 
+                rotSupplier, 
                 vR
             );
             return driveRequest

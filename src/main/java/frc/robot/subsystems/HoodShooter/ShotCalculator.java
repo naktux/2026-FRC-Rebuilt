@@ -80,28 +80,22 @@ public class ShotCalculator extends SubsystemBase{
         // these the real values :coolface:
         // shotHoodAngleMap.put(2.5, Rotation2d.fromDegrees(14)); // distance, angle
         // shotHoodAngleMap.put(3.0, Rotation2d.fromDegrees(14)); // distance, angle
-        shotHoodAngleMap.put(4.8, Rotation2d.fromDegrees(16.2)); // distance, angle
-        shotHoodAngleMap.put(1.0, Rotation2d.fromDegrees(0)); // distance, angle
-        shotHoodAngleMap.put(1.5, Rotation2d.fromDegrees(0.5)); // distance, angle
-        shotHoodAngleMap.put(2.0, Rotation2d.fromDegrees(3)); // distance, angle
-        shotHoodAngleMap.put(2.5, Rotation2d.fromDegrees(6)); // distance, angle
-        shotHoodAngleMap.put(3.0, Rotation2d.fromDegrees(10)); // distance, angle
-
+        shotHoodAngleMap.put(2.32, Rotation2d.fromDegrees(16)); // distance, angle
+        shotHoodAngleMap.put(1.8, Rotation2d.fromDegrees(12)); // distance, angle
+        shotHoodAngleMap.put(1.5, Rotation2d.fromDegrees(10)); // distance, angle
+        shotHoodAngleMap.put(3.08, Rotation2d.fromDegrees(22.5)); // distance, angle
 
 
 
         // shotFlywheelSpeedMap.put(3.0, 43.0); //distance RPS
         // shotFlywheelSpeedMap.put(2.5, 40.0); //distance RPS
-        shotFlywheelSpeedMap.put(4.8, 50.0); //distance RPS
-        shotFlywheelSpeedMap.put(1.0, 35.0); //distance RPS
-        shotFlywheelSpeedMap.put(1.5, 38.0); //distance RPS
-        shotFlywheelSpeedMap.put(2.0, 40.0); //distance RPS
-        shotFlywheelSpeedMap.put(2.5, 43.0); //distance RPS
-        shotFlywheelSpeedMap.put(3.0, 45.0); //distance RPS
+        shotFlywheelSpeedMap.put(2.432, 60.0); //distance RPS
+        shotFlywheelSpeedMap.put(1.8, 60.0); //distance RPS
+        shotFlywheelSpeedMap.put(1.52, 60.0); //distance RPS
+        shotFlywheelSpeedMap.put(3.08, 60.0); //distance RPS
 
 
-
-        timeOfFlightMap.put(1.64227, 0.93); //distance, time
+        timeOfFlightMap.put(1.64227, 0.93); //distance,  time
     }
 
 

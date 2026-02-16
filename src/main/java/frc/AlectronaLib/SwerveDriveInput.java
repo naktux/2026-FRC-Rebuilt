@@ -2,6 +2,7 @@ package frc.AlectronaLib;
 
 import java.util.function.DoubleSupplier;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.Constants;
 
 public class SwerveDriveInput {
@@ -27,9 +28,14 @@ public class SwerveDriveInput {
 
         // Calculate angle and return translation without rate limiting
         double angle = Math.atan2(yInput, xInput);
-        return new Translation2d(
+        if (DriverStation.isEnabled()){
+            return new Translation2d(
             shapedMagnitude * Math.cos(angle),
             shapedMagnitude * Math.sin(angle)
         );
+        } else{
+            return new Translation2d(0,0);
+        }
+        
     }
 }

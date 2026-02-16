@@ -1,36 +1,36 @@
-    package frc.robot.subsystems.HoodShooter;
+package frc.robot.subsystems.HoodShooter;
 
-    import static edu.wpi.first.units.Units.Rotation;
+import static edu.wpi.first.units.Units.Rotation;
 
 import java.util.stream.IntStream;
 
-    import com.ctre.phoenix6.configs.CANrangeConfiguration;
-    import com.ctre.phoenix6.configs.MotorOutputConfigs;
+import com.ctre.phoenix6.configs.CANrangeConfiguration;
+import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.SoftwareLimitSwitchConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-    import com.ctre.phoenix6.controls.Follower;
-    import com.ctre.phoenix6.controls.MotionMagicVoltage;
-    import com.ctre.phoenix6.controls.PositionVoltage;
-    import com.ctre.phoenix6.controls.StrictFollower;
-    import com.ctre.phoenix6.controls.VelocityVoltage;
-    import com.ctre.phoenix6.hardware.CANrange;
-    import com.ctre.phoenix6.hardware.TalonFX;
-    import com.ctre.phoenix6.signals.InvertedValue;
-    import com.ctre.phoenix6.signals.MotorAlignmentValue;
-    import com.ctre.phoenix6.signals.NeutralModeValue;
+import com.ctre.phoenix6.controls.Follower;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
+import com.ctre.phoenix6.controls.PositionVoltage;
+import com.ctre.phoenix6.controls.StrictFollower;
+import com.ctre.phoenix6.controls.VelocityVoltage;
+import com.ctre.phoenix6.hardware.CANrange;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 
-    import edu.wpi.first.math.filter.Debouncer;
-    import edu.wpi.first.math.util.Units;
-    import edu.wpi.first.networktables.GenericEntry;
-    import edu.wpi.first.wpilibj.Timer;
-    import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
-    import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-    import edu.wpi.first.wpilibj2.command.Command;
-    import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
-    import edu.wpi.first.wpilibj2.command.SubsystemBase;
-    import edu.wpi.first.wpilibj2.command.button.Trigger;
-    import frc.robot.Constants;
-    import frc.robot.subsystems.SuperStructure;
+import edu.wpi.first.math.filter.Debouncer;
+import edu.wpi.first.math.util.Units;
+import edu.wpi.first.networktables.GenericEntry;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.Constants;
+import frc.robot.subsystems.SuperStructure;
 import frc.robot.subsystems.SuperStructure.ShooterStates;
 
 
@@ -221,10 +221,18 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             SmartDashboard.putNumber("Shooter Right RPS", shooterRightMotor.getVelocity().getValueAsDouble());
 
             SmartDashboard.putNumber("Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble()*360);
-            SmartDashboard.putNumber("Left CANRange Distance", leftCANrange.getDistance().getValueAsDouble());
-            SmartDashboard.putNumber("Right CANRange Distance", rightCANrange.getDistance().getValueAsDouble());
+            SmartDashboard.putNumber("Last CANRange time", getTimeSinceLastDetected());
             SmartDashboard.putString("Current Shooter State", currentState.toString());
+            SmartDashboard.putNumber("Stator CUrrent Draw", hoodPivotMotor.getStatorCurrent().getValueAsDouble());
+            SmartDashboard.putBoolean("debounce", false);
+            if ((m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20)&& hoodPivotMotor.getVelocity().getValueAsDouble() < 1)&&this.currentState == ShooterStates.REZERO){
+                driveHoodVoltage(0);
+                resetHoodEncoder();
+                setSoftLimits(true);
+            }
+
             
+          // Update the timestamp whenever either sensor detects an object
             if (leftCANrange.getIsDetected().refresh().getValue() || rightCANrange.getIsDetected().refresh().getValue()) {
                 m_lastDetectedTime = Timer.getFPGATimestamp();
             }
@@ -288,14 +296,11 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
                 case REZERO:
                     command = new SequentialCommandGroup(
-                        startRun(() -> m_currentDebouncer.calculate(false), 
-                        ()->{
-                            driveHoodVoltage(2);
-                        }).until(()-> m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20)&& hoodPivotMotor.getVelocity().getValueAsDouble() < 0.05)
-                        .beforeStarting(() -> setSoftLimits(false)),
-
-                        runOnce(() -> setSoftLimits(true)),
-                        startRun(() -> resetHoodEncoder(), () -> setHoodPosition(10.0))
+                        runOnce(()->{
+                            m_currentDebouncer.calculate(false);
+                            driveHoodVoltage(-2);
+                            setSoftLimits(false);
+                        })
                     );
                     break;
 

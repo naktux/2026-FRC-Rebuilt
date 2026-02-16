@@ -89,8 +89,12 @@ public class RobotContainer {
     private final SuperStructure m_SuperStructure = new SuperStructure(m_IntakeSubsystem, m_ShooterSubsystem, drivetrain, m_ClimberSubsystem, m_HopperSubsystem, m_LedSubsystem);
 
     private SwerveDriveInput m_DriveInput = new SwerveDriveInput();
+    private SwerveDriveInput m_RotInput = new SwerveDriveInput();
+
 
     private Translation2d modifiedDriveInput = new Translation2d(0,0);
+    private Translation2d modifiedRotInput = new Translation2d(0,0);
+
 
     public RobotContainer() {
         // m_SuperStructure.intakeRequest(IntakeStates.HOME); //Uncomment WHEN everything is configured
@@ -100,7 +104,7 @@ public class RobotContainer {
 
     public void updateDriveInput(){
         modifiedDriveInput = m_DriveInput.getShapedInput(()-> joystick.getLeftX(),()-> joystick.getLeftY());
-        
+        modifiedRotInput = m_RotInput.getShapedInput(()-> joystick.getRightX(), ()->joystick.getLeftY());
     }
 
 
@@ -108,7 +112,7 @@ public class RobotContainer {
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
         drivetrain.setDefaultCommand(
-            drivetrain.SwerveControllerDrive(null, ()->modifiedDriveInput.getX(), ()->modifiedDriveInput.getY(), null, ()->joystick.getRightX())
+            drivetrain.SwerveControllerDrive(null, ()->modifiedDriveInput.getX(), ()->modifiedDriveInput.getY(), null, ()->(modifiedRotInput.getX()))
         );
 
         // Idle while the robot is disabled. This ensures the configured
@@ -134,14 +138,12 @@ public class RobotContainer {
         
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
         // Aiming
-        Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING,() -> modifiedDriveInput.getX(), () -> modifiedDriveInput.getY(), MaxSpeed, ()->false);
+        Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING,() -> modifiedDriveInput.getX(), () -> modifiedDriveInput.getY(), MaxSpeed);
 
         // Shooting
-        Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING,() -> modifiedDriveInput.getX(), () -> modifiedDriveInput.getY(), MaxSpeed, ()->true);
+        Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING,() -> modifiedDriveInput.getX(), () -> modifiedDriveInput.getY(), MaxSpeed);
 
-        // Aim only if right is pressed AND left is NOT pressed
         joystick.rightTrigger()
-            .and(joystick.leftTrigger().negate())
             .whileTrue(aiming.alongWith(drivetrain.SwerveControllerDrive(
                 null, 
                 ()->modifiedDriveInput.getX(), 
@@ -167,15 +169,13 @@ public class RobotContainer {
                 if (m_IntakeSubsystem.isDeployed()) {
                     return m_SuperStructure.intakeRequest(IntakeStates.HOME);
                 } else {
-                    return m_SuperStructure.intakeRequest(IntakeStates.INTAKE_DEPLOYED);
+                    return m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL);
                 }
             }, Set.of(m_IntakeSubsystem, m_SuperStructure)) 
         );
 
         joystick.rightBumper().whileTrue(
-                m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE,HopperStates.FEED)
-            ).onFalse(
-                m_SuperStructure.intaking(IntakeRollerState.INTAKE_OFF,HopperStates.OFF)
+                m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE)
         );
 
         joystick.povRight().or(joystick.povUp()).onTrue(

@@ -21,6 +21,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.Constants.intakeConstants;
@@ -68,11 +69,11 @@ public class IntakeSubsystem extends SubsystemBase{
         pivotConfig.CurrentLimits.StatorCurrentLimitEnable = true;
         pivotConfig.CurrentLimits.StatorCurrentLimit = 60;
         pivotConfig.CurrentLimits.SupplyCurrentLimit = 40;
-        pivotConfig.CurrentLimits.SupplyCurrentLowerLimit = 30;
+        pivotConfig.CurrentLimits.SupplyCurrentLowerLimit = 40;
         pivotConfig.CurrentLimits.SupplyCurrentLowerTime = 2;
         
         pivotConfig.MotionMagic.MotionMagicCruiseVelocity = 1.25; 
-        pivotConfig.MotionMagic.MotionMagicAcceleration = 3; 
+        pivotConfig.MotionMagic.MotionMagicAcceleration = 2.5; 
 
         // Gear Ratio: 63:1 = 9/1*48/24*42/12 
         pivotConfig.Feedback.SensorToMechanismRatio = 1;
@@ -86,20 +87,21 @@ public class IntakeSubsystem extends SubsystemBase{
         pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
         pivotConfig.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
         
-        pivotConfig.Slot0.kG = 0.1;
+        pivotConfig.Slot0.kG = 0;
         pivotConfig.Slot0.kS = 0.25;
         pivotConfig.Slot0.kV = (0.124*63.0); // placeholder, 63 gr 
         pivotConfig.Slot0.kP = 50; // mkae big
+        pivotConfig.ClosedLoopGeneral.ContinuousWrap = true;
         // pivotConfig.Slot0.kI = 0;
         // pivotConfig.Slot0.kD = 0.2;
-
         intakePivotMotor.getConfigurator().apply(pivotConfig);
         
         var intakeRollerConfig = new TalonFXConfiguration();
-        intakeRollerConfig.Feedback.SensorToMechanismRatio = (20.0/14.0);
+        intakeRollerConfig.Feedback.SensorToMechanismRatio = (24.0/12.0);
         intakeRollerConfig.CurrentLimits.StatorCurrentLimitEnable = true;
         intakeRollerConfig.CurrentLimits.StatorCurrentLimit = 50;
         intakeRollerConfig.CurrentLimits.SupplyCurrentLimit = 30;
+        intakeRollerConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
         intakeRollerConfig.Slot0.kS = 0.25; 
         intakeRollerConfig.Slot0.kV = 0.12; 
         intakeRollerConfig.Slot0.kP = 0.11;
@@ -140,7 +142,6 @@ public class IntakeSubsystem extends SubsystemBase{
     }
 
     public Command setRollerState(SuperStructure.IntakeRollerState state){
-        
         Command command;
         switch (state) {
             case INTAKE_ACTIVE:
@@ -153,6 +154,11 @@ public class IntakeSubsystem extends SubsystemBase{
                     setRollerVelocity(0);
                 });
                 break;
+            
+            case INTAKE_SLOW:
+                command = runOnce(()->{
+                    setRollerVelocity(Constants.intakeConstants.intakeRollerShootRPS);
+                });
 
             default: //off
                 command = runOnce(()->{
@@ -161,6 +167,18 @@ public class IntakeSubsystem extends SubsystemBase{
                 break;
         }
         return command;
+    }
+
+    public Command getAgitateCommand() {
+        return Commands.sequence(
+            // Move to shooting angle and wait
+            Commands.runOnce(() -> setIntakePosition(Constants.intakeConstants.shootingAngle)),
+            Commands.waitSeconds(Constants.intakeConstants.agitateTimer / 2.0),
+            
+            // Move to deployed angle and wait
+            Commands.runOnce(() -> setIntakePosition(Constants.intakeConstants.deployedAngle)),
+            Commands.waitSeconds(Constants.intakeConstants.agitateTimer / 2.0)
+        ).repeatedly();
     }
 
     public Command setState (SuperStructure.IntakeStates state){
@@ -174,35 +192,27 @@ public class IntakeSubsystem extends SubsystemBase{
                     isDeployed = false;
                 });
                 break;
+            case INTAKE_TRAVEL:
+                command = runOnce(()->{
+                    setIntakePosition(Constants.intakeConstants.travelAngle);
+                    stopRoller(); 
+                    isDeployed = true;
+                    });
+                break;
+
             case INTAKE_DEPLOYED:
                 command = runOnce(()->{
                     setIntakePosition(Constants.intakeConstants.deployedAngle);
                     stopRoller(); 
                     isDeployed = true;
                     });
-                break;
+                    break;
 
             case AGITATING: //do NOT use rn
                 command = runOnce(()->{
-                    setIntakePosition(30);
-                    stopRoller(); 
-                    isDeployed = true;
+                    setIntakePosition(Constants.intakeConstants.shootingAngle);
                     });
                 break;
-
-
-            case SHOOTING_INTAKE: 
-                command = run(() -> {
-                    double currentTime = Timer.getFPGATimestamp();
-                    if ((currentTime % Constants.intakeConstants.agitateTimer) < (Constants.intakeConstants.agitateTimer / 2.0)) {
-                        setIntakePosition(Constants.intakeConstants.shootingAngle);
-                        isDeployed = true;
-                    } else {
-                        setIntakePosition(Constants.intakeConstants.deployedAngle);
-                        isDeployed = false;
-                    }
-                });
-            break;
 
             default: // starting position
                 command = runOnce(()->{

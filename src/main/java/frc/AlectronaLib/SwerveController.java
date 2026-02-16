@@ -1,6 +1,8 @@
 package frc.AlectronaLib;
 
 import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
+
 import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -27,7 +29,6 @@ public class SwerveController {
         double driveRateLimit,   
         double driveJerkLimit
     ) {
-        rotationController.enableContinuousInput(0, 2 * Math.PI);
         this.rotationController = rotationController;
         this.translationController = translationController;
         this.maxSpeed = maxSpeed;
@@ -38,10 +39,14 @@ public class SwerveController {
         this.translationController.calculate(Double.MAX_VALUE,0);
         this.rotationController.calculate(Double.MAX_VALUE, 0);
         this.rotationController.setTolerance(Units.degreesToRadians(3));
+        rotationController.enableContinuousInput(0, 2 * Math.PI);
+
     }
 
-    public Speeds calculate(Pose2d currentPose, Pose2d target, DoubleSupplier XTranslationInput, DoubleSupplier YTranslationInput, Rotation2d targetRotation, DoubleSupplier rightX) {
+    public Speeds calculate(Supplier<Pose2d> currentPoseInput, Supplier<Pose2d> targetPoseInput, DoubleSupplier XTranslationInput, DoubleSupplier YTranslationInput, Supplier<Rotation2d> targetRotationInput, DoubleSupplier rightX) {
         double vx, vy, vr;
+        Pose2d currentPose, target;
+        Rotation2d targetRotation;
         double rawY = YTranslationInput.getAsDouble() * -1;
         double rawX = XTranslationInput.getAsDouble() * -1;
         double magnitude = Math.hypot(rawX, rawY);
@@ -49,6 +54,9 @@ public class SwerveController {
             rawX /= magnitude;
             rawY /= magnitude;
         }
+        currentPose = currentPoseInput.get();
+        target = (targetPoseInput == null ? null:targetPoseInput.get());
+        targetRotation = (targetRotationInput == null ? null:targetRotationInput.get());
 
         if (target != null) {
             // drive to pose, override pose target rot if target rotation exists
