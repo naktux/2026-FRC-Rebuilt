@@ -34,6 +34,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
+import edu.wpi.first.wpilibj2.command.ParallelDeadlineGroup;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -98,6 +99,8 @@ public class RobotContainer {
 
     public RobotContainer() {
         // m_SuperStructure.intakeRequest(IntakeStates.HOME); //Uncomment WHEN everything is configured
+        generateAutoWaypoints();
+        createAutos();
         configureBindings();
         isAimingMode = false;
     }
@@ -185,7 +188,7 @@ public class RobotContainer {
                 () -> m_ClimberSubsystem.isExtended())
         );
 
-        joystick.back().onTrue(m_SuperStructure.shooterRequest(ShooterStates.REZERO));
+        joystick.back().whileTrue(m_SuperStructure.shooterRequest(ShooterStates.REZERO));
         joystick.povDown().or(joystick.povLeft()).onTrue(m_SuperStructure.climbRequest(ClimbStates.REZERO));
 
 
@@ -237,8 +240,9 @@ public class RobotContainer {
         
         m_chooser.addOption("move n shoot", new SequentialCommandGroup(
             drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartLeft))), //seed starting pos
+            drivetrain.runOnce(()-> m_SuperStructure.intakeRequest(IntakeStates.INTAKE_DEPLOYED)),
             driveTo(positions.StartLeft, 1.0),
-            new ParallelCommandGroup(
+            new ParallelDeadlineGroup(
                 m_SuperStructure.shooterRequest(SuperStructure.ShooterStates.AIMING),
                 driveToWithAngle(positions.ScoreTopLeft, 0.1,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians())
             ),
@@ -257,8 +261,6 @@ public class RobotContainer {
 
 
     public Command getAutonomousCommand() {
-        generateAutoWaypoints();
-        createAutos();
         return m_chooser.getSelected();
     }
 

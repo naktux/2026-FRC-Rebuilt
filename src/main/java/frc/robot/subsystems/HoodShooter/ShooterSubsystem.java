@@ -121,9 +121,9 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             
             pivotConfig.Slot0.kS = 0.25; 
             pivotConfig.Slot0.kV = (0.124*64.0); //64:1 ratio and 0.12 kV  
-            pivotConfig.Slot0.kP = 250; 
+            pivotConfig.Slot0.kP = 350; 
             pivotConfig.Slot0.kI = 0;
-            pivotConfig.Slot0.kD = 0.2;
+            pivotConfig.Slot0.kD = 0.35;
 
             hoodPivotMotor.getConfigurator().apply(pivotConfig);
             hoodPivotMotor.setPosition(0);
@@ -224,8 +224,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             SmartDashboard.putNumber("Last CANRange time", getTimeSinceLastDetected());
             SmartDashboard.putString("Current Shooter State", currentState.toString());
             SmartDashboard.putNumber("Stator CUrrent Draw", hoodPivotMotor.getStatorCurrent().getValueAsDouble());
-            SmartDashboard.putBoolean("debounce", false);
-            if ((m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20)&& hoodPivotMotor.getVelocity().getValueAsDouble() < 1)&&this.currentState == ShooterStates.REZERO){
+            if ((m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20)&& hoodPivotMotor.getVelocity().getValueAsDouble() < 1)&& currentState == ShooterStates.REZERO){
                 driveHoodVoltage(0);
                 resetHoodEncoder();
                 setSoftLimits(true);
@@ -295,13 +294,11 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                     break;
 
                 case REZERO:
-                    command = new SequentialCommandGroup(
-                        runOnce(()->{
-                            m_currentDebouncer.calculate(false);
-                            driveHoodVoltage(-2);
-                            setSoftLimits(false);
-                        })
-                    );
+                    command = runOnce(()->{
+                        m_currentDebouncer.calculate(false);
+                        driveHoodVoltage(-2);
+                        setSoftLimits(false);
+                    });
                     break;
 
                 default: //home

@@ -159,6 +159,7 @@ public class IntakeSubsystem extends SubsystemBase{
                 command = runOnce(()->{
                     setRollerVelocity(Constants.intakeConstants.intakeRollerShootRPS);
                 });
+                break;
 
             default: //off
                 command = runOnce(()->{

@@ -47,12 +47,16 @@ public class SwerveController {
         double vx, vy, vr;
         Pose2d currentPose, target;
         Rotation2d targetRotation;
-        double rawY = YTranslationInput.getAsDouble() * -1;
-        double rawX = XTranslationInput.getAsDouble() * -1;
-        double magnitude = Math.hypot(rawX, rawY);
-        if (magnitude > 1.0) {
-            rawX /= magnitude;
-            rawY /= magnitude;
+        double rawX = 0;
+        double rawY = 0;
+        if (YTranslationInput != null || XTranslationInput != null) {
+            rawY = YTranslationInput.getAsDouble() * -1;
+            rawX = XTranslationInput.getAsDouble() * -1;
+            double magnitude = Math.hypot(rawX, rawY);
+            if (magnitude > 1.0) {
+                rawX /= magnitude;
+                rawY /= magnitude;
+            }   
         }
         currentPose = currentPoseInput.get();
         target = (targetPoseInput == null ? null:targetPoseInput.get());
