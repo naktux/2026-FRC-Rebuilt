@@ -16,6 +16,8 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.filter.Debouncer;
+import edu.wpi.first.math.filter.Debouncer.DebounceType;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.numbers.N1;
@@ -68,6 +70,9 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
     private final SwerveController m_SwerveController = new SwerveController(driveConstants.translationController, driveConstants.rotationController, MaxSpeed, MaxAngularRate, true, false, Constants.driveConstants.slewRateLimit, Constants.driveConstants.jerkRateLimit);
+    private Rotation2d lastHeldPosition = Rotation2d.fromDegrees(0);
+    private boolean wasRotating = false;
+
     
 
     /* SysId routine for characterizing translation. This is used to find PID gains for the drive motors. */
@@ -150,6 +155,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (Utils.isSimulation()) {
             startSimThread();
         }
+        lastHeldPosition = this.getState().Pose.getRotation();
+
         
     }
 
@@ -204,6 +211,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         SwerveModuleConstants<?, ?, ?>... modules
     ) {
         super(drivetrainConstants, odometryUpdateFrequency, odometryStandardDeviation, visionStandardDeviation, modules);
+        lastHeldPosition = this.getState().Pose.getRotation();
         if (Utils.isSimulation()) {
             startSimThread();
         }
@@ -243,6 +251,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     @Override
     public void periodic() {
+        SmartDashboard.putNumber("last Known Heading", lastHeldPosition.getDegrees());
         m_field.setRobotPose(this.getState().Pose);
         SmartDashboard.putData(m_field);
         var drivetrainState = this.getState();
@@ -337,6 +346,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         return super.samplePoseAt(Utils.fpgaToCurrentTime(timestampSeconds));
     }
 
+    public Rotation2d getLastHeldRotation() {
+        return lastHeldPosition;
+    }
+
     public Command SwerveControllerDrive(
         Supplier<Pose2d> targetSupplier, 
         DoubleSupplier xInput, 
@@ -345,7 +358,38 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         DoubleSupplier vR
     ) {
         final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
+
         return applyRequest(() -> {
+            Rotation2d currentHeading = this.getState().Pose.getRotation();
+            boolean hasManualRotation = false;
+            double manualRot = 0.0;
+            if (vR != null) {
+                manualRot = vR.getAsDouble();
+                
+                boolean isRotating = Math.abs(manualRot) > driveConstants.deadband;
+                if (!isRotating && wasRotating) {
+                    double rotationRate = Units.radiansToDegrees(this.getState().Speeds.omegaRadiansPerSecond);
+                    double kP = 0.15; // small proportional gain
+                    double compensation = kP * rotationRate;
+                    lastHeldPosition = currentHeading.plus(Rotation2d.fromDegrees(compensation));
+                    System.out.println("Applying rotational compensation of " + compensation + " degrees to counteract rotation rate of " + rotationRate + " degrees/s");
+                }
+                wasRotating = isRotating;
+                if (isRotating) {
+                    lastHeldPosition = currentHeading;
+                    hasManualRotation = true;
+                }
+            }
+            if (!hasManualRotation && rotSupplier != null) {
+                Rotation2d target = rotSupplier.get();
+                if (target != null) {
+                    double errorDeg = target.minus(currentHeading).getDegrees();
+
+                    if (Math.abs(errorDeg) > 0.5) {
+                        lastHeldPosition = target;
+                    }
+                }
+            }
             var speeds = m_SwerveController.calculate(
                 ()->this.getState().Pose, 
                 targetSupplier,
@@ -353,11 +397,13 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 yInput, 
                 rotSupplier, 
                 vR
-            );
-            return driveRequest
-                .withVelocityX(speeds.vx().getAsDouble())
-                .withVelocityY(speeds.vy().getAsDouble())
-                .withRotationalRate(speeds.vr().getAsDouble());
+        );
+
+        
+        return driveRequest
+            .withVelocityX(speeds.vx().getAsDouble())
+            .withVelocityY(speeds.vy().getAsDouble())
+            .withRotationalRate(speeds.vr().getAsDouble());
         }).withName("SwerveControllerDrive");
     }
 

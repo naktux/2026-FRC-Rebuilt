@@ -84,7 +84,11 @@ public class SwerveController {
             // manual Drive
             vx = rawY * maxSpeed;
             vy = rawX * maxSpeed;
-            vr = rightX.getAsDouble() * maxAngularRate * -1;
+            if (rightX != null){
+                vr = rightX.getAsDouble() * maxAngularRate * -1;
+            } else {
+                vr = 0;
+            }
         }
 
         double rawMag = Math.sqrt(vx * vx + vy * vy);

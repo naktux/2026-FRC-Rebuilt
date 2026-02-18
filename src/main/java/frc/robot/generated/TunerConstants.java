@@ -134,8 +134,8 @@ public class TunerConstants {
     private static final boolean kFrontLeftSteerMotorInverted = true;
     private static final boolean kFrontLeftEncoderInverted = false;
 
-    private static final Distance kFrontLeftXPos = Inches.of(11.40625);
-    private static final Distance kFrontLeftYPos = Inches.of(10.59375);
+    private static final Distance kFrontLeftXPos = Inches.of(11.375);
+    private static final Distance kFrontLeftYPos = Inches.of(10.625);
 
     // Front Right
     private static final int kFrontRightDriveMotorId = 5;
@@ -145,8 +145,8 @@ public class TunerConstants {
     private static final boolean kFrontRightSteerMotorInverted = true;
     private static final boolean kFrontRightEncoderInverted = false;
 
-    private static final Distance kFrontRightXPos = Inches.of(11.40625);
-    private static final Distance kFrontRightYPos = Inches.of(-10.59375);
+    private static final Distance kFrontRightXPos = Inches.of(11.375);
+    private static final Distance kFrontRightYPos = Inches.of(-10.625);
 
     // Back Left
     private static final int kBackLeftDriveMotorId = 9;
@@ -156,8 +156,8 @@ public class TunerConstants {
     private static final boolean kBackLeftSteerMotorInverted = true;
     private static final boolean kBackLeftEncoderInverted = false;
 
-    private static final Distance kBackLeftXPos = Inches.of(-11.40625);
-    private static final Distance kBackLeftYPos = Inches.of(10.59375);
+    private static final Distance kBackLeftXPos = Inches.of(-11.375);
+    private static final Distance kBackLeftYPos = Inches.of(10.625);
 
     // Back Right
     private static final int kBackRightDriveMotorId = 2;

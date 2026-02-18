@@ -43,6 +43,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.AlectronaLib.SwerveController;
 import frc.AlectronaLib.SwerveDriveInput;
 import frc.AlectronaLib.SwerveController.Speeds;
+import frc.robot.Constants.driveConstants;
 import frc.robot.Constants.fieldPoses;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.ClimberSubsystem;
@@ -107,7 +108,7 @@ public class RobotContainer {
 
     public void updateDriveInput(){
         modifiedDriveInput = m_DriveInput.getShapedInput(()-> joystick.getLeftX(),()-> joystick.getLeftY());
-        modifiedRotInput = m_RotInput.getShapedInput(()-> joystick.getRightX(), ()->joystick.getLeftY());
+        modifiedRotInput = m_RotInput.getShapedInput(()-> joystick.getRightX(), ()->joystick.getRightY());
     }
 
 
@@ -115,9 +116,28 @@ public class RobotContainer {
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
         drivetrain.setDefaultCommand(
-            drivetrain.SwerveControllerDrive(null, ()->modifiedDriveInput.getX(), ()->modifiedDriveInput.getY(), null, ()->(modifiedRotInput.getX()))
-        );
+        drivetrain.SwerveControllerDrive(
+            null,
+            () -> modifiedDriveInput.getX(),
+            () -> modifiedDriveInput.getY(),
+            () -> {
+                if (Math.abs(joystick.getRightX()) > driveConstants.deadband) {
+                    return null;
+                } else {
+                    return drivetrain.getLastHeldRotation();
+                }
+            },
+            () -> {
+                if (Math.abs(joystick.getRightX()) > driveConstants.deadband) {
+                    return modifiedRotInput.getX();
+                } else {
+                    return 0.0;
+                }
+            }
+        )
+    );
 
+ 
         // Idle while the robot is disabled. This ensures the configured
         // neutral mode is applied to the drive motors while disabled.
         final var idle = new SwerveRequest.Idle();
