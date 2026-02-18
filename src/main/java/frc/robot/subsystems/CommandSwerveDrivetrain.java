@@ -155,9 +155,6 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (Utils.isSimulation()) {
             startSimThread();
         }
-        lastHeldPosition = this.getState().Pose.getRotation();
-
-        
     }
 
     /**
@@ -261,6 +258,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
         // Use the captured state for the record
         var currentState = new EstimatePose.RobotState(drivetrainState.Speeds, drivetrainState.Pose);
+
+        if (DriverStation.isDisabled()){
+            lastHeldPosition = this.getState().Pose.getRotation();
+        }
 
 
         m_EstimatePose.update(currentState, (visionPose, timestamp, stdDevs) -> {

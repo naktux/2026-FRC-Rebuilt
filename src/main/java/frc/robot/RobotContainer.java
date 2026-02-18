@@ -202,14 +202,17 @@ public class RobotContainer {
         );
 
         joystick.povRight().or(joystick.povUp()).onTrue(
-            new ConditionalCommand(
-                m_SuperStructure.climbRequest(ClimbStates.RETRACTED), 
-                m_SuperStructure.climbRequest(ClimbStates.EXTENDED),
-                () -> m_ClimberSubsystem.isExtended())
+            Commands.defer(()->{
+                if (m_ClimberSubsystem.isExtended()){
+                    return m_SuperStructure.climbRequest(ClimbStates.RETRACTED);
+                } else {
+                    return m_SuperStructure.climbRequest(ClimbStates.EXTENDED);
+                }
+            }, Set.of(m_ClimberSubsystem, m_SuperStructure))
         );
 
         joystick.back().whileTrue(m_SuperStructure.shooterRequest(ShooterStates.REZERO));
-        joystick.povDown().or(joystick.povLeft()).onTrue(m_SuperStructure.climbRequest(ClimbStates.REZERO));
+        joystick.povDown().or(joystick.povLeft()).whileTrue(m_SuperStructure.climbRequest(ClimbStates.REZERO));
 
 
         // Run SysId routines when holding back/start and X/Y.

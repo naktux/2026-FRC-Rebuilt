@@ -127,9 +127,9 @@ public class SuperStructure extends SubsystemBase {
     }
 
     public Command climbRequest(ClimbStates requestedState) {
-        return runOnce(() -> {
+        return run(() -> {
             this.climbStates = requestedState;
-            m_climber.setState(requestedState);
+            m_climber.setState(requestedState).schedule();;
         });
     }
 
