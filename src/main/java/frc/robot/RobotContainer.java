@@ -211,7 +211,7 @@ public class RobotContainer {
             }, Set.of(m_ClimberSubsystem, m_SuperStructure))
         );
 
-        joystick.back().whileTrue(m_SuperStructure.shooterRequest(ShooterStates.REZERO));
+        joystick.back().onTrue(m_ShooterSubsystem.setState(ShooterStates.REZERO));
         joystick.povDown().or(joystick.povLeft()).whileTrue(m_SuperStructure.climbRequest(ClimbStates.REZERO));
 
 
@@ -231,7 +231,7 @@ public class RobotContainer {
     // 1. Define Waypoints
     public void generateAutoWaypoints() {
         waypoints.put(positions.StartLeft, new Pose2d(3.7, 7.5, Rotation2d.fromDegrees(0)));
-        waypoints.put(positions.ScoreTopLeft, new Pose2d(3, 7.4, Rotation2d.fromDegrees(-45)));
+        waypoints.put(positions.ScoreTopLeft, new Pose2d(2.7,7, Rotation2d.fromDegrees(-45)));
 
 
         if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
@@ -248,8 +248,14 @@ public class RobotContainer {
 
     public Command driveToWithAngle(positions pos, double errorMargin, DoubleSupplier angle){
         return drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null,null,()->Rotation2d.fromRadians(angle.getAsDouble()),null)
-            .until(() -> drivetrain.getDistanceError() < errorMargin);
+            .until(() -> drivetrain.getDistanceError() < errorMargin).andThen(drivetrain.directSwerveVel(()->0, ()->0, ()->0));
     }
+
+    public Command firingCommand(){
+        return m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED);
+    }
+
+
 
 
     // 3. Setup Chooser (Easily add more here)
@@ -262,20 +268,27 @@ public class RobotContainer {
         m_chooser.setDefaultOption("No Auto", new InstantCommand());
         
         m_chooser.addOption("move n shoot", new SequentialCommandGroup(
-            drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartLeft))), //seed starting pos
-            drivetrain.runOnce(()-> m_SuperStructure.intakeRequest(IntakeStates.INTAKE_DEPLOYED)),
+            new ParallelDeadlineGroup(
+                drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartLeft))), //seed starting pos
+                m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
+            ),
             driveTo(positions.StartLeft, 1.0),
             new ParallelDeadlineGroup(
-                m_SuperStructure.shooterRequest(SuperStructure.ShooterStates.AIMING),
-                driveToWithAngle(positions.ScoreTopLeft, 0.1,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians())
+                driveToWithAngle(positions.ScoreTopLeft, 0.1,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians()),
+                m_SuperStructure.shooterRequest(SuperStructure.ShooterStates.AIMING).repeatedly()
             ),
-            m_SuperStructure.shooterRequest(SuperStructure.ShooterStates.SHOOTING)
+            new ParallelCommandGroup(
+                this.firingCommand().repeatedly().withTimeout(5)
+                //driveToWithAngle(positions.ScoreTopLeft, 0.1,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians())
+            ),
+            this.firingCommand().repeatedly().until(m_ShooterSubsystem.isBallDetected())
             // Add more actions like: new IntakeCommand(s_intake)
         ));
 
 
-        m_chooser.addOption("Auto 2", new SequentialCommandGroup(
-            //nada
+        m_chooser.addOption("Test Auto", new SequentialCommandGroup(
+            driveToWithAngle(positions.ScoreTopLeft, 0.1,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians()),
+            m_SuperStructure.shooterRequest(SuperStructure.ShooterStates.AIMING).repeatedly().withTimeout(5)
         ));
 
 

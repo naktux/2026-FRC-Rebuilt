@@ -34,47 +34,47 @@ public class EstimatePose {
      * @param visionConsumer Function to pass the Pose, Timestamp, and StdDevs back to the PoseEstimator
      */
     public void update(RobotState robotState, VisionUpdateConsumer visionConsumer) {
-        
-        if (DriverStation.isDisabled() || DriverStation.isAutonomous()) {
-            LimelightHelpers.PoseEstimate mt1 = LimelightHelpers.getBotPoseEstimate_wpiBlue(m_name);
-            if (mt1 != null && LimelightHelpers.getTV(m_name)) {
-                m_lastTagTimestamp = Timer.getFPGATimestamp(); 
-                
-                visionConsumer.accept(
-                    mt1.pose,
-                    mt1.timestampSeconds,
-                    VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, 0.7)
-                );
+        if (LimelightHelpers.getTV(m_name)){
+            if (DriverStation.isDisabled() || DriverStation.isAutonomous()) {
+                LimelightHelpers.PoseEstimate mt1 = LimelightHelpers.getBotPoseEstimate_wpiBlue(m_name);
+                if (mt1 != null && LimelightHelpers.getTV(m_name)) {
+                    m_lastTagTimestamp = Timer.getFPGATimestamp(); 
+                    
+                    visionConsumer.accept(
+                        mt1.pose,
+                        mt1.timestampSeconds,
+                        VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, 0.7)
+                    );
+                }
             }
-        }
 
-        boolean isStationary = Math.abs(robotState.Speeds.vxMetersPerSecond) < 1
-                            && Math.abs(robotState.Speeds.vyMetersPerSecond) < 1
-                            && Math.abs(robotState.Speeds.omegaRadiansPerSecond) < Math.PI;
+            boolean isStationary = Math.abs(robotState.Speeds.vxMetersPerSecond) < 1
+                                && Math.abs(robotState.Speeds.vyMetersPerSecond) < 1
+                                && Math.abs(robotState.Speeds.omegaRadiansPerSecond) < Math.PI;
 
-        LimelightHelpers.SetIMUMode(m_name, isStationary ? 1 : 2);
+            LimelightHelpers.SetIMUMode(m_name, isStationary ? 1 : 2);
 
-        LimelightHelpers.SetRobotOrientation(
-            m_name,
-            robotState.Pose.getRotation().getDegrees(),
-            0, 0, 0, 0, 0);
+            LimelightHelpers.SetRobotOrientation(
+                m_name,
+                robotState.Pose.getRotation().getDegrees(),
+                0, 0, 0, 0, 0);
 
-        LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(m_name);
-    
-        if (mt2 != null && mt2.tagCount > 0) {
-            boolean rotatingTooFast = Math.abs(Units.radiansToDegrees(robotState.Speeds.omegaRadiansPerSecond)) > 360;
+            LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(m_name);
+        
+            if (mt2 != null && mt2.tagCount > 0) {
+                boolean rotatingTooFast = Math.abs(Units.radiansToDegrees(robotState.Speeds.omegaRadiansPerSecond)) > 360;
 
-            if (!rotatingTooFast) {
-                m_lastTagTimestamp = Timer.getFPGATimestamp();
-                visionConsumer.accept(
-                    mt2.pose, 
-                    mt2.timestampSeconds, 
-                    VecBuilder.fill(0.7, 0.7, Double.MAX_VALUE)
-                );
+                if (!rotatingTooFast) {
+                    m_lastTagTimestamp = Timer.getFPGATimestamp();
+                    visionConsumer.accept(
+                        mt2.pose, 
+                        mt2.timestampSeconds, 
+                        VecBuilder.fill(0.7, 0.7, Double.MAX_VALUE)
+                    );
+                }
             }
         }
     }
-
     public double getLastTagTimestamp() {
         return m_lastTagTimestamp;
     }
@@ -84,4 +84,6 @@ public class EstimatePose {
     public interface VisionUpdateConsumer {
         void accept(edu.wpi.first.math.geometry.Pose2d pose, double timestamp, edu.wpi.first.math.Vector<edu.wpi.first.math.numbers.N3> stdDevs);
     }
+
+    
 }

@@ -161,6 +161,27 @@ public class SuperStructure extends SubsystemBase {
         });
     }
 
+    public Command autonFireCommand(ShooterStates sState, HopperStates hState) {
+        return run(() -> {
+            setShooterState(sState);
+            setHopperState(hState);
+            updateLED();
+            if (this.intakeState == IntakeStates.INTAKE_TRAVEL && sState == ShooterStates.SHOOTING){
+                setIntakeState(IntakeStates.AGITATING);
+                setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);
+            }
+        }).finallyDo((interrupted) -> {
+            setShooterState(ShooterStates.IDLE);
+            setHopperState(HopperStates.OFF);
+            if (this.intakeState == IntakeStates.AGITATING){
+                setIntakeState(IntakeStates.INTAKE_TRAVEL);
+                setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
+            }
+            updateLED();
+            
+        });
+    }
+
     public Command intaking(IntakeRollerState rollerStateInput) {
         return run(() -> {
             setIntakeRollerState(rollerStateInput);

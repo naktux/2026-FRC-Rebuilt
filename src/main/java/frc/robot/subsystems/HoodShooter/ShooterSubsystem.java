@@ -2,6 +2,7 @@ package frc.robot.subsystems.HoodShooter;
 
 import static edu.wpi.first.units.Units.Rotation;
 
+import java.util.function.BooleanSupplier;
 import java.util.stream.IntStream;
 
 import com.ctre.phoenix6.configs.CANrangeConfiguration;
@@ -22,6 +23,7 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.networktables.GenericEntry;
+import edu.wpi.first.wpilibj.CAN;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -60,6 +62,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
         private final PositionVoltage m_positionVoltage = new PositionVoltage(0).withEnableFOC(true);
 
         private final Debouncer m_currentDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising);
+        private final Debouncer m_detectionDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising); // 100ms debounce
 
 
         public ShooterSubsystem() {
@@ -131,7 +134,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
             /* --- Feeder Config --- */
             var feederConfig = new TalonFXConfiguration();
-            feederConfig.CurrentLimits.StatorCurrentLimit = 120;
+            feederConfig.CurrentLimits.StatorCurrentLimit = 80;
             feederConfig.CurrentLimits.StatorCurrentLimitEnable = true;
             feederConfig.CurrentLimits.SupplyCurrentLimit = 60;
             feederConfig.CurrentLimits.SupplyCurrentLowerLimit = 40 ;
@@ -145,7 +148,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             feederMotor.getConfigurator().apply(feederConfig);
 
             CANrangeConfiguration CANrangeConfig = new CANrangeConfiguration();
-            CANrangeConfig.ProximityParams.ProximityThreshold = Constants.shooterConstants.CANRangeProximity; 
+            CANrangeConfig.ProximityParams.ProximityThreshold = Constants.shooterConstants.CANRangeProximity;
+            CANrangeConfig.ToFParams.UpdateFrequency = 50; 
             leftCANrange.getConfigurator().apply(CANrangeConfig);
             rightCANrange.getConfigurator().apply(CANrangeConfig);
         }
@@ -228,15 +232,25 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             if ((m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20)&& hoodPivotMotor.getVelocity().getValueAsDouble() < 1)&& currentState == ShooterStates.REZERO){
                 driveHoodVoltage(0);
                 resetHoodEncoder();
-                setSoftLimits(true);
+                setSoftLimits(false);
+                this.currentState = ShooterStates.IDLE;
             }
 
             
           // Update the timestamp whenever either sensor detects an object
-            if (leftCANrange.getIsDetected().refresh().getValue() || rightCANrange.getIsDetected().refresh().getValue()) {
+            boolean detected =
+                leftCANrange.getIsDetected().refresh().getValue() ||
+                rightCANrange.getIsDetected().refresh().getValue();
+
+            if (detected){
                 m_lastDetectedTime = Timer.getFPGATimestamp();
             }
-            super.periodic();
+
+        super.periodic();
+    }
+
+        public BooleanSupplier isBallDetected(){
+            return () -> (getTimeSinceLastDetected() > 1);
         }
 
         public boolean shooterAtSpeed(double velocityTolerance){
@@ -273,7 +287,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         // Apply to hardware
                         setHoodPosition(targetAngle);
                         setShooterSpeeds(targetRPS);
-                        setFeederVelocity(shouldFeed ? 80 : 0);
+                        setFeederVelocity(shouldFeed ? 75 : 0);
                     });
                     break;
 
@@ -282,7 +296,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         var params = ShotCalculator.getInstance().getParameters();
                         setHoodPosition(params.hoodAngle());
                         setShooterSpeeds(params.flywheelSpeed());
-                        setFeederVelocity(80);
+                        setFeederVelocity(75);
                     });
                     break;
 
@@ -296,6 +310,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
                 case REZERO:
                     command = runOnce(()->{
+                        currentState = ShooterStates.REZERO;
                         m_currentDebouncer.calculate(false);
                         driveHoodVoltage(-2);
                         setSoftLimits(false);
