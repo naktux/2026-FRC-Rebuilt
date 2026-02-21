@@ -7,6 +7,8 @@ import java.util.Optional;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
+import org.ejml.ops.FMonoid;
+
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
@@ -69,9 +71,12 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private final EstimatePose m_EstimatePose = new EstimatePose("limelight");
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
-    private final SwerveController m_SwerveController = new SwerveController(driveConstants.translationController, driveConstants.rotationController, MaxSpeed, MaxAngularRate, false, false, Constants.driveConstants.slewRateLimit, Constants.driveConstants.jerkRateLimit);
+    private final SwerveController m_SwerveController = new SwerveController(driveConstants.translationController, driveConstants.rotationController, MaxSpeed, MaxAngularRate, false, false, Constants.driveConstants.driveSlewRateLimit, Constants.driveConstants.driveJerkRateLimit, Constants.driveConstants.autonSlewRateLimit, Constants.driveConstants.autonJerkRateLimit);
     private Rotation2d lastHeldPosition = Rotation2d.fromDegrees(0);
     private boolean wasRotating = false;
+    private double rotationReleaseStartTime = -1.0;
+    private static final double ROTATION_SETTLE_TIME = 0.3; // 300 ms
+    private boolean isSettlingAfterRelease = false;
 
     
 
@@ -156,6 +161,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             startSimThread();
         }
     }
+
 
     /**
      * Constructs a CTRE SwerveDrivetrain using the specified constants.
@@ -262,8 +268,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         return (module1Voltage + module2Voltage + module3Voltage + module4Voltage) / 4.0;  
    }
 
-   private void resetLatestHeading(){
-    
+   public void resetLatestHeading(){
+        lastHeldPosition = this.getState().Pose.getRotation();
    }
 
     @Override
@@ -373,14 +379,24 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         return lastHeldPosition;
     }
 
-    public Command directSwerveVel(DoubleSupplier vX, DoubleSupplier vY, DoubleSupplier vR) {
+    public Command SwerveWaypointDrive(Supplier<Pose2d> targetSupplier, Supplier<Rotation2d> rotSupplier, DoubleSupplier velInput){
         final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
-
-        return applyRequest(() -> driveRequest
-            .withVelocityX(vX.getAsDouble())
-            .withVelocityY(vY.getAsDouble())
-            .withRotationalRate(vR.getAsDouble()));
-    }
+        return applyRequest(() -> {
+            var speeds = m_SwerveController.calculate(
+                ()->this.getState().Pose, 
+                targetSupplier,
+                null, 
+                null, 
+                rotSupplier, 
+                null, 
+                velInput,
+                true
+            );
+            return driveRequest
+                .withVelocityX(speeds.vx().getAsDouble())
+                .withVelocityY(speeds.vy().getAsDouble())
+                .withRotationalRate(speeds.vr().getAsDouble());
+        });}
 
     public Command SwerveControllerDrive(
         Supplier<Pose2d> targetSupplier, 
@@ -400,23 +416,47 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             } else{
                 if (vR != null) {
                     manualRot = vR.getAsDouble();
-                    
+
                     boolean isRotating = Math.abs(manualRot) > driveConstants.deadband;
-                    if (!isRotating && wasRotating) {
-                        double rotationRate = Units.radiansToDegrees(this.getState().Speeds.omegaRadiansPerSecond);
-                        double kP = 0.15; // small proportional gain
-                        double compensation = kP * rotationRate;
-                        lastHeldPosition = currentHeading.plus(Rotation2d.fromDegrees(compensation));
-                        System.out.println("Applying rotational compensation of " + compensation + " degrees to counteract rotation rate of " + rotationRate + " degrees/s");
-                    }
-                    wasRotating = isRotating;
+                    double now = Timer.getFPGATimestamp();
                     if (isRotating) {
+
+                        // Continuously update heading while rotating
                         lastHeldPosition = currentHeading;
                         hasManualRotation = true;
+
+                        // Cancel any settle window
+                        isSettlingAfterRelease = false;
+                        rotationReleaseStartTime = -1.0;
                     }
-                }
-                if (!hasManualRotation && rotSupplier != null) {
+                    if (!isRotating && wasRotating) {
+                        rotationReleaseStartTime = now;
+                        isSettlingAfterRelease = true;
+                    }
+                    if (isSettlingAfterRelease) {
+                        double elapsed = now - rotationReleaseStartTime;
+
+                        if (elapsed < ROTATION_SETTLE_TIME) {
+
+                            // Continue updating heading while robot coasts
+                            lastHeldPosition = currentHeading;
+
+                        } else {
+
+                            // Lock heading after settle time
+                            isSettlingAfterRelease = false;
+                            hasManualRotation = false;
+
+                            System.out.println("Heading locked at: " 
+                                + lastHeldPosition.getDegrees());
+                        }
+                    }
+
+                    wasRotating = isRotating;
+                } if (rotSupplier != null) {
+
                     Rotation2d target = rotSupplier.get();
+
                     if (target != null) {
                         double errorDeg = target.minus(currentHeading).getDegrees();
 
@@ -432,7 +472,9 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 xInput, 
                 yInput, 
                 rotSupplier, 
-                vR
+                vR,
+                null,
+                false
         );      
         return driveRequest
             .withVelocityX(speeds.vx().getAsDouble())

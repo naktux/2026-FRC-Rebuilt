@@ -64,11 +64,13 @@ public class Constants {
     }
 
     public class driveConstants{
-        public static final double slewRateLimit = 20;
-        public static final double jerkRateLimit = 45;
+        public static final double driveSlewRateLimit = 25;
+        public static final double driveJerkRateLimit = 55;
+        public static final double autonSlewRateLimit = 15;
+        public static final double autonJerkRateLimit = 45;
         public static final double deadband = 0.01;
         public static final PIDController translationController = new PIDController(4, 0, 0,0.15);
-        public static final PIDController rotationController = new PIDController(6, 0, 0.15);
+        public static final PIDController rotationController = new PIDController(4, 0, 0.15);
     }
 
     public static final CANBus CANivore = new CANBus("CANivore");       
