@@ -167,7 +167,7 @@ public class ShotCalculator extends SubsystemBase{
                 Constants.robotToShooter.getRotation().toRotation2d()
             )
         );
-        double shooterToTargetDistance = targetPose.getTranslation().getDistance(shooterPosition.getTranslation());
+        double shooterToTargetDistance = targetPose.getTranslation().getDistance(shooterPosition.getTranslation())+Constants.shooterConstants.hubOffset;
         SmartDashboard.putNumber("shooterToTargetDistance", shooterToTargetDistance);
 
         // 3. Calculate Field-Relative Velocity of the Shooter
