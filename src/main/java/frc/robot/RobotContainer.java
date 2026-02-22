@@ -108,8 +108,12 @@ public class RobotContainer {
     }
 
     public void updateDriveInput(){
-        modifiedDriveInput = m_DriveInput.getShapedInput(()-> joystick.getLeftX(),()-> joystick.getLeftY());
-        modifiedRotInput = m_RotInput.getShapedInput(()-> joystick.getRightX(), ()->joystick.getRightY());
+        // modifiedDriveInput = m_DriveInput.getShapedInput(()-> joystick.getLeftX(),()-> joystick.getLeftY());
+        modifiedDriveInput = new Translation2d(joystick.getLeftX(),joystick.getLeftY());
+
+        // modifiedRotInput = m_RotInput.getShapedInput(()-> joystick.getRightX(), ()->joystick.getRightY());
+        modifiedRotInput = new Translation2d(joystick.getRightX(), joystick.getRightY());
+
     }
 
 
