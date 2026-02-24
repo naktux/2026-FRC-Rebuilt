@@ -43,6 +43,7 @@ import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.AlectronaLib.SwerveController;
 import frc.AlectronaLib.SwerveDriveInput;
+import frc.AlectronaLib.SwerveController.DriveControlState;
 import frc.AlectronaLib.SwerveController.Speeds;
 import frc.robot.Constants.driveConstants;
 import frc.robot.Constants.fieldPoses;
@@ -120,31 +121,27 @@ public class RobotContainer {
     private void configureBindings(){
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
-        drivetrain.setDefaultCommand(
-        drivetrain.SwerveControllerDrive(
-            null,
-            () -> modifiedDriveInput.getX(),
-            () -> modifiedDriveInput.getY(),
-            () -> {
-                if (Math.abs(joystick.getRightX()) > driveConstants.deadband) {
-                    return null;
-                } else {
-                    return drivetrain.getLastHeldRotation();
-                }
-            },
-            () -> {
-                if (Math.abs(joystick.getRightX()) > driveConstants.deadband) {
-                    return modifiedRotInput.getX();
-                } else {
-                    return 0.0;
-                }
-            }
-        )
-    );
+       drivetrain.setDefaultCommand(
+        
+            new ConditionalCommand(
+                // Command to run if TRUE (Driver is NOT touching sticks)
+                drivetrain.applyRequest(() -> new SwerveRequest.SwerveDriveBrake()),
+                
+                // Command to run if FALSE (Driver IS touching sticks)
+                drivetrain.SwerveControllerDrive(
+                    null,
+                    () -> modifiedDriveInput.getX(),
+                    () -> modifiedDriveInput.getY(),
+                    () -> (Math.abs(joystick.getRightX()) > driveConstants.deadband) ? null : drivetrain.getLastHeldRotation(),
+                    () -> (Math.abs(joystick.getRightX()) > driveConstants.deadband) ? modifiedRotInput.getX() : 0.0
+                ),
 
- 
-        // Idle while the robot is disabled. This ensures the configured
-        // neutral mode is applied to the drive motors while disabled.
+                // The Condition: Returns true if all stick inputs are within the deadband
+                () -> Math.abs(modifiedDriveInput.getX()) < driveConstants.deadband &&
+                    Math.abs(modifiedDriveInput.getY()) < driveConstants.deadband &&
+                    Math.abs(joystick.getRightX()) < driveConstants.deadband
+            )
+        );
         final var idle = new SwerveRequest.Idle();
         RobotModeTriggers.disabled().whileTrue(
             drivetrain.applyRequest(() -> idle).ignoringDisable(true)
@@ -253,27 +250,57 @@ public class RobotContainer {
 
     // 2. Helper to create a drive command with the error check
     private Command driveTo(positions pos, double errorMargin) {
-        return drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, null, null)
-                .until(() -> drivetrain.getDistanceError() < errorMargin);
+        return drivetrain.SwerveControllerDrive(() -> waypoints.get(pos), null, null, null, null)
+                .beforeStarting(() -> drivetrain.getController().setControlState(SwerveController.DriveControlState.PATH_FOLLOWING))
+                .until(() -> drivetrain.getDistanceError() < errorMargin)
+                .andThen(drivetrain.applyRequest(() -> new SwerveRequest.SwerveDriveBrake()).withTimeout(0.2))
+                .finallyDo((interrupted) -> drivetrain.getController().setControlState(SwerveController.DriveControlState.STABILIZE_CONTROL));
     }
 
-    public Command driveToWithAngle(positions pos, double errorMargin, DoubleSupplier angle){
-        return drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null,null,()->Rotation2d.fromRadians(angle.getAsDouble()),null)
-            .until(() -> drivetrain.getDistanceError() < errorMargin);
+    // 2. Drive to Pose while forcing a specific angle (e.g., facing the hub)
+    public Command driveToWithAngle(positions pos, double errorMargin, DoubleSupplier angle) {
+        return drivetrain.SwerveControllerDrive(
+                () -> waypoints.get(pos), 
+                null, 
+                null, 
+                () -> Rotation2d.fromRadians(angle.getAsDouble()), 
+                null
+            )
+            .beforeStarting(() -> drivetrain.getController().setControlState(SwerveController.DriveControlState.PATH_FOLLOWING))
+            .until(() -> drivetrain.getDistanceError() < errorMargin)
+            .andThen(drivetrain.applyRequest(() -> new SwerveRequest.SwerveDriveBrake()).withTimeout(0.2))
+            .finallyDo((interrupted) -> drivetrain.getController().setControlState(SwerveController.DriveControlState.STABILIZE_CONTROL));
+    }
+
+    // 3. Constant Velocity Waypoint (Better for mid-path points)
+    public Command driveToWayPoint(positions pos, double errorMargin, Double velocity) {
+        return drivetrain.SwerveWaypointDrive(() -> waypoints.get(pos), null, () -> velocity)
+                .beforeStarting(() -> drivetrain.getController().setControlState(SwerveController.DriveControlState.PATH_FOLLOWING))
+                .until(() -> drivetrain.getDistanceError() < errorMargin)
+                .finallyDo((interrupted) -> drivetrain.getController().setControlState(SwerveController.DriveControlState.STABILIZE_CONTROL));
     }
 
     public Command firingCommand(){
         return m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED);
     }
+    
 
-    public Command driveToWayPoint(positions pos, double errorMargin, Double velocity){
-        return drivetrain.SwerveWaypointDrive(()->waypoints.get(pos), null, ()->velocity)
-                .until(() -> drivetrain.getDistanceError() < errorMargin);
+    public Command driveToWayPointWithAngle(positions pos, double errorMargin, DoubleSupplier angle, Double velocity) {
+        return drivetrain.SwerveWaypointDrive(
+                () -> waypoints.get(pos), 
+                () -> Rotation2d.fromRadians(angle.getAsDouble()), 
+                () -> velocity
+            )
+            .beforeStarting(() -> drivetrain.getController().setControlState(SwerveController.DriveControlState.PATH_FOLLOWING))
+            .until(() -> drivetrain.getDistanceError() < errorMargin)
+            .finallyDo((interrupted) -> drivetrain.getController().setControlState(SwerveController.DriveControlState.STABILIZE_CONTROL));
     }
 
-    public Command driveToWayPointWithAngle(positions pos, double errorMargin,DoubleSupplier angle,  Double velocity){
-        return drivetrain.SwerveWaypointDrive(()->waypoints.get(pos), ()->Rotation2d.fromRadians(angle.getAsDouble()), ()->velocity)
-                .until(() -> drivetrain.getDistanceError() < errorMargin);
+    public Command driveAndPrepShot(positions pos, double errorMargin) {
+        return Commands.parallel(
+            driveTo(pos, errorMargin),
+            m_SuperStructure.shooterRequest(ShooterStates.AIMING) 
+        ).andThen(firingCommand());
     }
 
 

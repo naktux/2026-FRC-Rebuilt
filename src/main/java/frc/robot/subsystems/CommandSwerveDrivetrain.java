@@ -39,6 +39,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.AlectronaLib.EstimatePose;
 import frc.AlectronaLib.LimelightHelpers;
 import frc.AlectronaLib.SwerveController;
+import frc.AlectronaLib.SwerveController.DriveControlState;
 import frc.robot.Constants;
 import frc.robot.Constants.driveConstants;
 import frc.robot.generated.TunerConstants;
@@ -71,7 +72,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private final EstimatePose m_EstimatePose = new EstimatePose("limelight");
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
-    private final SwerveController m_SwerveController = new SwerveController(driveConstants.translationController, driveConstants.rotationController, MaxSpeed, MaxAngularRate, false, false, Constants.driveConstants.driveSlewRateLimit, Constants.driveConstants.driveJerkRateLimit, Constants.driveConstants.autonSlewRateLimit, Constants.driveConstants.autonJerkRateLimit);
+    public final SwerveController m_SwerveController = new SwerveController(driveConstants.translationController, driveConstants.rotationController, MaxSpeed, MaxAngularRate, false, false, Constants.driveConstants.driveSlewRateLimit, Constants.driveConstants.driveJerkRateLimit, Constants.driveConstants.autonSlewRateLimit, Constants.driveConstants.autonJerkRateLimit);
     private Rotation2d lastHeldPosition = Rotation2d.fromDegrees(0);
     private boolean wasRotating = false;
     private double rotationReleaseStartTime = -1.0;
@@ -378,12 +379,18 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public Rotation2d getLastHeldRotation() {
         return lastHeldPosition;
     }
+    public SwerveController getController() {
+        return this.m_SwerveController;
+    }
 
-    public Command SwerveWaypointDrive(Supplier<Pose2d> targetSupplier, Supplier<Rotation2d> rotSupplier, DoubleSupplier velInput){
+    public Command SwerveWaypointDrive(Supplier<Pose2d> targetSupplier, Supplier<Rotation2d> rotSupplier, DoubleSupplier velInput) {
         final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
+        
         return applyRequest(() -> {
+            m_SwerveController.setControlState(SwerveController.DriveControlState.PATH_FOLLOWING);
+
             var speeds = m_SwerveController.calculate(
-                ()->this.getState().Pose, 
+                () -> this.getState().Pose, 
                 targetSupplier,
                 null, 
                 null, 
@@ -392,82 +399,74 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 velInput,
                 true
             );
+
             return driveRequest
                 .withVelocityX(speeds.vx().getAsDouble())
                 .withVelocityY(speeds.vy().getAsDouble())
                 .withRotationalRate(speeds.vr().getAsDouble());
-        });}
-
+        }).withName("SwerveWaypointDrive");
+    }
     public Command SwerveControllerDrive(
-        Supplier<Pose2d> targetSupplier, 
-        DoubleSupplier xInput, 
-        DoubleSupplier yInput, 
-        Supplier<Rotation2d> rotSupplier, 
-        DoubleSupplier vR
+    Supplier<Pose2d> targetSupplier, 
+    DoubleSupplier xInput, 
+    DoubleSupplier yInput, 
+    Supplier<Rotation2d> rotSupplier, 
+    DoubleSupplier vR
     ) {
         final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
 
         return applyRequest(() -> {
-            Rotation2d currentHeading = this.getState().Pose.getRotation();
-            boolean hasManualRotation = false;
-            double manualRot = 0.0;
-            if (DriverStation.isAutonomous()){
-                lastHeldPosition = this.getState().Pose.getRotation();
-            } else{
-                if (vR != null) {
-                    manualRot = vR.getAsDouble();
+            Pose2d currentPose = this.getState().Pose;
+            Rotation2d currentHeading = currentPose.getRotation();
+            
+            double manualRot = (vR != null) ? vR.getAsDouble() : 0.0;
+            boolean isInputtingRotation = Math.abs(manualRot) > driveConstants.deadband;
 
-                    boolean isRotating = Math.abs(manualRot) > driveConstants.deadband;
-                    double now = Timer.getFPGATimestamp();
-                    if (isRotating) {
+            // 1. MANUAL OVERRIDE LOGIC
+            // If the driver moves the rotation stick, cancel Snap/Stabilize modes
+            if (isInputtingRotation) {
+                if (m_SwerveController.getControlState() != SwerveController.DriveControlState.JOYSTICK) {
+                    m_SwerveController.disableHeadingControl();
+                }
+                lastHeldPosition = currentHeading;
+            }
 
-                        // Continuously update heading while rotating
-                        lastHeldPosition = currentHeading;
-                        hasManualRotation = true;
+            // 2. SETTLE LOGIC 
+            // If we just stopped rotating manually, we might want to "Stabilize" 
+            // at the current heading to prevent drift.
+            double now = Timer.getFPGATimestamp();
+            if (isInputtingRotation) {
+                wasRotating = true;
+                isSettlingAfterRelease = false;
+            } else if (wasRotating) {
+                // Driver just let go of the stick
+                rotationReleaseStartTime = now;
+                isSettlingAfterRelease = true;
+                wasRotating = false;
+            }
 
-                        // Cancel any settle window
-                        isSettlingAfterRelease = false;
-                        rotationReleaseStartTime = -1.0;
-                    }
-                    if (!isRotating && wasRotating) {
-                        rotationReleaseStartTime = now;
-                        isSettlingAfterRelease = true;
-                    }
-                    if (isSettlingAfterRelease) {
-                        double elapsed = now - rotationReleaseStartTime;
-
-                        if (elapsed < ROTATION_SETTLE_TIME) {
-
-                            // Continue updating heading while robot coasts
-                            lastHeldPosition = currentHeading;
-
-                        } else {
-
-                            // Lock heading after settle time
-                            isSettlingAfterRelease = false;
-                            hasManualRotation = false;
-
-                            System.out.println("Heading locked at: " 
-                                + lastHeldPosition.getDegrees());
-                        }
-                    }
-
-                    wasRotating = isRotating;
-                } if (rotSupplier != null) {
-
-                    Rotation2d target = rotSupplier.get();
-
-                    if (target != null) {
-                        double errorDeg = target.minus(currentHeading).getDegrees();
-
-                        if (Math.abs(errorDeg) > 0.5) {
-                            lastHeldPosition = target;
-                        }
-                    }
+            if (isSettlingAfterRelease) {
+                if (now - rotationReleaseStartTime > ROTATION_SETTLE_TIME) {
+                    // After the robot stops drifting, lock the heading
+                    m_SwerveController.stabilizeHeading(currentHeading);
+                    isSettlingAfterRelease = false;
                 }
             }
+
+            // 3. EXTERNAL TARGETING
+            // If a rotation supplier (like a Limelight or "Face Speaker" button) 
+            // provides a target, update the controller.
+            if (rotSupplier != null && !isInputtingRotation) {
+                Rotation2d target = rotSupplier.get();
+                if (target != null) {
+                    m_SwerveController.snapHeading(target);
+                }
+            }
+
+            // 4. CALCULATE SPEEDS
+            // The SwerveController now handles the state-based logic (Manual vs Snap vs Path)
             var speeds = m_SwerveController.calculate(
-                ()->this.getState().Pose, 
+                () -> currentPose, 
                 targetSupplier,
                 xInput, 
                 yInput, 
@@ -475,11 +474,13 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 vR,
                 null,
                 false
-        );      
-        return driveRequest
-            .withVelocityX(speeds.vx().getAsDouble())
-            .withVelocityY(speeds.vy().getAsDouble())
-            .withRotationalRate(speeds.vr().getAsDouble());
+            );      
+
+            return driveRequest
+                .withVelocityX(speeds.vx().getAsDouble())
+                .withVelocityY(speeds.vy().getAsDouble())
+                .withRotationalRate(speeds.vr().getAsDouble());
+                
         }).withName("SwerveControllerDrive");
     }
 
