@@ -50,7 +50,7 @@ public class EstimatePose {
 
         boolean isStationary = Math.abs(robotState.Speeds.vxMetersPerSecond) < 0.2
                             && Math.abs(robotState.Speeds.vyMetersPerSecond) < 0.2
-                            && Math.abs(robotState.Speeds.omegaRadiansPerSecond) < Units.;
+                            && Math.abs(robotState.Speeds.omegaRadiansPerSecond) < Units.degreesToRadians(30);
 
         LimelightHelpers.SetIMUMode(m_name, isStationary ? 1 : 2);
 

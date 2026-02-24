@@ -13,10 +13,13 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
+import edu.wpi.first.wpilibj.RobotController;
 
 public class Constants {
+        private static final boolean is11270 = (RobotController.getTeamNumber() == 11270);
         public static boolean disableHAL = false;
         public static void disableHAL() {
         disableHAL = true;
@@ -51,7 +54,7 @@ public class Constants {
         public static final double shootingAngle = 60;
         public static final double startingPosAngle = 120; 
         public static final double agitateTimer = 1.5;
-        public static final double CANCoderMagnetOffset = 1-0.43408203125;
+        public static final double CANCoderMagnetOffset = is11270 ? (1-0.43408203125):(1-0.25);
         public static final double intakeRollerRPS = 40;
         public static final double intakeRollerShootRPS = 5;
     }
@@ -59,19 +62,23 @@ public class Constants {
     public class shooterConstants{
         public static final double idleRPS = 15;
         public static final double idleHoodAngle = 2.0;
-        public static final double CANRangeProximity = 0.15;
+        public static final double CANRangeProximity = is11270 ? 0.15:0.28;
         public static final double hubOffset = 0;
 
     }
-
-    public class driveConstants{
+    public class driveConstants {
         public static final double driveSlewRateLimit = 25;
         public static final double driveJerkRateLimit = 55;
         public static final double autonSlewRateLimit = 15;
         public static final double autonJerkRateLimit = 45;
         public static final double deadband = 0.01;
-        public static final PIDController translationController = new PIDController(4, 0, 0,0.15);
+        
+        public static final PIDController translationController = new PIDController(4, 0, 0, 0.15);
         public static final PIDController rotationController = new PIDController(4, 0, 0.15);
+        public static final double kFrontLeftEncoderOffset = is11270 ? -0.210205078125 : -0.324;
+        public static final double kFrontRightEncoderOffset = is11270 ? 0.31982421875 : 0.45;
+        public static final double kBackLeftEncoderOffset = is11270 ? (-0.21875 - (0.88 / 360.0)) : -0.069;
+        public static final double kBackRightEncoderOffset = is11270 ? (0.26611328125 - (0.7 / 360.0)) : -0.349;
     }
 
     public static final CANBus CANivore = new CANBus("CANivore");       

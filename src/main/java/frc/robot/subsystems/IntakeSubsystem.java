@@ -117,7 +117,6 @@ public class IntakeSubsystem extends SubsystemBase{
         SmartDashboard.putNumber("Intake CANCoder (degree)", intakePivotCANcoder.getPosition().getValueAsDouble()*360);
         SmartDashboard.putString("Current Intake State", currentIntakeState.toString());
     }
-
     public void setIntakePosition (double targetDegrees){
         targetDegrees = Units.degreesToRotations(targetDegrees);
         intakePivotMotor.setControl(m_motionMagic
