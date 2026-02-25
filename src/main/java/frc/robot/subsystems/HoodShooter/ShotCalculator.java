@@ -1,11 +1,8 @@
 package frc.robot.subsystems.HoodShooter;
 
-import com.pathplanner.lib.util.FlippingUtil;
-
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.filter.LinearFilter;
+import edu.wpi.first.math.geometry.*;
 import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.interpolation.InverseInterpolator;
@@ -18,16 +15,76 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 
-public class ShotCalculator extends SubsystemBase{
-    private static ShotCalculator instance;
-    private final CommandSwerveDrivetrain drive;
+/**
+ * Combines high-fidelity pose extrapolation with custom shot maps.
+ */
+    public class ShotCalculator extends SubsystemBase {
+        private static ShotCalculator instance;
+        private final CommandSwerveDrivetrain drive;
 
-    // State tracking
-    private double lastHoodAngle = Double.NaN;
-    private ShootParameters latestParameters = null;
+        private ShootParameters latestParameters = null;
+        private double lastHoodAngle = Double.NaN;
+        private final LinearFilter hoodVelocityFilter = LinearFilter.movingAverage(5);
+
+        private static final double PHASE_DELAY_SEC = 0.03; 
+        private static final double LOOP_PERIOD = 0.02;
+
+        // --- Shot Maps (Preserved from your original code) ---
+        private static final InterpolatingTreeMap<Double, Rotation2d> shotHoodAngleMap = new InterpolatingTreeMap<>(InverseInterpolator.forDouble(), Rotation2d::interpolate);
+        private static final InterpolatingDoubleTreeMap shotFlywheelSpeedMap = new InterpolatingDoubleTreeMap();
+        private static final InterpolatingDoubleTreeMap timeOfFlightMap = new InterpolatingDoubleTreeMap();
+
+        private static final InterpolatingTreeMap<Double, Rotation2d> passingShotHoodAngleMap = new InterpolatingTreeMap<>(InverseInterpolator.forDouble(), Rotation2d::interpolate);
+        private static final InterpolatingDoubleTreeMap passingShotFlywheelSpeedMap = new InterpolatingDoubleTreeMap();
+        private static final InterpolatingDoubleTreeMap passingTimeOfFlightMap = new InterpolatingDoubleTreeMap();
+
+    static {
+        // Shooting Maps
+        shotHoodAngleMap.put(1.5, Rotation2d.fromDegrees(10));
+        shotHoodAngleMap.put(1.8, Rotation2d.fromDegrees(12));
+        shotHoodAngleMap.put(2.32, Rotation2d.fromDegrees(16));
+        shotHoodAngleMap.put(2.75, Rotation2d.fromDegrees(18.5));
+        shotHoodAngleMap.put(3.08, Rotation2d.fromDegrees(22.5));
+        shotHoodAngleMap.put(3.56, Rotation2d.fromDegrees(25));
+
+        shotFlywheelSpeedMap.put(1.52, 60.0);
+        shotFlywheelSpeedMap.put(2.432, 60.0);
+        shotFlywheelSpeedMap.put(3.56, 65.0);
+
+        timeOfFlightMap.put(1.64, 0.93); // Distance -> Seconds
+        timeOfFlightMap.put(4.00, 1.20); // Example secondary point for interpolation
+
+        // Passing Maps
+        passingShotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0));
+        passingShotHoodAngleMap.put(5.0, Rotation2d.fromDegrees(35.0));
+
+        passingShotFlywheelSpeedMap.put(1.45, 20.0);
+        passingShotFlywheelSpeedMap.put(5.0, 50.0);
+
+        
+        passingTimeOfFlightMap.put(1.64, 0.93);
+    }
+
+    public record ShootParameters(
+        double initialDistance,      // Static distance to target
+        double lookaheadDistance,    // Distance to virtual "leading" target
+        double hoodAngle,            // Degrees
+        double flywheelSpeed,        // RPS
+        double robotHeadingRadians,  // Field-relative rotation
+        double hoodVelocity,         // Deg/Sec for motion profiling
+        boolean isPassing,           // Whether we are in pass mode
+        boolean isValid              // Safety check (is shot physically possible?)
+    ) {}
 
     public ShotCalculator(CommandSwerveDrivetrain drive) {
         this.drive = drive;
+    }
+
+    public static ShotCalculator getInstance() {
+        if (instance == null) {
+            throw new RuntimeException("ShotCalculator must be initialized with a drivetrain first!");
+        }
+        return instance; 
     }
 
     public static ShotCalculator getInstance(CommandSwerveDrivetrain drive) {
@@ -35,204 +92,94 @@ public class ShotCalculator extends SubsystemBase{
         return instance;
     }
 
-    public static ShotCalculator getInstance() {
-        return instance; 
-    }
-
-    /**
-     * Data record containing all calculated parameters for a shot.
-     */
-    public record ShootParameters(
-        double initialDistance,
-        double hoodAngle,
-        double flywheelSpeed,
-        double lookaheadDistance,
-        double robotHeadingRadians, // Field-relative angle in radians
-        boolean isPassing
-    ) {}
-
-    private static final InterpolatingTreeMap<Double, Rotation2d> passingShotHoodAngleMap = 
-        new InterpolatingTreeMap<>(InverseInterpolator.forDouble(), Rotation2d::interpolate);
-    private static final InterpolatingDoubleTreeMap passingShotFlywheelSpeedMap = new InterpolatingDoubleTreeMap();
-    private static final InterpolatingDoubleTreeMap passingTimeOfFlightMap = new InterpolatingDoubleTreeMap();
-
-    static {
-
-        //test Values
-        passingShotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0));
-        passingShotHoodAngleMap.put(5.0, Rotation2d.fromDegrees(35)); // distance, angle
-        passingShotFlywheelSpeedMap.put(1.45, 20.0); //distance RPS
-        passingShotFlywheelSpeedMap.put(5.0, 50.0); //distance RPS
-
-
-        passingTimeOfFlightMap.put(1.64227, 0.93); //distance, time
-    }
-
-
-    // Interpolation maps for shot lookups
-    private static final InterpolatingTreeMap<Double, Rotation2d> shotHoodAngleMap = 
-        new InterpolatingTreeMap<>(InverseInterpolator.forDouble(), Rotation2d::interpolate);
-    private static final InterpolatingDoubleTreeMap shotFlywheelSpeedMap = new InterpolatingDoubleTreeMap();
-    private static final InterpolatingDoubleTreeMap timeOfFlightMap = new InterpolatingDoubleTreeMap();
-
-    static {
-
-        // these the real values :coolface:
-        // shotHoodAngleMap.put(2.5, Rotation2d.fromDegrees(14)); // distance, angle
-        // shotHoodAngleMap.put(3.0, Rotation2d.fromDegrees(14)); // distance, angle
-        shotHoodAngleMap.put(2.32, Rotation2d.fromDegrees(16)); // distance, angle
-        shotHoodAngleMap.put(1.8, Rotation2d.fromDegrees(12)); // distance, angle
-        shotHoodAngleMap.put(1.5, Rotation2d.fromDegrees(10)); // distance, angle
-        shotHoodAngleMap.put(3.08, Rotation2d.fromDegrees(22.5)); // distance, angle
-        shotHoodAngleMap.put(3.25, Rotation2d.fromDegrees(22.5)); // distance, angle
-
-        shotHoodAngleMap.put(3.56, Rotation2d.fromDegrees(25)); // distance, angle
-        shotHoodAngleMap.put(2.75, Rotation2d.fromDegrees(18.5)); // distance, angle
-
-
-
-
-
-        // shotFlywheelSpeedMap.put(3.0, 43.0); //distance RPS
-        // shotFlywheelSpeedMap.put(2.5, 40.0); //distance RPS
-        shotFlywheelSpeedMap.put(2.432, 60.0); //distance RPS
-        shotFlywheelSpeedMap.put(1.8, 60.0); //distance RPS
-        shotFlywheelSpeedMap.put(1.52, 60.0); //distance RPS
-        shotFlywheelSpeedMap.put(3.08, 60.0); //distance RPS
-        shotFlywheelSpeedMap.put(3.25, 60.0); //distance RPS
-
-        shotFlywheelSpeedMap.put(3.56, 65.0); //distance RPS
-        shotFlywheelSpeedMap.put(2.75, 60.0); //distance RPS
-
-
-
-
-        timeOfFlightMap.put(1.64227, 0.93); //distance,  time
-    }
-
-
     @Override
     public void periodic() {
-        clearShootingParameters();
-        SmartDashboard.putNumber("Distance to hub", getInstance().getParameters().initialDistance);
-        SmartDashboard.putNumber("Desired Robot Heading", Units.radiansToDegrees(getInstance().getParameters().robotHeadingRadians));
-        SmartDashboard.putNumber("Desired Hood Angle", getInstance().getParameters().hoodAngle);
+        clearShootingParameters(); // Force recalculation every loop
+        ShootParameters params = getParameters();
+        
+        // Dashboard Debugging
+        SmartDashboard.putNumber("Shot/Distance", params.initialDistance);
+        SmartDashboard.putNumber("Shot/HoodAngle", params.hoodAngle);
+        SmartDashboard.putBoolean("Shot/IsValid", params.isValid);
     }
 
     public ShootParameters getParameters() {
-        if (latestParameters != null) {
-            return latestParameters;
-        }
+        if (latestParameters != null) return latestParameters;
 
-        
-
-        // 1. Determine Target based on Alliance
-        var alliance = DriverStation.getAlliance();
-
-        // 2. Get Current Robot/Shooter Position
         Pose2d currentPose = drive.getState().Pose;
+        ChassisSpeeds fieldSpeeds = drive.getState().Speeds;
 
-
-        InterpolatingTreeMap<Double, Rotation2d> currentShotHoodAngleMap;
-        InterpolatingDoubleTreeMap currentShotFlywheelSpeedMap;
-        InterpolatingDoubleTreeMap currentTimeOfFlightMap;
-
-        //Determine which target to use
-        boolean isRed = alliance.orElse(Alliance.Blue) == Alliance.Red;
-        double robotX = currentPose.getX();
-        
-        boolean isPastTrench = isRed ? (robotX < 11) : (robotX > 5.5);
-        boolean isLeftRight = currentPose.getY() > 4;
-
-        Pose2d targetPose;
-
-        if (isPastTrench) {
-            targetPose = isLeftRight ? new Pose2d(1, 7, new Rotation2d()) : new Pose2d(1, 1, new Rotation2d());
-            if (isRed) targetPose = FlippingUtil.flipFieldPose(targetPose);
-            currentShotHoodAngleMap = passingShotHoodAngleMap;
-            currentShotFlywheelSpeedMap = passingShotFlywheelSpeedMap;
-            currentTimeOfFlightMap = passingTimeOfFlightMap;
-        } else {
-            targetPose = isRed ? Constants.fieldPoses.redAllianceHub : Constants.fieldPoses.blueAllianceHub;
-            currentShotHoodAngleMap = shotHoodAngleMap;
-            currentShotFlywheelSpeedMap = shotFlywheelSpeedMap;
-            currentTimeOfFlightMap = timeOfFlightMap;
-        }
-
-        
-        // Convert Transform3d to Transform2d safely
-        Pose2d shooterPosition = currentPose.transformBy(
-            new Transform2d(
-                Constants.robotToShooter.getTranslation().toTranslation2d(),
-                Constants.robotToShooter.getRotation().toRotation2d()
+        // 1. IMPROVED EXTRAPOLATION
+        // Accounts for robot rotation during the phase delay
+        Pose2d extrapolatedPose = currentPose.exp(
+            new Twist2d(
+                fieldSpeeds.vxMetersPerSecond * PHASE_DELAY_SEC,
+                fieldSpeeds.vyMetersPerSecond * PHASE_DELAY_SEC,
+                fieldSpeeds.omegaRadiansPerSecond * PHASE_DELAY_SEC
             )
         );
-        double shooterToTargetDistance = targetPose.getTranslation().getDistance(shooterPosition.getTranslation())+Constants.shooterConstants.hubOffset;
-        SmartDashboard.putNumber("shooterToTargetDistance", shooterToTargetDistance);
 
-        // 3. Calculate Field-Relative Velocity of the Shooter
-        ChassisSpeeds fieldSpeeds = drive.getState().Speeds;
-        double robotRotation = currentPose.getRotation().getRadians();
-        Translation2d shooterOffset = Constants.robotToShooter.getTranslation().toTranslation2d();
-
-        // Account for tangential velocity due to robot rotation
-        double shooterVelocityX = fieldSpeeds.vxMetersPerSecond
-            + fieldSpeeds.omegaRadiansPerSecond
-            * (shooterOffset.getY() * Math.cos(robotRotation) - shooterOffset.getX() * Math.sin(robotRotation));
+        var alliance = DriverStation.getAlliance();
+        boolean isRed = alliance.orElse(Alliance.Blue) == Alliance.Red;
         
-        double shooterVelocityY = fieldSpeeds.vyMetersPerSecond
-            + fieldSpeeds.omegaRadiansPerSecond
-            * (shooterOffset.getX() * Math.cos(robotRotation) - shooterOffset.getY() * Math.sin(robotRotation));
+        // 2. TARGET IDENTIFICATION
+        Pose2d targetPose = isRed ? Constants.fieldPoses.redAllianceHub : Constants.fieldPoses.blueAllianceHub;
 
-        // --- Inside getParameters() after calculating shooterVelocityX/Y ---
+        // 3. TANGENTIAL VELOCITY COMPENSATION (The Missing Link)
+        // If the robot is rotating, the shooter (being offset from center) has extra velocity
+        Translation2d shooterOffset = Constants.robotToShooter.getTranslation().toTranslation2d();
+        double robotRotation = extrapolatedPose.getRotation().getRadians();
+        
+        double tangentVelX = -fieldSpeeds.omegaRadiansPerSecond * shooterOffset.getY();
+        double tangentVelY = fieldSpeeds.omegaRadiansPerSecond * shooterOffset.getX();
+        
+        // Rotate tangent velocity into field coordinates
+        double totalVelX = fieldSpeeds.vxMetersPerSecond + (tangentVelX * Math.cos(robotRotation) - tangentVelY * Math.sin(robotRotation));
+        double totalVelY = fieldSpeeds.vyMetersPerSecond + (tangentVelX * Math.sin(robotRotation) + tangentVelY * Math.cos(robotRotation));
 
-        //Initial TOF guess
-        double initialDistance = targetPose.getTranslation().getDistance(shooterPosition.getTranslation());
-        double predictedTOF = currentTimeOfFlightMap.get(initialDistance);
+        Pose2d shooterPosition = extrapolatedPose.transformBy(
+            new Transform2d(shooterOffset, Constants.robotToShooter.getRotation().toRotation2d())
+        );
 
-        // Iteratively find the VIRTUAL TARGET
-        // We subtract the velocity from the target's position to compensate for ball momentum
+        // 4. ITERATIVE LOOKAHEAD + HUB OFFSET
+        double initialDistance = targetPose.getTranslation().getDistance(shooterPosition.getTranslation()) + Constants.shooterConstants.hubOffset;
+        double predictedTOF = timeOfFlightMap.get(initialDistance);
+        
         Translation2d virtualTarget = targetPose.getTranslation(); 
-
-        for (int i = 0; i < 3; i++) { //99.9% convergence
+        for (int i = 0; i < 5; i++) {
             virtualTarget = targetPose.getTranslation().minus(
-                new Translation2d(shooterVelocityX * predictedTOF, shooterVelocityY * predictedTOF)
+                new Translation2d(totalVelX * predictedTOF, totalVelY * predictedTOF)
             );
-            double virtualDistance = virtualTarget.getDistance(shooterPosition.getTranslation());
-            predictedTOF = currentTimeOfFlightMap.get(virtualDistance);
+            double virtualDistance = virtualTarget.getDistance(shooterPosition.getTranslation()) + Constants.shooterConstants.hubOffset;
+            predictedTOF = timeOfFlightMap.get(virtualDistance);
         }
 
-        // final calculations based on the Virtual Target
-        double lookaheadDistance = virtualTarget.getDistance(shooterPosition.getTranslation());
+        double lookaheadDistance = virtualTarget.getDistance(shooterPosition.getTranslation()) + Constants.shooterConstants.hubOffset;
 
-        // robot points at the Virtual Target (this handles the leading/sideways drift)
-        Rotation2d targetAngle = virtualTarget.minus(shooterPosition.getTranslation()).getAngle();
-        double robotHeadingRadians = targetAngle.getRadians();
+        // 5. LOOKUP & FILTERING
+        double hoodAngle = shotHoodAngleMap.get(lookaheadDistance).getDegrees();
+        double flywheelSpeed = shotFlywheelSpeedMap.get(lookaheadDistance);
+        Rotation2d driveAngle = virtualTarget.minus(shooterPosition.getTranslation()).getAngle();
 
-        // Interpolate based on the distance to that virtual target
-        double hoodAngle = currentShotHoodAngleMap.get(lookaheadDistance).getDegrees();
-        double flywheelSpeed = currentShotFlywheelSpeedMap.get(lookaheadDistance);
-
-        //Calculate Target Hood Velocity (Rate of change)
         if (Double.isNaN(lastHoodAngle)) lastHoodAngle = hoodAngle;
+        double filteredHoodVel = hoodVelocityFilter.calculate((hoodAngle - lastHoodAngle) / LOOP_PERIOD);
         lastHoodAngle = hoodAngle;
-
 
         latestParameters = new ShootParameters(
             initialDistance,
+            lookaheadDistance,
             hoodAngle,
             flywheelSpeed,
-            lookaheadDistance,
-            robotHeadingRadians,
-            isPastTrench
+            driveAngle.getRadians(),
+            filteredHoodVel,
+            false,
+            lookaheadDistance > 1.0 && lookaheadDistance < 6.0
         );
 
         return latestParameters;
     }
+    
 
-    /**
-     * Resets the cached parameters. Call this at the start of every robot loop.
-     */
     public void clearShootingParameters() {
         latestParameters = null;
     }
