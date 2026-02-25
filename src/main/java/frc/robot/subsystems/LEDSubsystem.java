@@ -33,7 +33,7 @@ public class LEDSubsystem extends SubsystemBase{
 
 
     public LEDSubsystem(){
-        LEDEndIndex = 120; // CONFIGURE THIS
+        LEDEndIndex = 28; // CONFIGURE THIS
         kCandle = new CANdle(Constants.CANID.CANdle,Constants.CANivore);
         var CANdleConfig = new CANdleConfiguration();
         CANdleConfig.LED.StripType = StripTypeValue.RGB;
