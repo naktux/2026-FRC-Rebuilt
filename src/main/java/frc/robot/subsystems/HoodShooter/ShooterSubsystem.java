@@ -9,7 +9,9 @@ import com.ctre.phoenix6.configs.CANrangeConfiguration;
 import com.ctre.phoenix6.configs.MotorOutputConfigs;
 import com.ctre.phoenix6.configs.SoftwareLimitSwitchConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.DynamicMotionMagicExpoVoltage;
 import com.ctre.phoenix6.controls.Follower;
+import com.ctre.phoenix6.controls.MotionMagicExpoVoltage;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.PositionVoltage;
 import com.ctre.phoenix6.controls.StrictFollower;
@@ -58,7 +60,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
         // Control Requests with FOC enabled
         private final VelocityVoltage m_velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
 
-        private final MotionMagicVoltage m_motionMagic = new MotionMagicVoltage(0).withEnableFOC(true);
+        private final PositionVoltage m_motionMagic = new PositionVoltage(0).withEnableFOC(true);
         private final PositionVoltage m_positionVoltage = new PositionVoltage(0).withEnableFOC(true);
 
         private final Debouncer m_currentDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising);
@@ -125,9 +127,11 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             
             pivotConfig.Slot0.kS = 0.25; 
             pivotConfig.Slot0.kV = (0.124*64.0); //64:1 ratio and 0.12 kV  
-            pivotConfig.Slot0.kP = 350; 
+            pivotConfig.Slot0.kP = 10; 
             pivotConfig.Slot0.kI = 0;
             pivotConfig.Slot0.kD = 0.35;
+            
+            pivotConfig.ClosedLoopRamps.VoltageClosedLoopRampPeriod = 0.02;
 
             hoodPivotMotor.getConfigurator().apply(pivotConfig);
             hoodPivotMotor.setPosition(0);
@@ -169,10 +173,21 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
          * Set Hood Position
          * @param rotations Target position in degrees
          */
-        public void setHoodPosition(double targetDegrees) {
-            targetDegrees = Units.degreesToRotations(targetDegrees);
-            hoodPivotMotor.setControl(m_motionMagic.withPosition(targetDegrees));
-        }
+        /**
+         * Set Hood Position with Velocity Feedforward
+         * @param targetDegrees Target position in degrees
+         * @param velocityDegreesPerSec Expected velocity in degrees per second
+         */
+        public void setHoodPosition(double targetDegrees, double velocityDegreesPerSec) {
+        double targetRotations = Units.degreesToRotations(targetDegrees);
+        double velocityRotationsPerSec = Units.degreesToRotations(velocityDegreesPerSec);
+
+        // Using Dynamic request with explicit physics constants
+        hoodPivotMotor.setControl(m_motionMagic
+            .withPosition(targetRotations)
+            .withVelocity(velocityRotationsPerSec)
+        );
+    }
 
         public void driveHoodVoltage(double voltage){
             hoodPivotMotor.setVoltage(voltage);
@@ -269,32 +284,31 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             Command command;
             switch (state){
                 case AIMING:
-                    command = run(()->{
+                    command = run(() -> {
                         var params = ShotCalculator.getInstance().getParameters();
-                        setHoodPosition(params.hoodAngle());
+                        setHoodPosition(params.hoodAngle(), params.hoodVelocity());
                         setShooterSpeeds(params.flywheelSpeed());
                         stopFeeder();
                     });
                     break;
-
-            case TEST:
+                case TEST:
                     command = run(() -> {
 
                         double targetRPS = SmartDashboard.getNumber("Input RPS",0 );
                         double targetAngle = SmartDashboard.getNumber("Input Hood Angle", 0);
                         boolean shouldFeed = SmartDashboard.getBoolean("Enable Feeder", false);
-
                         // Apply to hardware
-                        setHoodPosition(targetAngle);
+                        setHoodPosition(targetAngle, 0);
                         setShooterSpeeds(targetRPS);
                         setFeederVelocity(shouldFeed ? 75 : 0);
                     });
                     break;
 
                 case SHOOTING:
-                    command = run(()->{
+                    command = run(() -> {
                         var params = ShotCalculator.getInstance().getParameters();
-                        setHoodPosition(params.hoodAngle());
+                        // Pass both angle and velocity here too for lead-shot compensation
+                        setHoodPosition(params.hoodAngle(), params.hoodVelocity());
                         setShooterSpeeds(params.flywheelSpeed());
                         setFeederVelocity(75);
                     });
@@ -302,7 +316,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
                 case IDLE:
                     command = runOnce(()->{
-                        setHoodPosition(2);
+                        setHoodPosition(2, 0);
                         stopFeeder();
                         setShooterSpeeds(shooterConstants.idleRPS);
                     });
@@ -319,7 +333,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
                 default: //home
                     command = run(()->{
-                        setHoodPosition(10.0);
+                        setHoodPosition(10.0, 0);
                         stopShooter();
                         stopFeeder();
                     });
