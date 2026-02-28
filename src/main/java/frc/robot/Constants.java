@@ -19,7 +19,7 @@ import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.wpilibj.RobotController;
 
 public class Constants {
-        private static final boolean is11270 = (RobotController.getTeamNumber() == 11270);
+        public static final boolean is11270 = (RobotController.getTeamNumber() == 11270);
         public static boolean disableHAL = false;
         public static void disableHAL() {
         disableHAL = true;
@@ -49,7 +49,7 @@ public class Constants {
 
     public class intakeConstants{
         public static final double homeAngle = 120;
-        public static final double deployedAngle = 0;
+        public static final double deployedAngle = 5;
         public static final double travelAngle = 15;
         public static final double shootingAngle = 60;
         public static final double startingPosAngle = 120; 

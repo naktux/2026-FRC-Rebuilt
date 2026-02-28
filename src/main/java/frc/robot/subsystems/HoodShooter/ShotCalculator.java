@@ -40,6 +40,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 
     static {
         // Shooting Maps
+        if (Constants.is11270){
         shotHoodAngleMap.put(1.5, Rotation2d.fromDegrees(10));
         shotHoodAngleMap.put(1.8, Rotation2d.fromDegrees(12));
         shotHoodAngleMap.put(2.32, Rotation2d.fromDegrees(16));
@@ -63,6 +64,10 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 
         
         passingTimeOfFlightMap.put(1.64, 0.93);
+        } else{
+            shotHoodAngleMap.put(2.6, Rotation2d.fromDegrees(18));
+            shotFlywheelSpeedMap.put(2.6, 60.0);
+        }
     }
 
     public record ShootParameters(
