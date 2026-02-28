@@ -104,7 +104,7 @@ public class ClimberSubsystem extends SubsystemBase{
             case REZERO:
             command = runOnce(()->{
                 m_currentDebouncer.calculate(false);
-                driveClimberVoltage(2);
+                driveClimberVoltage(5);
                 System.out.println("Climber rezeroing...");
             });
             isExtended = false;
