@@ -66,6 +66,7 @@ public class Constants {
         public static final double hubOffset = 0;
 
     }
+    
     public class driveConstants {
         public static final double driveSlewRateLimit = 25;
         public static final double driveJerkRateLimit = 55;
@@ -75,10 +76,10 @@ public class Constants {
         
         public static final PIDController translationController = new PIDController(4, 0, 0, 0.15);
         public static final PIDController rotationController = new PIDController(4, 0, 0.15);
-        public static final double kFrontLeftEncoderOffset = is11270 ? -0.210205078125 : -0.324;
-        public static final double kFrontRightEncoderOffset = is11270 ? 0.31982421875 : 0.45;
-        public static final double kBackLeftEncoderOffset = is11270 ? (-0.21875 - (0.88 / 360.0)) : -0.069;
-        public static final double kBackRightEncoderOffset = is11270 ? (0.26611328125 - (0.7 / 360.0)) : -0.349;
+        public static final double kFrontLeftEncoderOffset = is11270 ? -0.210205078125 : -0.32397;
+        public static final double kFrontRightEncoderOffset = is11270 ? 0.31982421875 : 0.44995;
+        public static final double kBackLeftEncoderOffset = is11270 ? (-0.21875 - (0.88 / 360.0)) : -0.06885;
+        public static final double kBackRightEncoderOffset = is11270 ? (0.26611328125 - (0.7 / 360.0)) : -0.34888;
     }
 
     public static final CANBus CANivore = new CANBus("CANivore");       
