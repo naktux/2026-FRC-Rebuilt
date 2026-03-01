@@ -240,12 +240,12 @@ public class RobotContainer {
         waypoints.put(positions.PastLeftTrenchLittle, new Pose2d(6, 7.4, Rotation2d.fromDegrees(180)));
         waypoints.put(positions.PastLeftTrenchFar, new Pose2d(6.5, 7.4, Rotation2d.fromDegrees(90)));
         waypoints.put(positions.LeftSideCenterBallOne, new Pose2d(7.8,4.5, Rotation2d.fromDegrees(90)));
-        waypoints.put(positions.StartRight, new Pose2d(0.2,4.3, Rotation2d.fromDegrees(180))); // here down is untested coords
-        waypoints.put(positions.PastRightTrenchLittle, new Pose2d(0.2,5.3, Rotation2d.fromDegrees(180))); //check on field pls
-        waypoints.put(positions.PastRightTrenchFar, new Pose2d(0.8,7.4, Rotation2d.fromDegrees(270)));
-        waypoints.put(positions.RightSideBall, new Pose2d(7.8,3.5, Rotation2d.fromDegrees(270)));
-        waypoints.put(positions.RightScore, new Pose2d(3.3,0.6, Rotation2d.fromDegrees(315))); //fixdegrees
-        waypoints.put(positions.Outpost, new Pose2d(1,0.2, Rotation2d.fromDegrees(180))); 
+        waypoints.put(positions.StartRight, new Pose2d(4.3,0.75, Rotation2d.fromDegrees(0))); // here down is untested coords
+        waypoints.put(positions.PastRightTrenchLittle, new Pose2d(5.75,0.5, Rotation2d.fromDegrees(0))); //check on field pls
+        waypoints.put(positions.PastRightTrenchFar, new Pose2d(7.75,1.5, Rotation2d.fromDegrees(90)));
+        waypoints.put(positions.RightSideBall, new Pose2d(7.75,3.5, Rotation2d.fromDegrees(90)));
+        waypoints.put(positions.RightScore, new Pose2d(3.4,0.65, Rotation2d.fromDegrees(0))); //fixdegrees
+        waypoints.put(positions.Outpost, new Pose2d(1,0.67, Rotation2d.fromDegrees(0))); 
 
 
         if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
@@ -354,7 +354,7 @@ public class RobotContainer {
             ),
                 //.5
             new ParallelDeadlineGroup( //beginreturnwithintaketravel
-                driveToWayPointWithAngle(positions.PastRightTrenchFar, 0.1, ()->180, 4.0),
+                driveToWayPointWithAngle(positions.PastRightTrenchFar, 0.1, ()->0, 4.0),
                 m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL) //isthisneeded
             ),
             driveToWayPoint(positions.StartRight, 0.3, 3.0), //delete this if trench is big enough for sideways
