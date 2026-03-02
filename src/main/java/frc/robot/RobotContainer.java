@@ -283,7 +283,8 @@ public class RobotContainer {
 
     public Command aimingAutonCommand(positions pos){
         return new ParallelDeadlineGroup(
-                drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null).until(()->drivetrain.getDistanceError() < 0.05),
+                drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null)
+                .until(()->(drivetrain.getDistanceError() < 0.05 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 3.5)),
                 m_SuperStructure.shooterRequest(ShooterStates.AIMING).repeatedly().withTimeout(1)
             );
     }
@@ -308,11 +309,6 @@ public class RobotContainer {
 
     // 3. Setup Chooser (Easily add more here)
     private void createAutos() {
-        var alliance = DriverStation.getAlliance();
-        Pose2d targetPose = (alliance.isPresent() && alliance.get() == Alliance.Red) 
-                            ? Constants.fieldPoses.redAllianceHub 
-                            : Constants.fieldPoses.blueAllianceHub;
-
         m_chooser.setDefaultOption("No Auto", new InstantCommand());
 
         m_chooser.addOption("Left Center Double Swipe", new SequentialCommandGroup(
