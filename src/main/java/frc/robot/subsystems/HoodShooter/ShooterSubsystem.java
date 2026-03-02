@@ -92,7 +92,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             // PID for Velocity
             flywheelConfig.Slot0.kS = 0.25; 
             flywheelConfig.Slot0.kV = 0.12; 
-            flywheelConfig.Slot0.kP = 0.11;
+            flywheelConfig.Slot0.kP = 0.2; //0.11
             flywheelConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
 
             // Apply to Left (Leader)

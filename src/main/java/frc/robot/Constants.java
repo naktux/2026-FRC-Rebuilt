@@ -49,7 +49,7 @@ public class Constants {
 
     public class intakeConstants{
         public static final double homeAngle = 120;
-        public static final double deployedAngle = 5;
+        public static final double deployedAngle = 7;
         public static final double travelAngle = 15;
         public static final double shootingAngle = 60;
         public static final double startingPosAngle = 120; 

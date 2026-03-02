@@ -108,11 +108,11 @@ public class RobotContainer {
     }
 
     public void updateDriveInput(){
-        modifiedDriveInput = m_DriveInput.getShapedInput(()-> joystick.getLeftX(),()-> joystick.getLeftY());
-        //modifiedDriveInput = new Translation2d(joystick.getLeftX(),joystick.getLeftY());
+        //modifiedDriveInput = m_DriveInput.getShapedInput(()-> joystick.getLeftX(),()-> joystick.getLeftY());
+        modifiedDriveInput = new Translation2d((joystick.getLeftX()*0.75),(joystick.getLeftY()*0.75));
 
-        modifiedRotInput = m_RotInput.getShapedInput(()-> joystick.getRightX(), ()->joystick.getRightY());
-        //modifiedRotInput = new Translation2d(joystick.getRightX(), joystick.getRightY());
+        //modifiedRotInput = m_RotInput.getShapedInput(()-> joystick.getRightX(), ()->joystick.getRightY());
+        modifiedRotInput = new Translation2d(joystick.getRightX(), joystick.getRightY());
 
     }
 
@@ -232,7 +232,7 @@ public class RobotContainer {
 
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final Map<positions, Pose2d> waypoints = new HashMap<>();
-    public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideBall, RightScore, Outpost}
+    public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideBall, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear}
     // 1. Define Waypoints
     public void generateAutoWaypoints() {
         waypoints.put(positions.StartLeft, new Pose2d(3.5, 7.4, Rotation2d.fromDegrees(180)));
@@ -246,6 +246,9 @@ public class RobotContainer {
         waypoints.put(positions.RightSideBall, new Pose2d(7.75,3.5, Rotation2d.fromDegrees(90)));
         waypoints.put(positions.RightScore, new Pose2d(3.4,0.65, Rotation2d.fromDegrees(0))); //fixdegrees
         waypoints.put(positions.Outpost, new Pose2d(1,0.67, Rotation2d.fromDegrees(0))); 
+        waypoints.put(positions.StartCenter, new Pose2d(2.5,3.5, Rotation2d.fromDegrees(0)));
+        waypoints.put(positions.CenterHangFar, new Pose2d(2.5,3.5, Rotation2d.fromDegrees(0)));
+        waypoints.put(positions.CenterHangNear, new Pose2d(1.3,3.5, Rotation2d.fromDegrees(0)));
 
 
         if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
@@ -311,7 +314,7 @@ public class RobotContainer {
         ));
 
 
-        m_chooser.addOption("Center AUto", new SequentialCommandGroup(
+        m_chooser.addOption("Center Auto", new SequentialCommandGroup(
             new ParallelDeadlineGroup(
                 drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartLeft))), //seed starting pos
                 m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
@@ -388,6 +391,19 @@ public class RobotContainer {
             )
         ));
 
+        m_chooser.addOption("hang", new SequentialCommandGroup(
+            new ParallelDeadlineGroup(
+                    drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartCenter))),
+                    m_SuperStructure.intakeRequest(IntakeStates.HOME)
+            ),
+            driveTo(positions.CenterHangFar, 0.3),
+            new ParallelDeadlineGroup(
+                driveToWayPoint(positions.CenterHangNear, 0.05, 1.5),
+                m_SuperStructure.climbRequest(ClimbStates.EXTENDED)
+            ),
+            m_SuperStructure.climbRequest(ClimbStates.RETRACTED)
+        ));
+
         m_chooser.addOption("Test Auto", new SequentialCommandGroup(
             new ParallelDeadlineGroup(
                 drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartLeft))), //seed starting pos
@@ -398,7 +414,6 @@ public class RobotContainer {
             driveToWayPoint(positions.PastLeftTrenchFar, 0.2,5.0),
             driveTo(positions.LeftSideCenterBallOne, 0.05)
         ));
-
 
         SmartDashboard.putData(m_chooser);
     }
