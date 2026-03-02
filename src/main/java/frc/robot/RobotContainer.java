@@ -232,7 +232,7 @@ public class RobotContainer {
 
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final Map<positions, Pose2d> waypoints = new HashMap<>();
-    public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideBall, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear}
+    public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideBall, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo}
     // 1. Define Waypoints
     public void generateAutoWaypoints() {
         waypoints.put(positions.StartLeft, new Pose2d(3.5, 7.4, Rotation2d.fromDegrees(180)));
@@ -249,6 +249,10 @@ public class RobotContainer {
         waypoints.put(positions.StartCenter, new Pose2d(2.5,3.5, Rotation2d.fromDegrees(0)));
         waypoints.put(positions.CenterHangFar, new Pose2d(2.5,3.5, Rotation2d.fromDegrees(0)));
         waypoints.put(positions.CenterHangNear, new Pose2d(1.3,3.5, Rotation2d.fromDegrees(0)));
+        waypoints.put(positions.LeftTrenchScore, new Pose2d(3,7.35, Rotation2d.fromDegrees(-60)));
+        waypoints.put(positions.LeftSideCenterBallTwo, new Pose2d(7,4.5, Rotation2d.fromDegrees(90)));
+
+
 
 
         if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
@@ -314,36 +318,53 @@ public class RobotContainer {
         ));
 
 
-        m_chooser.addOption("Center Auto", new SequentialCommandGroup(
+        m_chooser.addOption("Left Center Double Swipe", new SequentialCommandGroup(
             new ParallelDeadlineGroup(
                 drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartLeft))), //seed starting pos
                 m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
             ),
-            driveTo(positions.StartLeft, 1.0),
+            driveTo(positions.StartLeft, 1.0), //ensure team isnt a clown
             driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
-            driveToWayPoint(positions.PastLeftTrenchFar, 0.1,5.0),
-            
+            driveToWayPoint(positions.PastLeftTrenchFar, 0.1,2.5),
             new ParallelDeadlineGroup(
                 driveTo(positions.LeftSideCenterBallOne, 0.1),
                 m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE).repeatedly()
-            ),
+            ), //Intaked balls returning
             driveToWayPoint(positions.PastLeftTrenchFar, 0.1,3.0),
             driveTo(positions.PastLeftTrenchLittle, 0.05),
             driveToWayPoint(positions.StartLeft, 0.05, 4.0),
             new ParallelDeadlineGroup(
-                driveToWithAngle(positions.ScoreTopLeft, 0.01,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians()).alongWith(new WaitCommand(1)),
+                driveToWithAngle(positions.LeftTrenchScore, 0.01,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians()).alongWith(new WaitCommand(1)),
                 m_SuperStructure.shooterRequest(SuperStructure.ShooterStates.AIMING).repeatedly()
             ),  new ParallelDeadlineGroup(
                 new SequentialCommandGroup(
                     this.firingCommand().repeatedly().withTimeout(1.5), //allow balls to enter shooter
                     this.firingCommand().repeatedly().until(m_ShooterSubsystem.isBallDetected())),
-                driveToWithAngle(positions.ScoreTopLeft, 0.01,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians()).repeatedly()
+                driveToWithAngle(positions.LeftTrenchScore, 0.01,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians()).repeatedly()
             ),
-            driveTo(positions.StartLeft, 0.01)
+            //second Swipe
+            driveTo(positions.StartLeft, 0.01),
+            driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
+            driveToWayPoint(positions.PastLeftTrenchFar, 0.1,2.5),
+            new ParallelDeadlineGroup(
+                driveTo(positions.LeftSideCenterBallTwo, 0.1),
+                m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE).repeatedly()
+            ), //Intaked balls returning
+            driveTo(positions.PastLeftTrenchLittle, 0.05),
+            driveToWayPoint(positions.StartLeft, 0.05, 4.0),
+            new ParallelDeadlineGroup(
+                driveToWithAngle(positions.LeftTrenchScore, 0.01,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians()).alongWith(new WaitCommand(1)),
+                m_SuperStructure.shooterRequest(SuperStructure.ShooterStates.AIMING).repeatedly()
+            ),  new ParallelDeadlineGroup(
+                new SequentialCommandGroup(
+                    this.firingCommand().repeatedly().withTimeout(1.5), //allow balls to enter shooter
+                    this.firingCommand().repeatedly().until(m_ShooterSubsystem.isBallDetected())),
+                driveToWithAngle(positions.LeftTrenchScore, 0.01,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians()).repeatedly()
+            )
 
         ));
 
-        m_chooser.addOption("Right Auto", new SequentialCommandGroup(
+        m_chooser.addOption("Right Center > Depot", new SequentialCommandGroup(
             //one    
             new ParallelDeadlineGroup(
                     drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartRight))),
