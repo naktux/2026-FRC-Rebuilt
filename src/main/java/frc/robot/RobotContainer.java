@@ -232,7 +232,7 @@ public class RobotContainer {
 
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final Map<positions, Pose2d> waypoints = new HashMap<>();
-    public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideBall, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo}
+    public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideBall, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftSideCenterHub,LeftSideCenterTrench}
     // 1. Define Waypoints
     public void generateAutoWaypoints() {
         waypoints.put(positions.StartLeft, new Pose2d(3.5, 7.4, Rotation2d.fromDegrees(180)));
@@ -251,6 +251,8 @@ public class RobotContainer {
         waypoints.put(positions.CenterHangNear, new Pose2d(1.3,3.5, Rotation2d.fromDegrees(0)));
         waypoints.put(positions.LeftTrenchScore, new Pose2d(3,7.35, Rotation2d.fromDegrees(-60)));
         waypoints.put(positions.LeftSideCenterBallTwo, new Pose2d(7,4.5, Rotation2d.fromDegrees(90)));
+        waypoints.put(positions.LeftSideCenterHub, new Pose2d(6,4.5, Rotation2d.fromDegrees(270)));
+        waypoints.put(positions.LeftSideCenterTrench, new Pose2d(6,6, Rotation2d.fromDegrees(270)));
 
 
 
@@ -320,7 +322,6 @@ public class RobotContainer {
             driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
             driveToWayPoint(positions.PastLeftTrenchFar, 0.1,2.5),
             driveToIntake(positions.LeftSideCenterBallOne), //Intaked balls returning
-            driveToWayPoint(positions.PastLeftTrenchFar, 0.1,3.0),
             driveTo(positions.PastLeftTrenchLittle, 0.05),
             driveToWayPoint(positions.StartLeft, 0.05, 3.0),
             aimingAutonCommand(positions.LeftTrenchScore),
@@ -330,6 +331,8 @@ public class RobotContainer {
             driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
             driveToWayPoint(positions.PastLeftTrenchFar, 0.1,2.5),
             driveToIntake(positions.LeftSideCenterBallTwo),
+            driveTo(positions.LeftSideCenterHub, 0.05),
+            driveToIntake(positions.LeftSideCenterTrench),
             driveTo(positions.PastLeftTrenchLittle, 0.05),
             driveToWayPoint(positions.StartLeft, 0.05, 3.0),
             aimingAutonCommand(positions.LeftTrenchScore),
