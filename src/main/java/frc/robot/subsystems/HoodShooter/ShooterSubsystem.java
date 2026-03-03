@@ -46,6 +46,9 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
         private final TalonFX shooterLeftMotor;
         private final TalonFX shooterCenterMotor;
         private final TalonFX shooterRightMotor;
+        private final TalonFX shooterLeftMotorTwo;
+        private final TalonFX shooterRightMotorTwo;
+
 
         // Logic Motors
         private final TalonFX feederMotor;
@@ -80,6 +83,9 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             hoodPivotMotor = new TalonFX(Constants.CANID.shooterHoodPivot,Constants.CANivore);
             leftCANrange = new CANrange(Constants.CANID.leftCANrange,Constants.CANivore);
             rightCANrange = new CANrange(Constants.CANID.rightCANrange,Constants.CANivore);
+            shooterLeftMotorTwo = new TalonFX(Constants.CANID.shooterLeft2, Constants.CANivore);
+            shooterRightMotorTwo = new TalonFX(Constants.CANID.shooterRight2, Constants.CANivore);
+
 
             /* --- Flywheel Configuration (Left, Center, Right, Backspin) --- */
             var flywheelConfig = new TalonFXConfiguration();
@@ -98,10 +104,12 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             // Apply to Left (Leader)
             flywheelConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
             shooterLeftMotor.getConfigurator().apply(flywheelConfig);
+            shooterRightMotorTwo.getConfigurator().apply(flywheelConfig);
 
             // Apply to Backspin (Independent but similar)
             flywheelConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
             shooterRightMotor.getConfigurator().apply(flywheelConfig);
+            shooterLeftMotorTwo.getConfigurator().apply(flywheelConfig);
             shooterCenterMotor.getConfigurator().apply(flywheelConfig);
 
             // Configure Followers: Using the boolean parameter to oppose leader direction
@@ -164,6 +172,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             shooterLeftMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
             shooterCenterMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
             shooterRightMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
+            shooterLeftMotorTwo.setControl(m_velocityRequest.withVelocity(mainRPS));
+            shooterRightMotorTwo.setControl(m_velocityRequest.withVelocity(mainRPS));
         }
 
         /**
@@ -195,6 +205,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             shooterLeftMotor.stopMotor();
             shooterCenterMotor.stopMotor();
             shooterRightMotor.stopMotor();
+            shooterLeftMotorTwo.stopMotor();
+            shooterRightMotorTwo.stopMotor();
         }
 
         public void stopAll() {
@@ -203,6 +215,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             shooterRightMotor.stopMotor();
             feederMotor.stopMotor();
             hoodPivotMotor.stopMotor();
+            shooterLeftMotorTwo.stopMotor();
+            shooterRightMotorTwo.stopMotor();
         }
 
         public double getTimeSinceLastDetected() {
