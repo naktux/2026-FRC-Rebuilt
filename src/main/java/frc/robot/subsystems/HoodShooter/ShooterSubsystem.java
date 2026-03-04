@@ -152,6 +152,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             feederConfig.Slot0.kS = 0.25; 
             feederConfig.Slot0.kV = 0.12; 
             feederConfig.Slot0.kP = 0.11;
+            feederConfig.Feedback.SensorToMechanismRatio = (20.0/14.0);
             
             feederMotor.getConfigurator().apply(feederConfig);
 
@@ -301,7 +302,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         // Apply to hardware
                         setHoodPosition(targetAngle);
                         setShooterSpeeds(targetRPS);
-                        setFeederVelocity(shouldFeed ? 65 : 0);
+                        setFeederVelocity(shouldFeed ? 75 : 0);
                     });
                     break;
 
@@ -310,7 +311,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         var params = ShotCalculator.getInstance().getParameters();
                         setHoodPosition(params.hoodAngle());
                         setShooterSpeeds(params.flywheelSpeed());
-                        setFeederVelocity(65);
+                        setFeederVelocity(75);
                     });
                     break;
 
