@@ -232,7 +232,7 @@ public class RobotContainer {
 
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final Map<positions, Pose2d> waypoints = new HashMap<>();
-    public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideBall, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftSideCenterHub,LeftSideCenterTrench}
+    public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftSideCenterHub,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo}
     // 1. Define Waypoints
     public void generateAutoWaypoints() {
         waypoints.put(positions.StartLeft, new Pose2d(3.5, 7.4, Rotation2d.fromDegrees(180)));
@@ -243,7 +243,7 @@ public class RobotContainer {
         waypoints.put(positions.StartRight, new Pose2d(4.3,0.75, Rotation2d.fromDegrees(0))); // here down is untested coords
         waypoints.put(positions.PastRightTrenchLittle, new Pose2d(5.75,0.5, Rotation2d.fromDegrees(0))); //check on field pls
         waypoints.put(positions.PastRightTrenchFar, new Pose2d(7.75,1.5, Rotation2d.fromDegrees(90)));
-        waypoints.put(positions.RightSideBall, new Pose2d(7.75,3.5, Rotation2d.fromDegrees(90)));
+        waypoints.put(positions.RightSideCenterBallOne, new Pose2d(7.75,3.5, Rotation2d.fromDegrees(90)));
         waypoints.put(positions.RightScore, new Pose2d(3.4,0.65, Rotation2d.fromDegrees(0))); //fixdegrees
         waypoints.put(positions.Outpost, new Pose2d(1,0.67, Rotation2d.fromDegrees(0))); 
         waypoints.put(positions.StartCenter, new Pose2d(2.5,3.5, Rotation2d.fromDegrees(0)));
@@ -253,7 +253,8 @@ public class RobotContainer {
         waypoints.put(positions.LeftSideCenterBallTwo, new Pose2d(7,4.5, Rotation2d.fromDegrees(90)));
         waypoints.put(positions.LeftSideCenterHub, new Pose2d(6,4.5, Rotation2d.fromDegrees(270)));
         waypoints.put(positions.LeftSideCenterTrench, new Pose2d(6,6, Rotation2d.fromDegrees(270)));
-
+        waypoints.put(positions.RightSideCenterHub, new Pose2d(6,3.5, Rotation2d.fromDegrees(0)));
+        waypoints.put(positions.RightSideCenterBallTwo, new Pose2d(8.75,3.5, Rotation2d.fromDegrees(90))); //untested
 
 
 
@@ -348,7 +349,7 @@ public class RobotContainer {
             ),   
             driveToWayPoint(positions.PastRightTrenchLittle, 0.1, 2.0),
             driveToWayPoint(positions.PastRightTrenchFar, 0.1, 4.0),
-            driveToIntake(positions.RightSideBall),
+            driveToIntake(positions.RightSideCenterBallOne),
                 //.5
             driveToWayPointWithAngle(positions.PastRightTrenchFar, 0.1, ()->0, 4.0),
             driveToWayPoint(positions.StartRight, 0.3, 3.0), //delete this if trench is big enough for sideways
@@ -357,6 +358,33 @@ public class RobotContainer {
             //two
             driveToWayPoint(positions.Outpost, 0.05, 2.5), //outpostthengo
             new WaitCommand(2),
+            aimingAutonCommand(positions.RightScore),
+            firingAutonCommand(positions.RightScore)
+        ));
+
+        m_chooser.addOption("Right Double Swipe", new SequentialCommandGroup(
+            //one    
+            new ParallelDeadlineGroup(
+                    drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartRight))),
+                    m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
+            ),   
+            driveToWayPoint(positions.PastRightTrenchLittle, 0.1, 2.0),
+            driveToWayPoint(positions.PastRightTrenchFar, 0.1, 4.0), //may need superfar trench
+            driveToIntake(positions.RightSideCenterBallTwo), //opp side steal ball 
+                //return
+            driveToWayPointWithAngle(positions.PastRightTrenchFar, 0.1, ()->0, 4.0),
+            driveToWayPoint(positions.StartRight, 0.3, 3.0), //delete this if trench is big enough for sideways
+            aimingAutonCommand(positions.RightScore),
+            firingAutonCommand(positions.RightScore),
+            //two
+            driveTo(positions.StartRight, 0.05),
+            driveToWayPoint(positions.PastRightTrenchLittle, 0.1, 2.0),
+            driveToWayPoint(positions.PastRightTrenchFar, 0.1, 4.0),
+            driveToIntake(positions.RightSideCenterBallOne),
+                //return
+            driveToIntake(positions.RightSideCenterHub),
+            driveToWayPointWithAngle(positions.PastRightTrenchLittle, 0.1, ()->90, 4.0),
+            driveToWayPoint(positions.StartRight, 0.3, 3.0), 
             aimingAutonCommand(positions.RightScore),
             firingAutonCommand(positions.RightScore)
         ));
