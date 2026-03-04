@@ -142,7 +142,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
             /* --- Feeder Config --- */
             var feederConfig = new TalonFXConfiguration();
-            feederConfig.CurrentLimits.StatorCurrentLimit = 120;
+            feederConfig.CurrentLimits.StatorCurrentLimit = 80;
             feederConfig.CurrentLimits.StatorCurrentLimitEnable = true;
             feederConfig.CurrentLimits.SupplyCurrentLimit = 60;
             feederConfig.CurrentLimits.SupplyCurrentLowerLimit = 40 ;
@@ -151,7 +151,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             feederConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
             feederConfig.Slot0.kS = 0.25; 
             feederConfig.Slot0.kV = 0.12; 
-            feederConfig.Slot0.kP = 0.22;
+            feederConfig.Slot0.kP = 0.11;
             
             feederMotor.getConfigurator().apply(feederConfig);
 
@@ -301,7 +301,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         // Apply to hardware
                         setHoodPosition(targetAngle);
                         setShooterSpeeds(targetRPS);
-                        setFeederVelocity(shouldFeed ? 75 : 0);
+                        setFeederVelocity(shouldFeed ? 65 : 0);
                     });
                     break;
 
@@ -310,7 +310,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         var params = ShotCalculator.getInstance().getParameters();
                         setHoodPosition(params.hoodAngle());
                         setShooterSpeeds(params.flywheelSpeed());
-                        setFeederVelocity(75);
+                        setFeederVelocity(65);
                     });
                     break;
 
