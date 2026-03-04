@@ -14,8 +14,6 @@ public class EstimatePose {
     // Field dimensions in meters
     private static final double kFieldLength = 16.6;
     private static final double kFieldWidth = 8.1;
-    private boolean m_wasDisabled = false; // Add this to your class fields
-
     // Hub tags we trust more
     private static final Set<Integer> PRIORITY_TAGS = Set.of(
         8, 5, 9, 10, 4, 3, 11, 2, 18, 27, 19, 20, 26, 25, 21, 24
@@ -39,6 +37,7 @@ public class EstimatePose {
         this.m_name = name;
         this.m_lastTagTimestamp = Timer.getFPGATimestamp();
         LimelightHelpers.setCameraPose_RobotSpace(m_name, 0.33401, 0, 0.45578, 0, 25, 0);
+        LimelightHelpers.SetIMUMode(m_name, 0); 
     }
 
     /**
@@ -51,15 +50,6 @@ public class EstimatePose {
     }
 
     public void update(RobotState robotState, VisionUpdateConsumer visionConsumer) {
-        boolean isCurrentlyDisabled = DriverStation.isDisabled();
-        if (isCurrentlyDisabled != m_wasDisabled) {
-            if (isCurrentlyDisabled) {
-                LimelightHelpers.SetIMUMode(m_name, 1); 
-            } else {
-                LimelightHelpers.SetIMUMode(m_name, 4);
-            }
-            m_wasDisabled = isCurrentlyDisabled;
-        }
         // megaTag 1 logic - Disabled/Auto only
         if (DriverStation.isDisabled() || DriverStation.isAutonomous()) {
             LimelightHelpers.PoseEstimate mt1 = LimelightHelpers.getBotPoseEstimate_wpiBlue(m_name);
@@ -78,13 +68,18 @@ public class EstimatePose {
         LimelightHelpers.SetRobotOrientation(m_name, robotState.Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
 
         // MegaTag 2 Logic
+        // Inside public void update(...)
         LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(m_name);
-    
-        if (mt2 != null && mt2.tagCount > 0) {
-            boolean rotatingTooFast = Math.abs(Units.radiansToDegrees(robotState.Speeds.omegaRadiansPerSecond)) > 720;
 
-            if (!rotatingTooFast) {
-                Matrix<N3, N1> stdDevs = calculateMT2StdDevs(mt2);
+        if (mt2 != null && mt2.tagCount > 0) {
+            double omegaDegrees = Math.abs(Units.radiansToDegrees(robotState.Speeds.omegaRadiansPerSecond));
+            
+            // Logic from image: 50 and below has "no effect" (meaning we likely don't trust it at all)
+            // or if you meant 50 and below is perfect trust, and it gets worse up to 360, 
+            // usually for vision, we ignore updates during high velocity.
+            
+            if (omegaDegrees > 50) { 
+                Matrix<N3, N1> stdDevs = calculateMT2StdDevs(mt2, omegaDegrees);
                 
                 if (stdDevs.get(0, 0) != Double.MAX_VALUE) {
                     if (isPoseInField(mt2.pose)) {
@@ -130,7 +125,7 @@ public class EstimatePose {
         return VecBuilder.fill(xyStdDev, xyStdDev, 0.7); 
     }
 
-    private Matrix<N3, N1> calculateMT2StdDevs(LimelightHelpers.PoseEstimate estimate) {
+    private Matrix<N3, N1> calculateMT2StdDevs(LimelightHelpers.PoseEstimate estimate, double omegaDegrees) {
         double avgDist = 0;
         int count = estimate.rawFiducials.length;
         boolean seesPriorityTag = false;
@@ -149,15 +144,20 @@ public class EstimatePose {
 
         if (count == 1 && avgDist > maxAllowedDist) return VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
 
-        // base trust
+        // base Trust        
         double xyStdDev = (count > 1) ? 0.2 : 0.5;
-
-        // distance scaling
         xyStdDev *= (1 + (Math.pow(avgDist, 2) / 15.0));
 
-        // priority scaling
+        // If > 360 return MAX_VALUE
+        if (omegaDegrees > 360) return VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
+
+        // Scaling factor: 1.0 at 50 degrees, scaling up as speed increases
+        // multiplier = 1 + (omega - 50) * (MaxIncrease / (360 - 50))
+        double rotationMultiplier = 1.0 + (omegaDegrees - 50.0) * (15.0 / 310.0); 
+        xyStdDev *= rotationMultiplier;
+
         if (seesPriorityTag) {
-            xyStdDev *= 0.6; // ~40% more trust
+            xyStdDev *= 0.6; 
         }
 
         return VecBuilder.fill(xyStdDev, xyStdDev, Double.MAX_VALUE);
