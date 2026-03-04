@@ -48,10 +48,13 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             shotHoodAngleMap.put(2.75, Rotation2d.fromDegrees(18.5));
             shotHoodAngleMap.put(3.08, Rotation2d.fromDegrees(22.5));
             shotHoodAngleMap.put(3.56, Rotation2d.fromDegrees(25));
+            shotHoodAngleMap.put(4.1, Rotation2d. fromDegrees(31));
 
             shotFlywheelSpeedMap.put(1.52, 60.0);
             shotFlywheelSpeedMap.put(2.432, 60.0);
             shotFlywheelSpeedMap.put(3.56, 65.0);
+            shotFlywheelSpeedMap.put(4.1, 65.0);
+
 
             timeOfFlightMap.put(1.64, 0.93); // Distance -> Seconds
             timeOfFlightMap.put(4.00, 1.20); // Example secondary point for interpolation
