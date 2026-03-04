@@ -1,5 +1,7 @@
 package frc.robot.subsystems.HoodShooter;
 
+import com.pathplanner.lib.util.FlippingUtil;
+
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.filter.LinearFilter;
 import edu.wpi.first.math.geometry.*;
@@ -161,9 +163,27 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 
         var alliance = DriverStation.getAlliance();
         boolean isRed = alliance.orElse(Alliance.Blue) == Alliance.Red;
-        
-        // 2. TARGET IDENTIFICATION
-        Pose2d targetPose = isRed ? Constants.fieldPoses.redAllianceHub : Constants.fieldPoses.blueAllianceHub;
+        double robotX = currentPose.getX();
+        boolean isPastTrench = isRed ? (robotX < 11) : (robotX > 5.5);
+        boolean isLeftRight = currentPose.getY() > 4;
+
+        Pose2d targetPose;
+        InterpolatingTreeMap<Double, Rotation2d> currentShotHoodAngleMap;
+        InterpolatingDoubleTreeMap currentShotFlywheelSpeedMap;
+        InterpolatingDoubleTreeMap currentTimeOfFlightMap;
+
+        if (isPastTrench) {
+            targetPose = isLeftRight ? new Pose2d(1, 7, new Rotation2d()) : new Pose2d(1, 1, new Rotation2d());
+            if (isRed) targetPose = FlippingUtil.flipFieldPose(targetPose);
+            currentShotHoodAngleMap = passingShotHoodAngleMap;
+            currentShotFlywheelSpeedMap = passingShotFlywheelSpeedMap;
+            currentTimeOfFlightMap = passingTimeOfFlightMap;
+        } else {
+            targetPose = isRed ? Constants.fieldPoses.redAllianceHub : Constants.fieldPoses.blueAllianceHub;
+            currentShotHoodAngleMap = shotHoodAngleMap;
+            currentShotFlywheelSpeedMap = shotFlywheelSpeedMap;
+            currentTimeOfFlightMap = timeOfFlightMap;
+        }
 
         // 3. TANGENTIAL VELOCITY COMPENSATION (The Missing Link)
         // If the robot is rotating, the shooter (being offset from center) has extra velocity
@@ -183,7 +203,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 
         // 4. ITERATIVE LOOKAHEAD + HUB OFFSET
         double initialDistance = targetPose.getTranslation().getDistance(shooterPosition.getTranslation()) + Constants.shooterConstants.hubOffset;
-        double predictedTOF = timeOfFlightMap.get(initialDistance);
+        double predictedTOF = currentTimeOfFlightMap.get(initialDistance);
         
         Translation2d virtualTarget = targetPose.getTranslation(); 
         for (int i = 0; i < 5; i++) {
@@ -191,14 +211,14 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
                 new Translation2d(totalVelX * predictedTOF, totalVelY * predictedTOF)
             );
             double virtualDistance = virtualTarget.getDistance(shooterPosition.getTranslation()) + Constants.shooterConstants.hubOffset;
-            predictedTOF = timeOfFlightMap.get(virtualDistance);
+            predictedTOF = currentTimeOfFlightMap.get(virtualDistance);
         }
 
         double lookaheadDistance = virtualTarget.getDistance(shooterPosition.getTranslation()) + Constants.shooterConstants.hubOffset;
 
         // 5. LOOKUP & FILTERING
-        double hoodAngle = shotHoodAngleMap.get(lookaheadDistance).getDegrees();
-        double flywheelSpeed = shotFlywheelSpeedMap.get(lookaheadDistance);
+        double hoodAngle = currentShotHoodAngleMap.get(lookaheadDistance).getDegrees();
+        double flywheelSpeed = currentShotFlywheelSpeedMap.get(lookaheadDistance);
         Rotation2d driveAngle = virtualTarget.minus(shooterPosition.getTranslation()).getAngle();
 
         if (Double.isNaN(lastHoodAngle)) lastHoodAngle = hoodAngle;
