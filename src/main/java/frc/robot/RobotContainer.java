@@ -121,26 +121,26 @@ public class RobotContainer {
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
         drivetrain.setDefaultCommand(
-        drivetrain.SwerveControllerDrive(
-            null,
-            () -> modifiedDriveInput.getX(),
-            () -> modifiedDriveInput.getY(),
-            () -> {
-                if (Math.abs(joystick.getRightX()) > driveConstants.deadband) {
-                    return null;
-                } else {
-                    return drivetrain.getLastHeldRotation();
+            drivetrain.SwerveControllerDrive(
+                null,
+                () -> modifiedDriveInput.getX(),
+                () -> modifiedDriveInput.getY(),
+                () -> {
+                    if (Math.abs(joystick.getRightX()) > driveConstants.deadband) {
+                        return null;
+                    } else {
+                        return drivetrain.getLastHeldRotation();
+                    }
+                },
+                () -> {
+                    if (Math.abs(joystick.getRightX()) > driveConstants.deadband) {
+                        return modifiedRotInput.getX();
+                    } else {
+                        return 0.0;
+                    }
                 }
-            },
-            () -> {
-                if (Math.abs(joystick.getRightX()) > driveConstants.deadband) {
-                    return modifiedRotInput.getX();
-                } else {
-                    return 0.0;
-                }
-            }
-        )
-    );
+            )
+        );
 
  
         // Idle while the robot is disabled. This ensures the configured
@@ -153,7 +153,7 @@ public class RobotContainer {
         joystick.start().whileTrue(drivetrain.runOnce(drivetrain::seedFieldCentric).andThen(()->drivetrain.resetLatestHeading()));
         //REZERO Gyro
 
-        joystick.b().whileTrue(m_ShooterSubsystem.setState(ShooterStates.TEST).alongWith(m_ClimberSubsystem.setState(ClimbStates.TEST)));
+        joystick.b().whileTrue(m_ShooterSubsystem.setState(ShooterStates.TEST));
 
         joystick.a().whileTrue(
             drivetrain.SwerveControllerDrive(

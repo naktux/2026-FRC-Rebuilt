@@ -291,7 +291,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                     });
                     break;
 
-            case TEST:
+                case TEST:
                     command = run(() -> {
 
                         double targetRPS = SmartDashboard.getNumber("Input RPS",0 );
