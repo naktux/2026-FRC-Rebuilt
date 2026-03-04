@@ -73,9 +73,9 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             inputRPS = 0;
             inputHoodAngle = 2;
             enableFeeder = false;
-            SmartDashboard.putNumber("Input RPS", inputRPS);
-            SmartDashboard.putNumber("Input Hood Angle", inputHoodAngle);
-            SmartDashboard.putBoolean("Enable Feeder", enableFeeder);
+            SmartDashboard.putNumber("Shooter Inputs/Input RPS", inputRPS);
+            SmartDashboard.putNumber("Shooter Inputs/Input Hood Angle", inputHoodAngle);
+            SmartDashboard.putBoolean("Shooter Inputs/Enable Feeder", enableFeeder);
             shooterLeftMotor = new TalonFX(Constants.CANID.shooterLeft,Constants.CANivore);
             shooterCenterMotor = new TalonFX(Constants.CANID.shooterMiddle,Constants.CANivore);
             shooterRightMotor = new TalonFX(Constants.CANID.shooterRight,Constants.CANivore);
@@ -85,6 +85,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             rightCANrange = new CANrange(Constants.CANID.rightCANrange,Constants.CANivore);
             shooterLeftMotorTwo = new TalonFX(Constants.CANID.shooterLeft2, Constants.CANivore);
             shooterRightMotorTwo = new TalonFX(Constants.CANID.shooterRight2, Constants.CANivore);
+            
 
 
             /* --- Flywheel Configuration (Left, Center, Right, Backspin) --- */
@@ -103,6 +104,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
             // Apply to Left (Leader)
             flywheelConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+            
             shooterLeftMotor.getConfigurator().apply(flywheelConfig);
             shooterRightMotorTwo.getConfigurator().apply(flywheelConfig);
 
@@ -111,6 +113,12 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             shooterRightMotor.getConfigurator().apply(flywheelConfig);
             shooterLeftMotorTwo.getConfigurator().apply(flywheelConfig);
             shooterCenterMotor.getConfigurator().apply(flywheelConfig);
+
+            shooterLeftMotor.getVelocity().setUpdateFrequency(50);
+            shooterCenterMotor.getVelocity().setUpdateFrequency(50);
+            shooterRightMotor.getVelocity().setUpdateFrequency(50);
+            shooterLeftMotorTwo.getVelocity().setUpdateFrequency(50);
+            shooterRightMotorTwo.getVelocity().setUpdateFrequency(50);
 
             // Configure Followers: Using the boolean parameter to oppose leader direction
   
@@ -139,6 +147,10 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
             hoodPivotMotor.getConfigurator().apply(pivotConfig);
             hoodPivotMotor.setPosition(0);
+            hoodPivotMotor.getPosition().setUpdateFrequency(50);
+            hoodPivotMotor.getStatorCurrent().setUpdateFrequency(50);
+            hoodPivotMotor.getVelocity().setUpdateFrequency(50);
+
 
             /* --- Feeder Config --- */
             var feederConfig = new TalonFXConfiguration();
@@ -155,12 +167,15 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             feederConfig.Feedback.SensorToMechanismRatio = (20.0/14.0);
             
             feederMotor.getConfigurator().apply(feederConfig);
+            feederMotor.getVelocity().setUpdateFrequency(50);
 
             CANrangeConfiguration CANrangeConfig = new CANrangeConfiguration();
             CANrangeConfig.ProximityParams.ProximityThreshold = Constants.shooterConstants.CANRangeProximity;
             CANrangeConfig.ToFParams.UpdateFrequency = 50; 
             leftCANrange.getConfigurator().apply(CANrangeConfig);
+            leftCANrange.getIsDetected().setUpdateFrequency(50);
             rightCANrange.getConfigurator().apply(CANrangeConfig);
+            rightCANrange.getIsDetected().setUpdateFrequency(50);
         }
 
         /**
@@ -170,10 +185,14 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
          */
         public void setShooterSpeeds(double mainRPS) {
             shooterLeftMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
-            shooterCenterMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
+            if (Constants.is11270){
+                shooterCenterMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
+            } else{
+                shooterLeftMotorTwo.setControl(m_velocityRequest.withVelocity(mainRPS));
+                shooterRightMotorTwo.setControl(m_velocityRequest.withVelocity(mainRPS));
+            }
             shooterRightMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
-            shooterLeftMotorTwo.setControl(m_velocityRequest.withVelocity(mainRPS));
-            shooterRightMotorTwo.setControl(m_velocityRequest.withVelocity(mainRPS));
+            
         }
 
         /**
@@ -203,20 +222,29 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
         public void stopShooter(){
             shooterLeftMotor.stopMotor();
-            shooterCenterMotor.stopMotor();
+            if (Constants.is11270){
+                shooterCenterMotor.stopMotor();
+            } else{
+                shooterLeftMotorTwo.stopMotor();
+                shooterRightMotorTwo.stopMotor();
+            }
             shooterRightMotor.stopMotor();
-            shooterLeftMotorTwo.stopMotor();
-            shooterRightMotorTwo.stopMotor();
+            
         }
 
         public void stopAll() {
             shooterLeftMotor.stopMotor();
-            shooterCenterMotor.stopMotor();
+            if (Constants.is11270){
+                shooterCenterMotor.stopMotor();
+
+            } else{
+                shooterLeftMotorTwo.stopMotor();
+                shooterRightMotorTwo.stopMotor();
+            }
             shooterRightMotor.stopMotor();
             feederMotor.stopMotor();
             hoodPivotMotor.stopMotor();
-            shooterLeftMotorTwo.stopMotor();
-            shooterRightMotorTwo.stopMotor();
+           
         }
 
         public double getTimeSinceLastDetected() {
@@ -236,31 +264,24 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
         @Override
         public void periodic() {
-            SmartDashboard.putNumber("Shooter Left RPS", shooterLeftMotor.getVelocity().getValueAsDouble());
-            SmartDashboard.putNumber("Shooter Center RPS", shooterCenterMotor.getVelocity().getValueAsDouble());
-            SmartDashboard.putNumber("Shooter Right RPS", shooterRightMotor.getVelocity().getValueAsDouble());
-
-            SmartDashboard.putNumber("Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble()*360);
-            SmartDashboard.putNumber("Last CANRange time", getTimeSinceLastDetected());
-            SmartDashboard.putString("Current Shooter State", currentState.toString());
-            SmartDashboard.putNumber("Stator CUrrent Draw", hoodPivotMotor.getStatorCurrent().getValueAsDouble());
+            SmartDashboard.putNumber("Shooter/Shooter RPS", shooterLeftMotor.getVelocity().getValueAsDouble());
+            SmartDashboard.putNumber("Shooter/Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble()*360);
+            SmartDashboard.putString("Shooter/Shooter State", this.currentState.toString());
+            SmartDashboard.putBoolean("Shooter/Ball In Shooter", isBallDetected().getAsBoolean());
             if ((m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20)&& hoodPivotMotor.getVelocity().getValueAsDouble() < 1)&& currentState == ShooterStates.REZERO){
                 driveHoodVoltage(0);
                 resetHoodEncoder();
                 setSoftLimits(false);
                 this.currentState = ShooterStates.IDLE;
             }
-
-            
           // Update the timestamp whenever either sensor detects an object
             boolean detected =
-                leftCANrange.getIsDetected().refresh().getValue() ||
-                rightCANrange.getIsDetected().refresh().getValue();
+                leftCANrange.getIsDetected().getValue() ||
+                rightCANrange.getIsDetected().getValue();
 
             if (detected){
                 m_lastDetectedTime = Timer.getFPGATimestamp();
             }
-
         super.periodic();
     }
 
@@ -269,13 +290,13 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
         }
 
         public boolean shooterAtSpeed(double velocityTolerance){
-            return(shooterCenterMotor.getClosedLoopError().refresh().getValueAsDouble() < velocityTolerance)&&
-            (shooterLeftMotor.getClosedLoopError().refresh().getValueAsDouble() < velocityTolerance)&&
-            (shooterRightMotor.getClosedLoopError().refresh().getValueAsDouble() < velocityTolerance);
+            return(shooterCenterMotor.getClosedLoopError().getValueAsDouble() < velocityTolerance)&&
+            (shooterLeftMotor.getClosedLoopError().getValueAsDouble() < velocityTolerance)&&
+            (shooterRightMotor.getClosedLoopError().getValueAsDouble() < velocityTolerance);
         }
 
         public boolean atState(double angleTolerance, double velocityTolerance){
-            return (Units.rotationsToDegrees(Math.abs(hoodPivotMotor.getClosedLoopError().refresh().getValueAsDouble())) < angleTolerance) &&
+            return (Units.rotationsToDegrees(Math.abs(hoodPivotMotor.getClosedLoopError().getValueAsDouble())) < angleTolerance) &&
             shooterAtSpeed(velocityTolerance);
         }
 
@@ -295,9 +316,9 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                 case TEST:
                     command = run(() -> {
 
-                        double targetRPS = SmartDashboard.getNumber("Input RPS",0 );
-                        double targetAngle = SmartDashboard.getNumber("Input Hood Angle", 0);
-                        boolean shouldFeed = SmartDashboard.getBoolean("Enable Feeder", false);
+                        double targetRPS = SmartDashboard.getNumber("Shooter Inputs/Input RPS",0 );
+                        double targetAngle = SmartDashboard.getNumber("Shooter Inputs/Input Hood Angle", 0);
+                        boolean shouldFeed = SmartDashboard.getBoolean("Shooter Inputs/Enable Feeder", false);
 
                         // Apply to hardware
                         setHoodPosition(targetAngle);

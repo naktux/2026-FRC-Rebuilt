@@ -208,8 +208,6 @@ public class SuperStructure extends SubsystemBase {
 
     @Override
     public void periodic() {
-        // Standard WPILib periodic loop if needed
-        SmartDashboard.putBoolean("is deployed", m_intake.isDeployed());
     }
 
     public void updateLED() {

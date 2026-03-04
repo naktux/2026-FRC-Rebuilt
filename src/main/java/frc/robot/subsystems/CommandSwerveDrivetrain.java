@@ -77,6 +77,9 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private double rotationReleaseStartTime = -1.0;
     private static final double ROTATION_SETTLE_TIME = 0.3; // 300 ms
     private boolean isSettlingAfterRelease = false;
+    final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
+    private Pose2d currentPose;
+
 
     
 
@@ -214,7 +217,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         SwerveModuleConstants<?, ?, ?>... modules
     ) {
         super(drivetrainConstants, odometryUpdateFrequency, odometryStandardDeviation, visionStandardDeviation, modules);
-        lastHeldPosition = this.getState().Pose.getRotation();
+        currentPose = this.getState().Pose;
+        lastHeldPosition = currentPose.getRotation();
         if (Utils.isSimulation()) {
             startSimThread();
         }
@@ -274,21 +278,15 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     @Override
     public void periodic() {
-        SmartDashboard.putNumber("Drive Voltage", getDriveVoltage());
-        SmartDashboard.putNumber("Steer Voltage", getRotVoltage());
-        SmartDashboard.putNumber("last Known Heading", lastHeldPosition.getDegrees());
-        m_field.setRobotPose(this.getState().Pose);
-        SmartDashboard.putData(m_field);
         var drivetrainState = this.getState();
+        currentPose = drivetrainState.Pose;
         m_field.setRobotPose(drivetrainState.Pose);
         SmartDashboard.putData(m_field);
 
-
         // Use the captured state for the record
         var currentState = new EstimatePose.RobotState(drivetrainState.Speeds, drivetrainState.Pose);
-
         if (DriverStation.isDisabled()){
-            lastHeldPosition = this.getState().Pose.getRotation();
+            lastHeldPosition = currentPose.getRotation();
         }
 
 
@@ -380,10 +378,9 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     }
 
     public Command SwerveWaypointDrive(Supplier<Pose2d> targetSupplier, Supplier<Rotation2d> rotSupplier, DoubleSupplier velInput){
-        final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
         return applyRequest(() -> {
             var speeds = m_SwerveController.calculate(
-                ()->this.getState().Pose, 
+                ()-> currentPose, 
                 targetSupplier,
                 null, 
                 null, 
@@ -393,9 +390,9 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 true
             );
             return driveRequest
-                .withVelocityX(speeds.vx().getAsDouble())
-                .withVelocityY(speeds.vy().getAsDouble())
-                .withRotationalRate(speeds.vr().getAsDouble());
+                .withVelocityX(speeds.vx())
+                .withVelocityY(speeds.vy())
+                .withRotationalRate(speeds.vr());
         });}
 
     public Command SwerveControllerDrive(
@@ -405,14 +402,12 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         Supplier<Rotation2d> rotSupplier, 
         DoubleSupplier vR
     ) {
-        final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
-
         return applyRequest(() -> {
-            Rotation2d currentHeading = this.getState().Pose.getRotation();
+            Rotation2d currentHeading = currentPose.getRotation();
             boolean hasManualRotation = false;
             double manualRot = 0.0;
             if (DriverStation.isAutonomous()){
-                lastHeldPosition = this.getState().Pose.getRotation();
+                lastHeldPosition = currentPose.getRotation();
             } else{
                 if (vR != null) {
                     manualRot = vR.getAsDouble();
@@ -467,7 +462,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 }
             }
             var speeds = m_SwerveController.calculate(
-                ()->this.getState().Pose, 
+                ()->currentPose, 
                 targetSupplier,
                 xInput, 
                 yInput, 
@@ -477,9 +472,9 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 false
         );      
         return driveRequest
-            .withVelocityX(speeds.vx().getAsDouble())
-            .withVelocityY(speeds.vy().getAsDouble())
-            .withRotationalRate(speeds.vr().getAsDouble());
+            .withVelocityX(speeds.vx())
+            .withVelocityY(speeds.vy())
+            .withRotationalRate(speeds.vr());
         }).withName("SwerveControllerDrive");
     }
 
@@ -500,6 +495,6 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
        return targetPose.getTranslation().minus(robotPose.getTranslation()).getAngle().getRadians();
    } 
     public double getAngle(){
-        return this.getState().Pose.getRotation().getRadians();
+        return currentPose.getRotation().getRadians();
     }
 }

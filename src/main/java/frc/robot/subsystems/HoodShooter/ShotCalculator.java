@@ -40,6 +40,12 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         private static final InterpolatingTreeMap<Double, Rotation2d> passingShotHoodAngleMap = new InterpolatingTreeMap<>(InverseInterpolator.forDouble(), Rotation2d::interpolate);
         private static final InterpolatingDoubleTreeMap passingShotFlywheelSpeedMap = new InterpolatingDoubleTreeMap();
         private static final InterpolatingDoubleTreeMap passingTimeOfFlightMap = new InterpolatingDoubleTreeMap();
+        private static Pose2d targetPose;
+        private static InterpolatingTreeMap<Double, Rotation2d> currentShotHoodAngleMap;
+        private static InterpolatingDoubleTreeMap currentShotFlywheelSpeedMap;
+        private static InterpolatingDoubleTreeMap currentTimeOfFlightMap;
+                Translation2d shooterOffset = Constants.robotToShooter.getTranslation().toTranslation2d();
+
 
     static {
         // Shooting Maps
@@ -135,14 +141,14 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
     }
 
     @Override
-    public void periodic() {
+    public void periodic() {    
         clearShootingParameters(); // Force recalculation every loop
         ShootParameters params = getParameters();
         
         // Dashboard Debugging
-        SmartDashboard.putNumber("Shot/Distance", params.initialDistance);
-        SmartDashboard.putNumber("Shot/HoodAngle", params.hoodAngle);
-        SmartDashboard.putBoolean("Shot/IsValid", params.isValid);
+        SmartDashboard.putNumber("Shot Calculator/Distance", params.initialDistance);
+        SmartDashboard.putNumber("Shot Calculator/Desired RPS", params.flywheelSpeed);
+        SmartDashboard.putNumber("Shot Calculator/Desired HoodAngle", params.hoodAngle);
     }
 
     public ShootParameters getParameters() {
@@ -167,10 +173,6 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         boolean isPastTrench = isRed ? (robotX < 11) : (robotX > 5.5);
         boolean isLeftRight = currentPose.getY() > 4;
 
-        Pose2d targetPose;
-        InterpolatingTreeMap<Double, Rotation2d> currentShotHoodAngleMap;
-        InterpolatingDoubleTreeMap currentShotFlywheelSpeedMap;
-        InterpolatingDoubleTreeMap currentTimeOfFlightMap;
 
         if (isPastTrench) {
             targetPose = isLeftRight ? new Pose2d(1, 7, new Rotation2d()) : new Pose2d(1, 1, new Rotation2d());
@@ -187,7 +189,6 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 
         // 3. TANGENTIAL VELOCITY COMPENSATION (The Missing Link)
         // If the robot is rotating, the shooter (being offset from center) has extra velocity
-        Translation2d shooterOffset = Constants.robotToShooter.getTranslation().toTranslation2d();
         double robotRotation = extrapolatedPose.getRotation().getRadians();
         
         double tangentVelX = -fieldSpeeds.omegaRadiansPerSecond * shooterOffset.getY();

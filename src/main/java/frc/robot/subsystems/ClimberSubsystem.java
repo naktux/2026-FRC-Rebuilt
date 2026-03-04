@@ -47,7 +47,7 @@ public class ClimberSubsystem extends SubsystemBase{
         climberMotor.getConfigurator().apply(climberMotorConfig);
 
         isExtended = false;
-        SmartDashboard.putNumber("Climber Test Pos (rotations)", 0);
+        SmartDashboard.putNumber("Climber Inputs/Climber Test Pos (rotations)", 0);
         climberMotor.setPosition(0);
         
     }
@@ -74,12 +74,11 @@ public class ClimberSubsystem extends SubsystemBase{
 
     @Override
     public void periodic(){
-        SmartDashboard.putNumber("climberRotations", climberMotor.getPosition().getValueAsDouble());
-        SmartDashboard.putString("current Climb State", currentState.toString());
+        SmartDashboard.putNumber("Climber/Rotations", climberMotor.getPosition().getValueAsDouble());
+        SmartDashboard.putString("Climber/Climb State", currentState.toString());
         if ((m_currentDebouncer.calculate(climberMotor.getStatorCurrent().getValueAsDouble() > 20)&& climberMotor.getVelocity().getValueAsDouble() < 1)&& currentState == ClimbStates.REZERO){
             driveClimberVoltage(0);
             resetClimberEncoder();
-            System.out.println("Climber rezeroed");
         }
     }
 
@@ -105,16 +104,14 @@ public class ClimberSubsystem extends SubsystemBase{
             command = runOnce(()->{
                 m_currentDebouncer.calculate(false);
                 driveClimberVoltage(5);
-                System.out.println("Climber rezeroing...");
             });
             isExtended = false;
             break;
 
             case TEST:
             command = run(() -> {
-                Double testPos = SmartDashboard.getNumber("Climber Test Pos (rotations)", 0.2);
+                Double testPos = SmartDashboard.getNumber("Climber Inputs/Climber Test Pos (rotations)", 0.2);
                 setPosition(testPos);
-                System.out.println("Climber position set to: " + testPos);
             });
             break;
 

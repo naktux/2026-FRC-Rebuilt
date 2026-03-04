@@ -124,7 +124,7 @@ public class SwerveController {
         final double finalVy = vy;
         final double finalVr = clampRotation ? MathUtil.clamp(vr,-2*Math.PI,2*Math.PI) : vr;
 
-        return new Speeds(() -> finalVx, () -> finalVy, () -> finalVr);
+        return new Speeds(finalVx, finalVy, finalVr);
     }
 
     public double getDistanceError() {
@@ -135,5 +135,5 @@ public class SwerveController {
         return Math.abs(rotationController.getPositionError());
     }
 
-    public record Speeds(DoubleSupplier vx, DoubleSupplier vy, DoubleSupplier vr) {}
+    public record Speeds(Double vx, Double vy, Double vr) {}
 }
