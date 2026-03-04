@@ -25,6 +25,7 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.networktables.GenericEntry;
 import edu.wpi.first.wpilibj.CAN;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.Tracer;
 import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -66,6 +67,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
         private final Debouncer m_currentDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising);
         private final Debouncer m_detectionDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising); // 100ms debounce
+
+        private final Tracer tracer = new Tracer();
 
 
         public ShooterSubsystem() {
@@ -264,26 +267,33 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
         @Override
         public void periodic() {
+            tracer.clearEpochs(); 
+
             SmartDashboard.putNumber("Shooter/Shooter RPS", shooterLeftMotor.getVelocity().getValueAsDouble());
             SmartDashboard.putNumber("Shooter/Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble()*360);
             SmartDashboard.putString("Shooter/Shooter State", this.currentState.toString());
             SmartDashboard.putBoolean("Shooter/Ball In Shooter", isBallDetected().getAsBoolean());
-            if ((m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20)&& hoodPivotMotor.getVelocity().getValueAsDouble() < 1)&& currentState == ShooterStates.REZERO){
+            tracer.addEpoch("SmartDashboard Updates");
+
+            if ((m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20) && 
+                hoodPivotMotor.getVelocity().getValueAsDouble() < 1) && 
+                currentState == ShooterStates.REZERO) {
+                
                 driveHoodVoltage(0);
                 resetHoodEncoder();
                 setSoftLimits(false);
                 this.currentState = ShooterStates.IDLE;
             }
-          // Update the timestamp whenever either sensor detects an object
-            boolean detected =
-                leftCANrange.getIsDetected().getValue() ||
-                rightCANrange.getIsDetected().getValue();
+            tracer.addEpoch("Rezero Logic");
 
-            if (detected){
+            boolean detected = leftCANrange.getIsDetected().getValue() || rightCANrange.getIsDetected().getValue();
+
+            if (detected) {
                 m_lastDetectedTime = Timer.getFPGATimestamp();
             }
-        super.periodic();
-    }
+            tracer.addEpoch("Sensor Checking");
+            tracer.printEpochs(); 
+        }
 
         public BooleanSupplier isBallDetected(){
             return () -> (getTimeSinceLastDetected() > 1);

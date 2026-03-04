@@ -14,6 +14,7 @@ public class EstimatePose {
     // Field dimensions in meters
     private static final double kFieldLength = 16.6;
     private static final double kFieldWidth = 8.1;
+    private boolean m_wasDisabled = false; // Add this to your class fields
 
     // Hub tags we trust more
     private static final Set<Integer> PRIORITY_TAGS = Set.of(
@@ -50,7 +51,15 @@ public class EstimatePose {
     }
 
     public void update(RobotState robotState, VisionUpdateConsumer visionConsumer) {
-        
+        boolean isCurrentlyDisabled = DriverStation.isDisabled();
+        if (isCurrentlyDisabled != m_wasDisabled) {
+            if (isCurrentlyDisabled) {
+                LimelightHelpers.SetIMUMode(m_name, 1); 
+            } else {
+                LimelightHelpers.SetIMUMode(m_name, 4);
+            }
+            m_wasDisabled = isCurrentlyDisabled;
+        }
         // megaTag 1 logic - Disabled/Auto only
         if (DriverStation.isDisabled() || DriverStation.isAutonomous()) {
             LimelightHelpers.PoseEstimate mt1 = LimelightHelpers.getBotPoseEstimate_wpiBlue(m_name);
@@ -66,13 +75,6 @@ public class EstimatePose {
                 }
             }
         }
-
-        // toggle da IMU based on movement
-        boolean isStationary = Math.abs(robotState.Speeds.vxMetersPerSecond) < 0.2
-                            && Math.abs(robotState.Speeds.vyMetersPerSecond) < 0.2
-                            && Math.abs(robotState.Speeds.omegaRadiansPerSecond) < Units.degreesToRadians(30);
-
-        LimelightHelpers.SetIMUMode(m_name, isStationary ? 1 : 2);
         LimelightHelpers.SetRobotOrientation(m_name, robotState.Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
 
         // MegaTag 2 Logic

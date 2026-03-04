@@ -30,6 +30,7 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Notifier;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.Tracer;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -79,6 +80,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private boolean isSettlingAfterRelease = false;
     final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
     private Pose2d currentPose;
+    private final Tracer tracer = new Tracer();    
 
 
     
@@ -278,22 +280,26 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     @Override
     public void periodic() {
+        tracer.clearEpochs();
         var drivetrainState = this.getState();
         currentPose = drivetrainState.Pose;
+        tracer.addEpoch("Pose Fetched");
         m_field.setRobotPose(drivetrainState.Pose);
         SmartDashboard.putData(m_field);
-
+        tracer.addEpoch("Pose Published");
         // Use the captured state for the record
-        var currentState = new EstimatePose.RobotState(drivetrainState.Speeds, drivetrainState.Pose);
         if (DriverStation.isDisabled()){
             lastHeldPosition = currentPose.getRotation();
         }
+        tracer.addEpoch("Last Heading Updated");
 
-
+        var currentState = new EstimatePose.RobotState(drivetrainState.Speeds, drivetrainState.Pose);
         m_EstimatePose.update(currentState, (visionPose, timestamp, stdDevs) -> {
             this.setVisionMeasurementStdDevs(stdDevs);
             this.addVisionMeasurement(visionPose, timestamp);
         });
+            tracer.addEpoch("Vision Calculated");
+
         /*
          * Periodically try to apply the operator perspective.
          * If we haven't applied the operator perspective before, then we should apply it regardless of DS state.
@@ -311,6 +317,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 m_hasAppliedOperatorPerspective = true;
             });
         }
+        tracer.addEpoch("Operator Perspective applied");
+
     }
 
     private void startSimThread() {
