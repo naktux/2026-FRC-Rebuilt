@@ -309,6 +309,14 @@ public class RobotContainer {
         );
     }
 
+    public Command driveToIntakeWithAngle(positions pos, DoubleSupplier angle){
+        return new ParallelDeadlineGroup(
+            drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null,null,()->Rotation2d.fromRadians(angle.getAsDouble()),null)
+            .until(() -> drivetrain.getDistanceError() < 0.05),
+            m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE)
+        );
+    }
+
     public Command driveToIntakWayPoint(positions pos, double velocity){
         return new ParallelDeadlineGroup(
             drivetrain.SwerveWaypointDrive(()->waypoints.get(pos), null, ()->velocity)
@@ -343,7 +351,7 @@ public class RobotContainer {
             driveTo(positions.LeftSideCenterHub, 0.05),
             driveToIntakWayPoint(positions.LeftSideCenterTrench, 3.0),
             driveTo(positions.PastLeftTrenchLittle, 0.05),
-            driveToWayPoint(positions.StartLeft, 0.05, 3.0),
+            driveToWayPointWithAngle(positions.StartLeft, 0.05,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 3.0),
             aimingAutonCommand(positions.LeftTrenchScore),
             firingAutonCommand(positions.LeftTrenchScore)
 
