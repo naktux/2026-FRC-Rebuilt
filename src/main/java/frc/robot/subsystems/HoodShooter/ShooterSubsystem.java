@@ -267,13 +267,13 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
         @Override
         public void periodic() {
-            tracer.clearEpochs(); 
+            // tracer.clearEpochs(); 
 
             SmartDashboard.putNumber("Shooter/Shooter RPS", shooterLeftMotor.getVelocity().getValueAsDouble());
             SmartDashboard.putNumber("Shooter/Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble()*360);
             SmartDashboard.putString("Shooter/Shooter State", this.currentState.toString());
             SmartDashboard.putBoolean("Shooter/Ball In Shooter", isBallDetected().getAsBoolean());
-            tracer.addEpoch("SmartDashboard Updates");
+            // tracer.addEpoch("SmartDashboard Updates");
 
             if ((m_currentDebouncer.calculate(hoodPivotMotor.getStatorCurrent().getValueAsDouble() > 20) && 
                 hoodPivotMotor.getVelocity().getValueAsDouble() < 1) && 
@@ -284,15 +284,15 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                 setSoftLimits(false);
                 this.currentState = ShooterStates.IDLE;
             }
-            tracer.addEpoch("Rezero Logic");
+            // tracer.addEpoch("Rezero Logic");
 
             boolean detected = leftCANrange.getIsDetected().getValue() || rightCANrange.getIsDetected().getValue();
 
             if (detected) {
                 m_lastDetectedTime = Timer.getFPGATimestamp();
             }
-            tracer.addEpoch("Sensor Checking");
-            tracer.printEpochs(); 
+            // tracer.addEpoch("Sensor Checking");
+            // tracer.printEpochs(); 
         }
 
         public BooleanSupplier isBallDetected(){
