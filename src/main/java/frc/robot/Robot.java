@@ -7,11 +7,13 @@ package frc.robot;
 import com.ctre.phoenix6.HootAutoReplay;
 
 import edu.wpi.first.wpilibj.TimedRobot;
+import edu.wpi.first.wpilibj.Tracer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 
 public class Robot extends TimedRobot {
     private Command m_autonomousCommand;
+    Tracer tracer = new Tracer();
 
     private final RobotContainer m_robotContainer;
 
@@ -26,8 +28,12 @@ public class Robot extends TimedRobot {
 
     @Override
     public void robotPeriodic() {
+        tracer.clearEpochs();
         m_timeAndJoystickReplay.update();
+        tracer.addEpoch("Joystik update");
         CommandScheduler.getInstance().run(); 
+        tracer.addEpoch("Command Schedular Finished");
+        tracer.printEpochs(); 
     }
 
     @Override

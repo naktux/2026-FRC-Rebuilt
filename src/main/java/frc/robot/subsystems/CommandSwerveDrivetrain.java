@@ -318,6 +318,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             });
         }
         tracer.addEpoch("Operator Perspective applied");
+        tracer.printEpochs(); 
 
     }
 
