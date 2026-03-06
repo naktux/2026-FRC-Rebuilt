@@ -148,7 +148,11 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         // Dashboard Debugging
         SmartDashboard.putNumber("Shot Calculator/Distance", params.initialDistance);
         SmartDashboard.putNumber("Shot Calculator/Desired RPS", params.flywheelSpeed);
-        SmartDashboard.putNumber("Shot Calculator/Desired HoodAngle", params.hoodAngle);
+        SmartDashboard.putNumber("Shot Calculator/Desired Hood Angle", params.hoodAngle);
+        SmartDashboard.putNumber("Shot Calculator/Desired Robot Heading", Units.radiansToDegrees(params.robotHeadingRadians));
+        SmartDashboard.putNumber("Shot Calculator/Actual robot Heading", Units.radiansToDegrees(drive.getState().Pose.getRotation().getDegrees()));
+
+
     }
 
     public ShootParameters getParameters() {
