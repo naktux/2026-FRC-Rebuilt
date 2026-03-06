@@ -309,19 +309,7 @@ public class RobotContainer {
         );
     }
 
-<<<<<<< HEAD
     public Command driveToIntakeWayPoint(positions pos, double velocity){
-=======
-    public Command driveToIntakeWithAngle(positions pos, DoubleSupplier angle){
-        return new ParallelDeadlineGroup(
-            drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null,null,()->Rotation2d.fromRadians(angle.getAsDouble()),null)
-            .until(() -> drivetrain.getDistanceError() < 0.05),
-            m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE)
-        );
-    }
-
-    public Command driveToIntakWayPoint(positions pos, double velocity){
->>>>>>> 71f992144d7be0f215046b46e8a0bdb534c59ccc
         return new ParallelDeadlineGroup(
             drivetrain.SwerveWaypointDrive(()->waypoints.get(pos), null, ()->velocity)
                 .until(() -> drivetrain.getDistanceError() < 0.05),
