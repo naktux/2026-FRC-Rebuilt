@@ -103,12 +103,28 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             shotFlywheelSpeedMap.put(4.6, 69.0);
             // timeOfFlightMap.put(1.64, 0.93);
 
-            shotHoodAngleMap.put(2.75, Rotation2d.fromDegrees(21));
-            shotFlywheelSpeedMap.put(2.75, 51.0);
+            shotHoodAngleMap.put(2.75, Rotation2d.fromDegrees(25));
+            shotFlywheelSpeedMap.put(2.75, 48.0);
 
-            passingShotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0)); //outlier??
-            passingShotFlywheelSpeedMap.put(1.45, 20.0);
-            passingTimeOfFlightMap.put(1.64, 0.93);
+            timeOfFlightMap.put(2.74, 0.93);
+
+
+            passingShotHoodAngleMap.put(5.4, Rotation2d.fromDegrees(30.0)); 
+            passingShotFlywheelSpeedMap.put(5.4, 45.0);
+
+            passingShotHoodAngleMap.put(8.68, Rotation2d.fromDegrees(45.0)); 
+            passingShotFlywheelSpeedMap.put(8.68, 60.0);
+            passingTimeOfFlightMap.put(8.68, 1.55);
+
+
+            passingShotHoodAngleMap.put(6.28, Rotation2d.fromDegrees(35.0)); 
+            passingShotFlywheelSpeedMap.put(6.28, 52.0);
+            passingTimeOfFlightMap.put(6.28, 1.34);
+
+            passingTimeOfFlightMap.put(7.81, 1.51);
+
+            passingTimeOfFlightMap.put(8.79, 1.52);
+
 
         }
     }
