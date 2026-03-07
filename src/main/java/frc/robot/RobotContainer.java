@@ -108,11 +108,11 @@ public class RobotContainer {
     }
 
     public void updateDriveInput(){
-        modifiedDriveInput = m_DriveInput.getShapedInput(()-> joystick.getLeftX(),()-> joystick.getLeftY());
-        // modifiedDriveInput = new Translation2d((joystick.getLeftX()*0.75),(joystick.getLeftY()*0.75));
+        // modifiedDriveInput = m_DriveInput.getShapedInput(()-> joystick.getLeftX(),()-> joystick.getLeftY());
+        modifiedDriveInput = new Translation2d((joystick.getLeftX()*0.75),(joystick.getLeftY()));
 
-        modifiedRotInput = m_RotInput.getShapedInput(()-> joystick.getRightX(), ()->joystick.getRightY());
-        // modifiedRotInput = new Translation2d(joystick.getRightX(), joystick.getRightY());
+        // modifiedRotInput = m_RotInput.getShapedInput(()-> joystick.getRightX(), ()->joystick.getRightY());
+        modifiedRotInput = new Translation2d(joystick.getRightX(), joystick.getRightY());
 
     }
 
@@ -360,7 +360,7 @@ public class RobotContainer {
             driveToWayPoint(positions.PastRightTrenchFar, 0.1, 4.0), //may need superfar trench
             driveToIntake(positions.RightSideCenterBallOne), 
                 //return
-            driveToWayPoint(positions.PastRightTrenchLittle, 0.1, 3.0),
+            driveToWayPoint(positions.PastRightTrenchLittle, 0.05, 3.0),
             driveToWayPointWithAngle(positions.StartRight, 0.05, ()->ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 3.0), 
             aimingAutonCommand(positions.RightScore),
             firingAutonCommand(positions.RightScore),
@@ -379,7 +379,7 @@ public class RobotContainer {
             ),
             driveTo(positions.StartRight, 0.1),
             driveToWayPoint(positions.PastRightTrenchLittle, 0.1, 4.0),
-            driveToWayPoint(positions.PastRightTrenchFar, 0.1, 4.0), //may need superfar trench
+            driveToWayPoint(positions.PastRightTrenchFar, 0.1, 4.0), 
             driveToIntake(positions.RightSideCenterBallOne), 
                 //return
             driveToWayPoint(positions.PastRightTrenchLittle, 0.1, 3.0),

@@ -83,27 +83,23 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             passingTimeOfFlightMap.put(1.64, 0.93);
         } else{
 
-            shotHoodAngleMap.put(2.6, Rotation2d.fromDegrees(18));
-            shotFlywheelSpeedMap.put(2.6, 60.0);
-            timeOfFlightMap.put(1.64, 0.93);
-
-            shotHoodAngleMap.put(2.02, Rotation2d.fromDegrees(15));
-            shotFlywheelSpeedMap.put(2.02, 60.0);
+            // shotHoodAngleMap.put(2.6, Rotation2d.fromDegrees(18));
+            // shotFlywheelSpeedMap.put(2.6, 60.0);
             // timeOfFlightMap.put(1.64, 0.93);
+
+            // shotHoodAngleMap.put(2.02, Rotation2d.fromDegrees(15));
+            // shotFlywheelSpeedMap.put(2.02, 60.0);
             
-            shotHoodAngleMap.put(3.2, Rotation2d.fromDegrees(18.5));
-            shotFlywheelSpeedMap.put(3.2, 64.0);
-            // timeOfFlightMap.put(1.64, 0.93);
+            // shotHoodAngleMap.put(3.2, Rotation2d.fromDegrees(18.5));
+            // shotFlywheelSpeedMap.put(3.2, 64.0);
 
-            shotHoodAngleMap.put(1.8, Rotation2d.fromDegrees(13));
-            shotFlywheelSpeedMap.put(1.8, 60.0);
-            // timeOfFlightMap.put(1.64, 0.93);
+            // shotHoodAngleMap.put(1.8, Rotation2d.fromDegrees(13));
+            // shotFlywheelSpeedMap.put(1.8, 60.0);
 
-            shotHoodAngleMap.put(4.6, Rotation2d.fromDegrees(24.7));
-            shotFlywheelSpeedMap.put(4.6, 69.0);
-            // timeOfFlightMap.put(1.64, 0.93);
+            // shotHoodAngleMap.put(4.6, Rotation2d.fromDegrees(24.7));
+            // shotFlywheelSpeedMap.put(4.6, 69.0);
 
-            shotHoodAngleMap.put(2.75, Rotation2d.fromDegrees(25));
+            shotHoodAngleMap.put(2.75, Rotation2d.fromDegrees(25)); //approved
             shotFlywheelSpeedMap.put(2.75, 48.0);
 
             timeOfFlightMap.put(2.74, 0.93);
@@ -164,7 +160,11 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         // Dashboard Debugging
         SmartDashboard.putNumber("Shot Calculator/Distance", params.initialDistance);
         SmartDashboard.putNumber("Shot Calculator/Desired RPS", params.flywheelSpeed);
-        SmartDashboard.putNumber("Shot Calculator/Desired HoodAngle", params.hoodAngle);
+        SmartDashboard.putNumber("Shot Calculator/Desired Hood Angle", params.hoodAngle);
+        SmartDashboard.putNumber("Shot Calculator/Desired Robot Heading", Units.radiansToDegrees(params.robotHeadingRadians));
+        SmartDashboard.putNumber("Shot Calculator/Actual robot Heading", Units.radiansToDegrees(drive.getState().Pose.getRotation().getDegrees()));
+
+
     }
 
     public ShootParameters getParameters() {
