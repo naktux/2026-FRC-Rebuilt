@@ -83,7 +83,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 
             passingTimeOfFlightMap.put(1.64, 0.93);
         } else{
-
+            // higher shots
             // shotHoodAngleMap.put(2.6, Rotation2d.fromDegrees(18));
             // shotFlywheelSpeedMap.put(2.6, 60.0);
             // timeOfFlightMap.put(1.64, 0.93);
@@ -100,10 +100,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             // shotHoodAngleMap.put(4.6, Rotation2d.fromDegrees(24.7));
             // shotFlywheelSpeedMap.put(4.6, 69.0);
 
-<<<<<<< HEAD
-            shotHoodAngleMap.put(2.75, Rotation2d.fromDegrees(25)); //approved
-            shotFlywheelSpeedMap.put(2.75, 48.0);
-=======
+            // lower shots
             shotHoodAngleMap.put(1.58, Rotation2d.fromDegrees(14));
             shotHoodAngleMap.put(2.01, Rotation2d.fromDegrees(20));
             shotHoodAngleMap.put(2.30, Rotation2d.fromDegrees(22));
@@ -111,8 +108,6 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             shotHoodAngleMap.put(3.51, Rotation2d.fromDegrees(33));
             shotHoodAngleMap.put(4.25, Rotation2d.fromDegrees(36));
             shotHoodAngleMap.put(5.05, Rotation2d.fromDegrees(42));
-            shotHoodAngleMap.put(5.05, Rotation2d.fromDegrees(42));
->>>>>>> 34e76dd
 
             shotFlywheelSpeedMap.put(1.58, 43.0);
             shotFlywheelSpeedMap.put(2.01, 44.0);
@@ -120,30 +115,27 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             shotFlywheelSpeedMap.put(2.75, 48.0);
             shotFlywheelSpeedMap.put(3.51, 50.0);
             shotFlywheelSpeedMap.put(4.25, 52.0);
-            shotFlywheelSpeedMap.put(4.25, 52.0);
             shotFlywheelSpeedMap.put(5.05, 53.0);
-
             
-            timeOfFlightMap.put(2.74, 0.93);
+            // timeOfFlightMap.put(2.74, 0.93); //example value
+            timeOfFlightMap.put(3.42, 1.16);
+            timeOfFlightMap.put(3.46, 1.00);
+            timeOfFlightMap.put(4.96, 1.13);
+            timeOfFlightMap.put(1.91, 1.12);
+            timeOfFlightMap.put(3.20, 1.25);
 
-
-            passingShotHoodAngleMap.put(5.4, Rotation2d.fromDegrees(30.0)); 
-            passingShotFlywheelSpeedMap.put(5.4, 45.0);
-
-            passingShotHoodAngleMap.put(8.68, Rotation2d.fromDegrees(45.0)); 
-            passingShotFlywheelSpeedMap.put(8.68, 60.0);
-            passingTimeOfFlightMap.put(8.68, 1.55);
-
-
+            passingShotHoodAngleMap.put(5.4, Rotation2d.fromDegrees(30.0));
             passingShotHoodAngleMap.put(6.28, Rotation2d.fromDegrees(35.0)); 
+            passingShotHoodAngleMap.put(8.68, Rotation2d.fromDegrees(45.0)); 
+
+            passingShotFlywheelSpeedMap.put(5.4, 45.0);
             passingShotFlywheelSpeedMap.put(6.28, 52.0);
+            passingShotFlywheelSpeedMap.put(8.68, 60.0);
+
             passingTimeOfFlightMap.put(6.28, 1.34);
-
             passingTimeOfFlightMap.put(7.81, 1.51);
-
+            passingTimeOfFlightMap.put(8.68, 1.55);
             passingTimeOfFlightMap.put(8.79, 1.52);
-
-
         }
     }
 
