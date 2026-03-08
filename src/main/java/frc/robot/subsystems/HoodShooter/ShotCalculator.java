@@ -10,6 +10,9 @@ import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.interpolation.InverseInterpolator;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.StructArrayPublisher;
+import edu.wpi.first.networktables.StructPublisher;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -178,7 +181,6 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
     public void periodic() {    
         clearShootingParameters(); // Force recalculation every loop
         ShootParameters params = getParameters();
-        
         // Dashboard Debugging
         SmartDashboard.putNumber("Shot Calculator/Distance", params.initialDistance);
         SmartDashboard.putNumber("Shot Calculator/Desired RPS", params.flywheelSpeed);
@@ -223,6 +225,10 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             currentShotFlywheelSpeedMap = shotFlywheelSpeedMap;
             currentTimeOfFlightMap = timeOfFlightMap;
         }
+
+        StructPublisher<Pose2d> shooterPublisher = NetworkTableInstance.getDefault()
+            .getStructTopic("ShooterTargetPose", Pose2d.struct).publish();
+            shooterPublisher.set(targetPose);
 
         // 3. TANGENTIAL VELOCITY COMPENSATION (The Missing Link)
         // If the robot is rotating, the shooter (being offset from center) has extra velocity

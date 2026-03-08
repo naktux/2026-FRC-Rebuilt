@@ -24,6 +24,8 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.units.Unit;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
@@ -234,6 +236,8 @@ public class RobotContainer {
     public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftSideCenterHub,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastRightBump,RightBumpScore}
     // 1. Define Waypoints
     public void generateAutoWaypoints() {
+        StructArrayPublisher<Pose2d> waypointPublisher = NetworkTableInstance.getDefault()
+            .getStructArrayTopic("AutoWaypoints", Pose2d.struct).publish();
         waypoints.put(positions.StartLeft, new Pose2d(3.5, 7.4, Rotation2d.fromDegrees(180)));
         waypoints.put(positions.ScoreTopLeft, new Pose2d(3.3,6.75, Rotation2d.fromDegrees(-45))); //push into wall?
         waypoints.put(positions.PastLeftTrenchLittle, new Pose2d(6, 7.4, Rotation2d.fromDegrees(180)));
@@ -261,10 +265,11 @@ public class RobotContainer {
         if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
             waypoints.replaceAll((pos, pose) -> FlippingUtil.flipFieldPose(pose));
         }
+        waypointPublisher.set(waypoints.values().toArray(new Pose2d[0]));
     }
 
 
-    // 2. Helper to create a drive command with the error check
+    // 2. Helper to create a drive command with the error check 
     private Command driveTo(positions pos, double errorMargin) {
         return drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, null, null)
                 .until(() -> drivetrain.getDistanceError() < errorMargin);
