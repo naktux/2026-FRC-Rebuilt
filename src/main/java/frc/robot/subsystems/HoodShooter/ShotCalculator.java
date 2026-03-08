@@ -205,9 +205,9 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         );
 
         var alliance = DriverStation.getAlliance();
-        boolean isRed = alliance.orElse(Alliance.Blue) == Alliance.Red;
+        boolean isRed = alliance.orElse(Alliance.Blue) == Alliance.Red; 
         double robotX = currentPose.getX();
-        boolean isPastTrench = isRed ? (robotX < 11) : (robotX > 5.5);
+        boolean isPastTrench = isRed ? (robotX > 11) : (robotX > 5.5);
         boolean isLeftRight = currentPose.getY() > 4;
 
 
