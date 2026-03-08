@@ -43,6 +43,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
         private double inputRPS;
         private double inputHoodAngle;
         private boolean enableFeeder;
+        // private double inputFeederRPS;
             // Shooter Motors
         private final TalonFX shooterLeftMotor;
         private final TalonFX shooterCenterMotor;
@@ -76,9 +77,11 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             inputRPS = 0;
             inputHoodAngle = 2;
             enableFeeder = false;
+            // inputFeederRPS = 0;
             SmartDashboard.putNumber("Shooter Inputs/Input RPS", inputRPS);
             SmartDashboard.putNumber("Shooter Inputs/Input Hood Angle", inputHoodAngle);
             SmartDashboard.putBoolean("Shooter Inputs/Enable Feeder", enableFeeder);
+            // SmartDashboard.putNumber("Shooter Inputs/Input Feeder RPS", inputFeederRPS);
             shooterLeftMotor = new TalonFX(Constants.CANID.shooterLeft,Constants.CANivore);
             shooterCenterMotor = new TalonFX(Constants.CANID.shooterMiddle,Constants.CANivore);
             shooterRightMotor = new TalonFX(Constants.CANID.shooterRight,Constants.CANivore);
@@ -329,11 +332,12 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         double targetRPS = SmartDashboard.getNumber("Shooter Inputs/Input RPS",0 );
                         double targetAngle = SmartDashboard.getNumber("Shooter Inputs/Input Hood Angle", 0);
                         boolean shouldFeed = SmartDashboard.getBoolean("Shooter Inputs/Enable Feeder", false);
+                        // double targetFeederRPS = SmartDashboard.getNumber("Shooter Inputs/Input Feeder RPS", 0);
 
                         // Apply to hardware
                         setHoodPosition(targetAngle);
                         setShooterSpeeds(targetRPS);
-                        setFeederVelocity(shouldFeed ? 75 : 0);
+                        setFeederVelocity(shouldFeed ? 80 : 0);
                     });
                     break;
 
@@ -342,7 +346,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         var params = ShotCalculator.getInstance().getParameters();
                         setHoodPosition(params.hoodAngle());
                         setShooterSpeeds(params.flywheelSpeed());
-                        setFeederVelocity(75);
+                        setFeederVelocity(80);
                     });
                     break;
 

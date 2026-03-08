@@ -51,7 +51,7 @@ public class Constants {
 
     public class intakeConstants{
         public static final double homeAngle = 120;
-        public static final double deployedAngle = 7;
+        public static final double deployedAngle = 3;
         public static final double travelAngle = 15;
         public static final double shootingAngle = 60;
         public static final double startingPosAngle = 120; 
@@ -77,7 +77,7 @@ public class Constants {
         public static final double deadband = 0.01;
         
         public static final PIDController translationController = new PIDController(4, 0, 0, 0.15);
-        public static final PIDController rotationController = new PIDController(4, 0, 0.15);
+        public static final PIDController rotationController = new PIDController(6, 0, 0.15);
         public static final double kFrontLeftEncoderOffset = is11270 ? -0.210205078125 : -0.32397;
         public static final double kFrontRightEncoderOffset = is11270 ? 0.31982421875 : 0.44995;
         public static final double kBackLeftEncoderOffset = is11270 ? (-0.21875 - (0.88 / 360.0)) : -0.06885;
