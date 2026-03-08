@@ -332,7 +332,7 @@ public class RobotContainer {
 
         m_chooser.addOption("Left Center Double Swipe", new SequentialCommandGroup(
             new ParallelDeadlineGroup(
-                drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartLeft))), //seed starting pos
+                drivetrain.runOnce(()-> drivetrain.resetTranslation(waypoints.get(positions.StartLeft).getTranslation())), //seed starting pos
                 m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
             ),
             driveTo(positions.StartLeft, 1.0), //ensure team isnt a clown
@@ -446,6 +446,7 @@ public class RobotContainer {
 
 
     public Command getAutonomousCommand() {
+        generateAutoWaypoints();
         return m_chooser.getSelected();
     }
 
