@@ -328,6 +328,16 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     }
 
+    public void applyteleopOperatorPerspective(){
+         DriverStation.getAlliance().ifPresent(allianceColor -> {
+                setOperatorPerspectiveForward(
+                    allianceColor == Alliance.Red
+                        ? kRedAlliancePerspectiveRotation
+                        : kBlueAlliancePerspectiveRotation
+                );
+            });
+    }
+
     public void applyOperatorPerspective(){
         setOperatorPerspectiveForward(new Rotation2d());
     }
