@@ -136,14 +136,20 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             timeOfFlightMap.put(4.83, 1.13);
             timeOfFlightMap.put(5.05, 1.07);
 
-
+            passingShotHoodAngleMap.put(1.58, Rotation2d.fromDegrees(23.0));
             passingShotHoodAngleMap.put(5.4, Rotation2d.fromDegrees(30.0));
             passingShotHoodAngleMap.put(6.28, Rotation2d.fromDegrees(35.0)); 
             passingShotHoodAngleMap.put(8.68, Rotation2d.fromDegrees(45.0)); 
+            passingShotHoodAngleMap.put(10.52, Rotation2d.fromDegrees(45.0)); 
+            passingShotHoodAngleMap.put(13.34, Rotation2d.fromDegrees(45.0)); 
 
+            passingShotFlywheelSpeedMap.put(1.58, 40.0);
             passingShotFlywheelSpeedMap.put(5.4, 45.0);
             passingShotFlywheelSpeedMap.put(6.28, 52.0);
             passingShotFlywheelSpeedMap.put(8.68, 60.0);
+            passingShotFlywheelSpeedMap.put(10.52, 60.0);
+            passingShotFlywheelSpeedMap.put(13.34, 73.0);
+
 
             passingTimeOfFlightMap.put(6.28, 1.34);
             passingTimeOfFlightMap.put(7.81, 1.51);
@@ -183,6 +189,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
     public void periodic() {    
         clearShootingParameters(); // Force recalculation every loop
         ShootParameters params = getParameters();
+        
         // Dashboard Debugging
         SmartDashboard.putNumber("Shot Calculator/Distance", params.initialDistance);
         SmartDashboard.putNumber("Shot Calculator/Desired RPS", params.flywheelSpeed);
@@ -209,7 +216,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         );
 
         var alliance = DriverStation.getAlliance();
-        boolean isRed = alliance.orElse(Alliance.Blue) == Alliance.Red; 
+        boolean isRed = alliance.orElse(Alliance.Blue) == Alliance.Red;
         double robotX = currentPose.getX();
         boolean isPastTrench = isRed ? (robotX < 11) : (robotX > 5.5);
         boolean isLeftRight = currentPose.getY() > 4;

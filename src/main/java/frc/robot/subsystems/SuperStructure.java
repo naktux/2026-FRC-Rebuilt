@@ -7,10 +7,18 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.WaitCommand;
 import frc.robot.subsystems.HoodShooter.ShooterSubsystem;
 import frc.robot.subsystems.HoodShooter.ShotCalculator;
 import frc.robot.subsystems.LEDSubsystem.animation;
+import frc.robot.subsystems.SuperStructure.DriveStates;
+import frc.robot.subsystems.SuperStructure.HopperStates;
+import frc.robot.subsystems.SuperStructure.IntakeRollerState;
+import frc.robot.subsystems.SuperStructure.IntakeStates;
+import frc.robot.subsystems.SuperStructure.ShooterStates;
 
 public class SuperStructure extends SubsystemBase {
     public static final RGBWColor kGreen = new RGBWColor(0, 217, 0, 0);
@@ -144,10 +152,13 @@ public class SuperStructure extends SubsystemBase {
             setHopperState(hState);
             this.driveState = dState;
             updateLED();
-            if (this.intakeState == IntakeStates.INTAKE_TRAVEL && sState == ShooterStates.SHOOTING){
-                setIntakeState(IntakeStates.AGITATING);
-                setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);
-            }
+            if (this.intakeState == IntakeStates.INTAKE_TRAVEL && sState == ShooterStates.SHOOTING) {
+            new SequentialCommandGroup(
+                new WaitCommand(1.0), 
+                new InstantCommand(() -> setIntakeState(IntakeStates.AGITATING)),
+                new InstantCommand(() -> setIntakeRollerState(IntakeRollerState.INTAKE_SLOW))
+            ).schedule(); 
+        }
         }).finallyDo((interrupted) -> {
             setShooterState(ShooterStates.IDLE);
             setHopperState(HopperStates.OFF);
