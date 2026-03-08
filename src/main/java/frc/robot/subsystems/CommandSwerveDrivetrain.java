@@ -25,6 +25,8 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.util.sendable.Sendable;
+import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Notifier;
@@ -264,7 +266,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         double module3Voltage = this.getModule(2).getDriveMotor().getMotorVoltage().getValueAsDouble();
         double module4Voltage = this.getModule(3).getDriveMotor().getMotorVoltage().getValueAsDouble();
         return (module1Voltage + module2Voltage + module3Voltage + module4Voltage) / 4.0;  
-   }
+    }
 
    public double getRotVoltage(){
         double module1Voltage = this.getModule(0).getSteerMotor().getMotorVoltage().getValueAsDouble();
@@ -272,11 +274,13 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         double module3Voltage = this.getModule(2).getSteerMotor().getMotorVoltage().getValueAsDouble();
         double module4Voltage = this.getModule(3).getSteerMotor().getMotorVoltage().getValueAsDouble();
         return (module1Voltage + module2Voltage + module3Voltage + module4Voltage) / 4.0;  
-   }
+    }
 
-   public void resetLatestHeading(){
+    public void resetLatestHeading(){
         lastHeldPosition = this.getState().Pose.getRotation();
-   }
+    }
+
+    
 
     @Override
     public void periodic() {
@@ -287,6 +291,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         m_field.setRobotPose(drivetrainState.Pose);
         SmartDashboard.putData(m_field);
         tracer.addEpoch("Pose Published");
+        
         // Use the captured state for the record
         if (DriverStation.isDisabled()){
             lastHeldPosition = currentPose.getRotation();

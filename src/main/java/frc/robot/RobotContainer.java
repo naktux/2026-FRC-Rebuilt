@@ -101,7 +101,6 @@ public class RobotContainer {
 
     public RobotContainer() {
         // m_SuperStructure.intakeRequest(IntakeStates.HOME); //Uncomment WHEN everything is configured
-        generateAutoWaypoints();
         createAutos();
         configureBindings();
         isAimingMode = false;
@@ -352,7 +351,7 @@ public class RobotContainer {
         m_chooser.addOption("Right Center > Depot", new SequentialCommandGroup(
             //one    
             new ParallelDeadlineGroup(
-                    drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartRight))),
+                    drivetrain.runOnce(()-> drivetrain.resetTranslation(waypoints.get(positions.StartRight).getTranslation())),
                     m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
             ),   
             driveTo(positions.StartRight, 0.1),
@@ -374,7 +373,7 @@ public class RobotContainer {
         m_chooser.addOption("Right Double Swipe", new SequentialCommandGroup(
             //one    
             new ParallelDeadlineGroup(
-                    drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartRight))),
+                    drivetrain.runOnce(()-> drivetrain.resetTranslation(waypoints.get(positions.StartRight).getTranslation())),
                     m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
             ),
             driveTo(positions.StartRight, 0.1),
@@ -401,7 +400,7 @@ public class RobotContainer {
 
         m_chooser.addOption("hang", new SequentialCommandGroup(
             new ParallelDeadlineGroup(
-                    drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartCenter))),
+                    drivetrain.runOnce(()-> drivetrain.resetTranslation(waypoints.get(positions.StartCenter).getTranslation())),
                     m_SuperStructure.intakeRequest(IntakeStates.HOME)
             ),
             driveTo(positions.CenterHangFar, 0.3),
@@ -414,7 +413,7 @@ public class RobotContainer {
 
         m_chooser.addOption("Test Auto", new SequentialCommandGroup(
             new ParallelDeadlineGroup(
-                drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartLeft))), //seed starting pos
+                drivetrain.runOnce(()-> drivetrain.resetTranslation(waypoints.get(positions.StartLeft).getTranslation())), //seed starting pos
                 m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
             ),
             driveTo(positions.StartLeft, 1.0),
@@ -423,11 +422,19 @@ public class RobotContainer {
             driveTo(positions.LeftSideCenterBallOne, 0.05)
         ));
 
+        m_chooser.addOption("Test Right Auto", new SequentialCommandGroup(
+            driveTo(positions.StartRight, 0.5)
+        ));
+
         SmartDashboard.putData(m_chooser);
     }
 
 
     public Command getAutonomousCommand() {
+        generateAutoWaypoints();
+        if (DriverStation.getAlliance()==null){
+            System.out.println("ALLIANCE COLOUR COULD NOT BE FETCHED");
+        }
         return m_chooser.getSelected();
     }
 
