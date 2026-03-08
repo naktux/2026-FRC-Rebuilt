@@ -284,7 +284,7 @@ public class RobotContainer {
         return new ParallelDeadlineGroup(
             new SequentialCommandGroup(
                 m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().withTimeout(0.5),
-                m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().until(m_ShooterSubsystem.isBallDetected())),
+                m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().until(m_ShooterSubsystem.isBallDetected()).withTimeout(4)),
             drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null)
             );
     }
@@ -337,24 +337,24 @@ public class RobotContainer {
 
         m_chooser.addOption("Left Center Double Swipe", new SequentialCommandGroup(
             new ParallelDeadlineGroup(
-                drivetrain.runOnce(()-> drivetrain.resetTranslation(waypoints.get(positions.StartLeft).getTranslation())), //seed starting pos
+                drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartLeft))), //seed starting pos
                 m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
             ),
             driveTo(positions.StartLeft, 1.0), //ensure team isnt a clown
             driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
-            driveToWayPoint(positions.PastLeftTrenchFar, 0.1,2.5),
+            driveToWayPoint(positions.PastLeftTrenchFar, 0.1,3.5),
             driveToIntake(positions.LeftSideCenterBallOne), //Intaked balls returning
-            driveToWayPoint(positions.PastLeftTrenchLittle, 0.05, 2.0),
+            driveToWayPoint(positions.PastLeftTrenchLittle, 0.05, 3.5),
             driveToWayPointWithAngle(positions.StartLeft, 0.05,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 3.0),
             aimingAutonCommand(positions.LeftTrenchScore),
             firingAutonCommand(positions.LeftTrenchScore),
             //second Swipe
             driveToWayPointWithAngle(positions.StartLeft, 0.05, ()->Units.degreesToRadians(270), 2.0),
             driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
-            driveToWayPoint(positions.PastLeftTrenchFar, 0.1,2.5),
+            driveToWayPoint(positions.PastLeftTrenchFar, 0.1,3.5),
             driveToIntake(positions.LeftSideCenterBallTwo),
             driveTo(positions.LeftSideCenterHub, 0.05),
-            driveToIntakWayPoint(positions.LeftSideCenterTrench, 3.0),
+            driveToIntakWayPoint(positions.LeftSideCenterTrench, 3.5),
             driveTo(positions.PastLeftTrenchLittle, 0.05),
             driveToWayPointWithAngle(positions.StartLeft, 0.05,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 3.0),
             aimingAutonCommand(positions.LeftTrenchScore),
