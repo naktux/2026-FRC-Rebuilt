@@ -7,10 +7,13 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
+import edu.wpi.first.wpilibj2.command.WaitUntilCommand;
 import frc.robot.subsystems.HoodShooter.ShooterSubsystem;
 import frc.robot.subsystems.HoodShooter.ShotCalculator;
 import frc.robot.subsystems.LEDSubsystem.animation;
@@ -147,35 +150,36 @@ public class SuperStructure extends SubsystemBase {
     }
 
     public Command firingCommand(ShooterStates sState, HopperStates hState, DriveStates dState) {
-        Command mainRun = run(() -> {
-            setShooterState(sState);
-            setHopperState(hState);
-            this.driveState = dState;
-            updateLED();
-        });
-
-        Command delayedIntake = new SequentialCommandGroup(
-            new WaitCommand(1.0),
-            runOnce(() -> {
-                if (this.intakeState == IntakeStates.INTAKE_TRAVEL && sState == ShooterStates.SHOOTING) {
-                    setIntakeState(IntakeStates.AGITATING);
-                    setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);
-                }
+        return runOnce(() -> {
+                setShooterState(sState);
+                setHopperState(hState);
+                this.driveState = dState;
+                updateLED();
             })
-        );
-
-        return mainRun.alongWith(delayedIntake)
+            .andThen(
+                Commands.either(
+                    Commands.waitSeconds(0.5)
+                        .andThen(runOnce(() -> {
+                            setIntakeState(IntakeStates.AGITATING);
+                            setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);
+                        })),
+                    Commands.none(),
+                    () -> this.intakeState == IntakeStates.INTAKE_TRAVEL && sState == ShooterStates.SHOOTING
+                )
+            )
+            .andThen(Commands.idle()) 
             .finallyDo((interrupted) -> {
                 setShooterState(ShooterStates.IDLE);
                 setHopperState(HopperStates.OFF);
                 this.driveState = DriveStates.FIELD;
-                if (this.intakeState == IntakeStates.AGITATING) {
+                if (this.intakeState == IntakeStates.AGITATING){
                     setIntakeState(IntakeStates.INTAKE_TRAVEL);
                     setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
                 }
                 updateLED();
             });
     }
+
 
     public Command autonFireCommand(ShooterStates sState, HopperStates hState) {
         return run(() -> {

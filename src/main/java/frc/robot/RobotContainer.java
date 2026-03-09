@@ -9,6 +9,7 @@ import static edu.wpi.first.units.Units.*;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
 import javax.print.attribute.standard.JobState;
@@ -42,6 +43,7 @@ import edu.wpi.first.wpilibj2.command.StartEndCommand;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.AlectronaLib.SwerveController;
 import frc.AlectronaLib.SwerveDriveInput;
@@ -119,6 +121,10 @@ public class RobotContainer {
 
 
     private void configureBindings(){
+        BooleanSupplier isIdle = () -> 
+            Math.abs(joystick.getLeftX()) < driveConstants.deadband &&
+            Math.abs(joystick.getLeftY()) < driveConstants.deadband &&
+            Math.abs(joystick.getRightX()) < driveConstants.deadband;
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
         drivetrain.setDefaultCommand(
@@ -141,9 +147,15 @@ public class RobotContainer {
                     }
                 }
             )
+            
         );
-
- 
+        new Trigger(isIdle)
+            .whileTrue(
+                new SequentialCommandGroup(
+                    new WaitCommand(0.2), // Wait 200ms before braking
+                    drivetrain.applyRequest(() -> new SwerveRequest.SwerveDriveBrake())
+                )
+            );
         // Idle while the robot is disabled. This ensures the configured
         // neutral mode is applied to the drive motors while disabled.
         final var idle = new SwerveRequest.Idle();
@@ -289,7 +301,7 @@ public class RobotContainer {
             );
     }
 
-    public Command aimingAutonCommand(positions pos){
+    public Command aimingAutonCommand(positions pos){   
         return new ParallelDeadlineGroup(
                 drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null)
                 .until(()->(drivetrain.getDistanceError() < 0.05 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 3.5)),
