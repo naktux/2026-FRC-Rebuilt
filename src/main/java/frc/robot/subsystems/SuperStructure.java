@@ -146,30 +146,35 @@ public class SuperStructure extends SubsystemBase {
            .finallyDo((interrupted) -> setHopperState(HopperStates.OFF));
     }
 
-    public Command firingCommand(ShooterStates sState, HopperStates hState, DriveStates dState, DoubleSupplier x, DoubleSupplier y, double maxSpeed) {
-        return run(() -> {
+    public Command firingCommand(ShooterStates sState, HopperStates hState, DriveStates dState) {
+        Command mainRun = run(() -> {
             setShooterState(sState);
             setHopperState(hState);
             this.driveState = dState;
             updateLED();
-            if (this.intakeState == IntakeStates.INTAKE_TRAVEL && sState == ShooterStates.SHOOTING) {
-            new SequentialCommandGroup(
-                new WaitCommand(1.0), 
-                new InstantCommand(() -> setIntakeState(IntakeStates.AGITATING)),
-                new InstantCommand(() -> setIntakeRollerState(IntakeRollerState.INTAKE_SLOW))
-            ).schedule(); 
-        }
-        }).finallyDo((interrupted) -> {
-            setShooterState(ShooterStates.IDLE);
-            setHopperState(HopperStates.OFF);
-            this.driveState = DriveStates.FIELD;
-            if (this.intakeState == IntakeStates.AGITATING){
-                setIntakeState(IntakeStates.INTAKE_TRAVEL);
-                setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
-            }
-            updateLED();
-            
         });
+
+        Command delayedIntake = new SequentialCommandGroup(
+            new WaitCommand(1.0),
+            runOnce(() -> {
+                if (this.intakeState == IntakeStates.INTAKE_TRAVEL && sState == ShooterStates.SHOOTING) {
+                    setIntakeState(IntakeStates.AGITATING);
+                    setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);
+                }
+            })
+        );
+
+        return mainRun.alongWith(delayedIntake)
+            .finallyDo((interrupted) -> {
+                setShooterState(ShooterStates.IDLE);
+                setHopperState(HopperStates.OFF);
+                this.driveState = DriveStates.FIELD;
+                if (this.intakeState == IntakeStates.AGITATING) {
+                    setIntakeState(IntakeStates.INTAKE_TRAVEL);
+                    setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
+                }
+                updateLED();
+            });
     }
 
     public Command autonFireCommand(ShooterStates sState, HopperStates hState) {
