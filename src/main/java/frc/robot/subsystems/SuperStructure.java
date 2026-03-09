@@ -2,6 +2,8 @@ package frc.robot.subsystems;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
+
+import com.ctre.phoenix6.signals.Animation0TypeValue;
 import com.ctre.phoenix6.signals.RGBWColor;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -16,7 +18,6 @@ import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.WaitUntilCommand;
 import frc.robot.subsystems.HoodShooter.ShooterSubsystem;
 import frc.robot.subsystems.HoodShooter.ShotCalculator;
-import frc.robot.subsystems.LEDSubsystem.animation;
 import frc.robot.subsystems.SuperStructure.DriveStates;
 import frc.robot.subsystems.SuperStructure.HopperStates;
 import frc.robot.subsystems.SuperStructure.IntakeRollerState;
@@ -235,27 +236,27 @@ public class SuperStructure extends SubsystemBase {
     public void updateLED() {
         var params = ShotCalculator.getInstance().getParameters();
         RGBWColor color = kWhite;
-        var anim = animation.solid;
+        var anim = Animation0TypeValue.Empty;
 
         if (this.shooterState == ShooterStates.AIMING || this.shooterState == ShooterStates.SHOOTING) {
             color = params.isPassing() ? kPurple : kGreen;
-            anim = readyToShoot() ? animation.solid : animation.strobe;
+            anim = readyToShoot() ? Animation0TypeValue.Empty : Animation0TypeValue.Strobe;
         } 
         else if (intaking) {
             color = kBlue;
-            anim = animation.strobe;
+            anim = Animation0TypeValue.Strobe;
         } 
         else if (DriverStation.isDisabled()) {
             color = kWhite;
-            anim = animation.rgbFade;
+            anim = Animation0TypeValue.RgbFade;
         } 
         else if (DriverStation.isAutonomous()) {
             color = kRed;
-            anim = animation.strobe;
+            anim = Animation0TypeValue.Strobe;
         } 
         else if (DriverStation.isTeleop()) {
             color = kWhite;
-            anim = animation.solid;
+            anim = Animation0TypeValue.Empty;
         }
         m_LED.setCandle(color, anim);
     }

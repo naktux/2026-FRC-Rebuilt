@@ -300,9 +300,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
         }
 
         public boolean shooterAtSpeed(double velocityTolerance){
-            return(shooterCenterMotor.getClosedLoopError().getValueAsDouble() < velocityTolerance)&&
-            (shooterLeftMotor.getClosedLoopError().getValueAsDouble() < velocityTolerance)&&
-            (shooterRightMotor.getClosedLoopError().getValueAsDouble() < velocityTolerance);
+            return (shooterLeftMotor.getClosedLoopError().getValueAsDouble() < velocityTolerance);
         }
 
         public boolean atState(double angleTolerance, double velocityTolerance){
