@@ -245,7 +245,7 @@ public class RobotContainer {
 
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final Map<positions, Pose2d> waypoints = new HashMap<>();
-    public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftSideCenterHub,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastRightBump,RightBumpScore, LeftSideCenterTransition}
+    public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftSideCenterHub,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastRightBump,RightBumpScore, LeftSideCenterTransition,RightSideCenterTransition}
     // 1. Define Waypoints
     public void generateAutoWaypoints() {
         StructArrayPublisher<Pose2d> waypointPublisher = NetworkTableInstance.getDefault()
@@ -270,9 +270,11 @@ public class RobotContainer {
         waypoints.put(positions.LeftSideCenterTrench, new Pose2d(6,6, Rotation2d.fromDegrees(-90)));
         waypoints.put(positions.RightSideCenterHub, new Pose2d(6,3.5, Rotation2d.fromDegrees(90)));
         waypoints.put(positions.RightSideCenterBallTwo, new Pose2d(7,3.5, Rotation2d.fromDegrees(-90))); 
-        waypoints.put(positions.PastRightBump, new Pose2d(7,5.25, Rotation2d.fromDegrees(-140))); 
-        waypoints.put(positions.RightBumpScore, new Pose2d(3,5.25, Rotation2d.fromDegrees(-140))); 
+        waypoints.put(positions.PastRightBump, new Pose2d(6,2.75, Rotation2d.fromDegrees(40))); 
+        waypoints.put(positions.RightBumpScore, new Pose2d(3,2.75, Rotation2d.fromDegrees(40))); 
         waypoints.put(positions.LeftSideCenterTransition, new Pose2d(6.5,4.5, Rotation2d.fromDegrees(0))); 
+        waypoints.put(positions.RightSideCenterTransition, new Pose2d(6.5,3.5, Rotation2d.fromDegrees(0))); 
+
 
 
         if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
@@ -343,6 +345,14 @@ public class RobotContainer {
         );
     }
 
+    public Command driveToIntakeWayPointWithAngle(positions pos, double errorMargin, DoubleSupplier angle, double velocity){
+        return new ParallelDeadlineGroup(
+            drivetrain.SwerveWaypointDrive(()->waypoints.get(pos), ()->Rotation2d.fromRadians(angle.getAsDouble()), ()->velocity)
+                .until(() -> drivetrain.getDistanceError() < errorMargin),
+            m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE)
+        );
+    }
+
 
     // 3. Setup Chooser (Easily add more here)
     private void createAutos() {
@@ -357,7 +367,7 @@ public class RobotContainer {
             driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
             driveToWayPoint(positions.PastLeftTrenchFar, 0.1,3.5),
             driveToIntake(positions.LeftSideCenterBallOne), //Intaked balls returning
-            driveToIntakeWithAngle(positions.PastLeftTrenchLittle, 0.05, ()->Units.degreesToRadians(90)),
+            driveToIntakeWayPointWithAngle(positions.PastLeftTrenchLittle, 0.05, ()->Units.degreesToRadians(90), 3.5),
             driveToWayPointWithAngle(positions.StartLeft, 0.05,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 3.0),
             aimingAutonCommand(positions.LeftTrenchScore),
             firingAutonCommand(positions.LeftTrenchScore),
@@ -369,7 +379,7 @@ public class RobotContainer {
             driveToIntakeWayPoint(positions.LeftSideCenterTransition, 0.3, 3.5),
             driveTo(positions.LeftSideCenterHub, 0.05),
             // driveToIntakeWayPoint(positions.LeftSideCenterTrench, 0.05, 3.5), //remove and replace below iwth intake angle
-            driveToIntakeWithAngle(positions.PastLeftTrenchLittle, 0.03, ()->Units.degreesToRadians(90)),
+            driveToIntakeWayPointWithAngle(positions.PastLeftTrenchLittle, 0.03, ()->Units.degreesToRadians(90), 3.5),
             driveToWayPointWithAngle(positions.StartLeft, 0.05,()->ShotCalculator.getInstance().getParameters().robotHeadingRadians(), 3.0),
             aimingAutonCommand(positions.LeftTrenchScore),
             firingAutonCommand(positions.LeftTrenchScore)
@@ -420,13 +430,14 @@ public class RobotContainer {
             firingAutonCommand(positions.RightBumpScore),
 
             //two
-            driveTo(positions.StartRight, 0.05),
+            driveTo(positions.StartRight, 0.08),
             driveToWayPoint(positions.PastRightTrenchLittle, 0.1, 4.0),
             driveToWayPoint(positions.PastRightTrenchFar, 0.1, 4.0), 
-            driveToIntake(positions.RightSideCenterBallTwo), 
+            driveToIntake(positions.RightSideCenterBallTwo),
+            driveToIntakeWayPoint(positions.RightSideCenterTransition, 0.3, 4.0),
                 //return
             driveToIntake(positions.RightSideCenterHub),
-            driveToWayPointWithAngle(positions.PastRightTrenchLittle, 0.05, ()->Units.degreesToRadians(90), 3.0),
+            driveToIntakeWayPointWithAngle(positions.PastRightTrenchLittle, 0.05, ()->Units.degreesToRadians(-90), 2.5),
             driveToWayPoint(positions.StartRight, 0.05, 3.0), 
             aimingAutonCommand(positions.RightScore),
             firingAutonCommand(positions.RightScore)
