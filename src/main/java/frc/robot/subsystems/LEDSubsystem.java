@@ -31,11 +31,11 @@ public class LEDSubsystem extends SubsystemBase{
         CANdleConfig.LED.StripType = StripTypeValue.RGB;
         CANdleConfig.LED.BrightnessScalar = 0.5;
         CANdleConfig.CANdleFeatures.StatusLedWhenActive = StatusLedWhenActiveValue.Disabled;
-        setCandle(new RGBWColor(0, 0, 0, 217), animation);
         kCandle.getConfigurator().apply(CANdleConfig);
         for (int i = 0; i < 8; ++i) {
             kCandle.setControl(new EmptyAnimation(i));
         }
+        setCandle(new RGBWColor(0, 0, 0, 217), animation);
     }
 
     public void setCandle(RGBWColor color, Animation0TypeValue animation) {

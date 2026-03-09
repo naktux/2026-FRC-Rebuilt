@@ -105,7 +105,6 @@ public class RobotContainer {
 
     public RobotContainer() {
         // m_SuperStructure.intakeRequest(IntakeStates.HOME); //Uncomment WHEN everything is configured
-        m_SuperStructure.updateLED();
         createAutos();
         configureBindings();
         isAimingMode = false;
