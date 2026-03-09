@@ -167,10 +167,10 @@ public class RobotContainer {
         
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
         // Aiming
-        Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING,() -> modifiedDriveInput.getX(), () -> modifiedDriveInput.getY(), MaxSpeed);
+        Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING);
 
         // Shooting
-        Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING,() -> modifiedDriveInput.getX(), () -> modifiedDriveInput.getY(), MaxSpeed);
+        Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING);
 
         joystick.rightTrigger()
             .whileTrue(aiming.alongWith(drivetrain.SwerveControllerDrive(
