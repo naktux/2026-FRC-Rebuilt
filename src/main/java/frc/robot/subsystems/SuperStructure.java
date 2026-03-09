@@ -60,6 +60,7 @@ public class SuperStructure extends SubsystemBase {
         this.m_LED = LED;
         intaking = false;
         ShotCalculator.getInstance(m_drive);
+        updateLED();
 
     }
 
@@ -151,33 +152,33 @@ public class SuperStructure extends SubsystemBase {
 
     public Command firingCommand(ShooterStates sState, HopperStates hState, DriveStates dState) {
         return runOnce(() -> {
-                setShooterState(sState);
-                setHopperState(hState);
-                this.driveState = dState;
-                updateLED();
-            })
-            .andThen(
-                Commands.either(
-                    Commands.waitSeconds(0.5)
-                        .andThen(runOnce(() -> {
-                            setIntakeState(IntakeStates.AGITATING);
-                            setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);
-                        })),
-                    Commands.none(),
-                    () -> this.intakeState == IntakeStates.INTAKE_TRAVEL && sState == ShooterStates.SHOOTING
-                )
+            setShooterState(sState);
+            setHopperState(hState);
+            this.driveState = dState;
+            updateLED();
+        })
+        .andThen(
+            Commands.either(
+                Commands.waitSeconds(0.5)
+                    .andThen(runOnce(() -> {
+                        setIntakeState(IntakeStates.AGITATING);
+                        setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);
+                    })),
+                Commands.none(),
+                () -> this.intakeState == IntakeStates.INTAKE_TRAVEL && sState == ShooterStates.SHOOTING
             )
-            .andThen(Commands.idle()) 
-            .finallyDo((interrupted) -> {
-                setShooterState(ShooterStates.IDLE);
-                setHopperState(HopperStates.OFF);
-                this.driveState = DriveStates.FIELD;
-                if (this.intakeState == IntakeStates.AGITATING){
-                    setIntakeState(IntakeStates.INTAKE_TRAVEL);
-                    setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
-                }
-                updateLED();
-            });
+        )
+        .andThen(Commands.idle()) 
+        .finallyDo((interrupted) -> {
+            setShooterState(ShooterStates.IDLE);
+            setHopperState(HopperStates.OFF);
+            this.driveState = DriveStates.FIELD;
+            if (this.intakeState == IntakeStates.AGITATING){
+                setIntakeState(IntakeStates.INTAKE_TRAVEL);
+                setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
+            }
+            updateLED();
+        });
     }
 
 
@@ -228,6 +229,7 @@ public class SuperStructure extends SubsystemBase {
 
     @Override
     public void periodic() {
+        updateLED();
     }
 
     public void updateLED() {
