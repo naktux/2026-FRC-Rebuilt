@@ -26,20 +26,20 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 
 public class LEDSubsystem extends SubsystemBase{
-    private final CANdle kCandle;
+    private final CANdle kCandle = new CANdle(Constants.CANID.CANdle,Constants.CANivore);;
     private final int LEDEndIndex;
 
     public Animation0TypeValue animation = Animation0TypeValue.Empty;
     private Animation0TypeValue currentAnimation = Animation0TypeValue.Empty;
-
+    private final SolidColor[] m_colors = new SolidColor[] { };
 
     public LEDSubsystem(){
         LEDEndIndex = 28; // CONFIGURE THIS
-        kCandle = new CANdle(Constants.CANID.CANdle,Constants.CANivore);
         var CANdleConfig = new CANdleConfiguration();
         CANdleConfig.LED.StripType = StripTypeValue.RGB;
         CANdleConfig.LED.BrightnessScalar = 0.5;
         CANdleConfig.CANdleFeatures.StatusLedWhenActive = StatusLedWhenActiveValue.Disabled;
+        
         kCandle.getConfigurator().apply(CANdleConfig);
         for (int i = 0; i < 8; ++i) {
             kCandle.setControl(new EmptyAnimation(i));
