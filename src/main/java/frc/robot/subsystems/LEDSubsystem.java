@@ -1,10 +1,7 @@
 package frc.robot.subsystems;
-
-import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANdleConfiguration;
 import com.ctre.phoenix6.controls.EmptyAnimation;
 import com.ctre.phoenix6.controls.RainbowAnimation;
-import com.ctre.phoenix6.controls.RgbFadeAnimation;
 import com.ctre.phoenix6.controls.SingleFadeAnimation;
 import com.ctre.phoenix6.controls.SolidColor;
 import com.ctre.phoenix6.controls.StrobeAnimation;
@@ -16,22 +13,17 @@ import com.ctre.phoenix6.signals.StatusLedWhenActiveValue;
 import com.ctre.phoenix6.signals.StripTypeValue;
 import com.ctre.phoenix6.sim.CANdleSimState;
 
-import edu.wpi.first.wpilibj.AddressableLED;
 import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj.simulation.AddressableLEDSim;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.util.Color;
-import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 
 public class LEDSubsystem extends SubsystemBase{
     private final CANdle kCandle = new CANdle(Constants.CANID.CANdle,Constants.CANivore);;
     private final int LEDEndIndex;
-
     public Animation0TypeValue animation = Animation0TypeValue.Empty;
     private Animation0TypeValue currentAnimation = Animation0TypeValue.Empty;
-    private final SolidColor[] m_colors = new SolidColor[] { };
 
     public LEDSubsystem(){
         LEDEndIndex = 28; // CONFIGURE THIS
@@ -39,7 +31,7 @@ public class LEDSubsystem extends SubsystemBase{
         CANdleConfig.LED.StripType = StripTypeValue.RGB;
         CANdleConfig.LED.BrightnessScalar = 0.5;
         CANdleConfig.CANdleFeatures.StatusLedWhenActive = StatusLedWhenActiveValue.Disabled;
-        
+        setCandle(new RGBWColor(0, 0, 0, 217), animation);
         kCandle.getConfigurator().apply(CANdleConfig);
         for (int i = 0; i < 8; ++i) {
             kCandle.setControl(new EmptyAnimation(i));
