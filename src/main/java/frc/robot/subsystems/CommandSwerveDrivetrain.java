@@ -80,7 +80,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private double rotationReleaseStartTime = -1.0;
     private static final double ROTATION_SETTLE_TIME = 0.3; // 300 ms
     private boolean isSettlingAfterRelease = false;
-    final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
+    public final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
     private Pose2d currentPose;
     private final Tracer tracer = new Tracer();    
 
