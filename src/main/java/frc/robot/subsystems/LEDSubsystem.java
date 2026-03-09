@@ -24,6 +24,7 @@ public class LEDSubsystem extends SubsystemBase{
     private final int LEDEndIndex;
     public Animation0TypeValue animation = Animation0TypeValue.Empty;
     private Animation0TypeValue currentAnimation = Animation0TypeValue.Empty;
+    private RGBWColor currentColor = new RGBWColor(0, 0, 0, 217);
 
     public LEDSubsystem(){
         LEDEndIndex = 28; // CONFIGURE THIS
@@ -47,17 +48,25 @@ public class LEDSubsystem extends SubsystemBase{
         SmartDashboard.putString("LED / Animation ", animation.toString());
         if (currentAnimation != animation){
             currentAnimation = animation;
-            switch (animation){
+        }
+        if (currentColor != color){
+            currentColor = color;
+        }
+    }
+
+    @Override
+    public void periodic() {
+        switch (animation){
                 case Empty:
-                    kCandle.setControl(new SolidColor(0, LEDEndIndex).withColor(color)); //amount of LEDs
+                    kCandle.setControl(new SolidColor(0, LEDEndIndex).withColor(currentColor)); //amount of LEDs
                     break;
                 
                 case Strobe:
-                    kCandle.setControl(new StrobeAnimation(0, LEDEndIndex).withColor(color).withSlot(0)); //amount of LEDs
+                    kCandle.setControl(new StrobeAnimation(0, LEDEndIndex).withColor(currentColor).withSlot(0)); //amount of LEDs
                     break;
 
                 case SingleFade:
-                    kCandle.setControl(new SingleFadeAnimation(0, LEDEndIndex).withColor(color).withSlot(0)); //amount of LEDs
+                    kCandle.setControl(new SingleFadeAnimation(0, LEDEndIndex).withColor(currentColor).withSlot(0)); //amount of LEDs
                     break;
 
                 case Rainbow:
@@ -65,14 +74,14 @@ public class LEDSubsystem extends SubsystemBase{
                     break;
 
                 case Twinkle:
-                    kCandle.setControl(new TwinkleAnimation(0,LEDEndIndex).withColor(color).withSlot(0));
+                    kCandle.setControl(new TwinkleAnimation(0,LEDEndIndex).withColor(currentColor).withSlot(0));
                     break;
                 default:
-                    kCandle.setControl(new SolidColor(0, LEDEndIndex).withColor(color)); //amount of LEDs
+                    kCandle.setControl(new SolidColor(0, LEDEndIndex).withColor(currentColor)); //amount of LEDs
                     break;
             }
-        }
     }
+    
 
 
     public CANdleSimState getSimState() {
