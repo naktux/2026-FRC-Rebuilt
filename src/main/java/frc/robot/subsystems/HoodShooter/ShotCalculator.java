@@ -228,8 +228,6 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             currentTimeOfFlightMap = timeOfFlightMap;
         }
         shooterPublisher.set(targetPose);
-
-        // 3. TANGENTIAL VELOCITY COMPENSATION (The Missing Link)
         // If the robot is rotating, the shooter (being offset from center) has extra velocity
         double robotRotation = extrapolatedPose.getRotation().getRadians();
         
