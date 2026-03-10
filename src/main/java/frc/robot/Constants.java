@@ -72,7 +72,7 @@ public class Constants {
     public class driveConstants {
         public static final double driveSlewRateLimit = 25;
         public static final double driveJerkRateLimit = 55;
-        public static final double autonSlewRateLimit = 15;
+        public static final double autonSlewRateLimit = 15;//acceleration
         public static final double autonJerkRateLimit = 45;
         public static final double deadband = 0.01;
         
