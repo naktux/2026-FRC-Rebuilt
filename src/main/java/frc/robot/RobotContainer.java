@@ -124,7 +124,9 @@ public class RobotContainer {
         BooleanSupplier isIdle = () -> 
             Math.abs(joystick.getLeftX()) < driveConstants.deadband &&
             Math.abs(joystick.getLeftY()) < driveConstants.deadband &&
-            Math.abs(joystick.getRightX()) < driveConstants.deadband;
+            Math.abs(joystick.getRightX()) < driveConstants.deadband &&
+            !DriverStation.isAutonomous();
+
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
         drivetrain.setDefaultCommand(
@@ -387,7 +389,6 @@ public class RobotContainer {
             driveTo(positions.LeftTrenchScore, 0.2),
             aimingAutonCommand(positions.LeftTrenchScore),
             firingAutonCommand(positions.LeftTrenchScore)
-
         ));
 
         m_chooser.addOption("Right Center > Depot", new SequentialCommandGroup(
