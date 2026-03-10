@@ -120,6 +120,10 @@ public class IntakeSubsystem extends SubsystemBase{
         .withPosition(targetDegrees));
     }
 
+    public IntakeStates getState(){
+        return this.currentIntakeState;
+    }
+
     public void setRollerVelocity (double rps){
         intakeRollerMotor.setControl(m_velocityRequest.withVelocity(rps));
     }

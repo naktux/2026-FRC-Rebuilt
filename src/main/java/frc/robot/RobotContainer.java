@@ -55,7 +55,8 @@ import frc.robot.subsystems.ClimberSubsystem;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.HopperSubsystem;
 import frc.robot.subsystems.IntakeSubsystem;
-import frc.robot.subsystems.LEDSubsystem;
+import frc.robot.subsystems.LEDs;
+import frc.robot.subsystems.LEDs.LEDState;
 import frc.robot.subsystems.SuperStructure;
 import frc.robot.subsystems.HoodShooter.ShooterSubsystem;
 import frc.robot.subsystems.HoodShooter.ShotCalculator;
@@ -72,8 +73,7 @@ public class RobotContainer {
     private final ClimberSubsystem m_ClimberSubsystem = new ClimberSubsystem();
     private final HopperSubsystem m_HopperSubsystem = new HopperSubsystem();
     private final IntakeSubsystem m_IntakeSubsystem = new IntakeSubsystem();
-    private final LEDSubsystem m_LedSubsystem = new LEDSubsystem();
-    
+    private final LEDs leds = new LEDs();    
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
 
@@ -93,7 +93,7 @@ public class RobotContainer {
     private final ShotCalculator m_ShotCalculator = new ShotCalculator(drivetrain);
 
 
-    private final SuperStructure m_SuperStructure = new SuperStructure(m_IntakeSubsystem, m_ShooterSubsystem, drivetrain, m_ClimberSubsystem, m_HopperSubsystem, m_LedSubsystem);
+    private final SuperStructure m_SuperStructure = new SuperStructure(m_IntakeSubsystem, m_ShooterSubsystem, drivetrain, m_ClimberSubsystem, m_HopperSubsystem);
 
     private SwerveDriveInput m_DriveInput = new SwerveDriveInput();
     private SwerveDriveInput m_RotInput = new SwerveDriveInput();
@@ -123,6 +123,7 @@ public class RobotContainer {
 
 
     private void configureBindings(){
+    leds.setDefaultCommand(Commands.run(this::updateLEDState, leds));
         BooleanSupplier isIdle = () -> 
             Math.abs(joystick.getLeftX()) < driveConstants.deadband &&
             Math.abs(joystick.getLeftY()) < driveConstants.deadband &&
@@ -247,6 +248,25 @@ public class RobotContainer {
         drivetrain.registerTelemetry(logger::telemeterize);
     }
 
+    private void updateLEDState() {
+        LEDState desired;
+        if (m_ShooterSubsystem.getState() == ShooterStates.SHOOTING ) {
+            desired = LEDState.SHOOTING_BLUE_FLASH;
+        } else if (ShotCalculator.getInstance().getParameters().isPassing() && m_SuperStructure.readyToShoot()) {
+            desired = LEDState.PASSING_YELLOW_FLASH;
+        }else if (m_IntakeSubsystem.getState() == IntakeStates.INTAKE_DEPLOYED) {
+            desired = LEDState.INTAKING_YELLOW;
+        } else if (m_ShooterSubsystem.getState() == ShooterStates.AIMING) {
+            desired = LEDState.ALIGNING_RED_FLASH;
+        } else if (m_ShooterSubsystem.getState() == ShooterStates.AIMING && m_SuperStructure.readyToShoot()) {
+            desired = LEDState.READY_GREEN;
+        } else if (DriverStation.isTeleop()){
+            desired = LEDState.IDLE_BLUE;
+        } else{
+            desired = LEDState.IDLE_BLUE;
+        }
+        leds.setState(desired);
+    }
 
 
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();

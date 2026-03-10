@@ -31,6 +31,8 @@ public class SuperStructure extends SubsystemBase {
     public static final RGBWColor kBlue = new RGBWColor(0, 0, 217, 0);
     public static final RGBWColor kRed = new RGBWColor(217, 0, 0, 0);
     public static final RGBWColor kPurple = new RGBWColor(217, 0, 217, 0);
+    public RGBWColor color = kWhite;
+    public Animation0TypeValue anim = Animation0TypeValue.Empty;
 
     public enum ShooterStates { HOME, AIMING, SHOOTING, TEST, IDLE, REZERO }
     public enum HopperStates { OFF, FEED }
@@ -44,7 +46,6 @@ public class SuperStructure extends SubsystemBase {
     private final ClimberSubsystem m_climber;
     private final CommandSwerveDrivetrain m_drive;
     private final HopperSubsystem m_hopper;
-    private final LEDSubsystem m_LED;
 
     private ShooterStates shooterState = ShooterStates.HOME;
     private HopperStates hopperState = HopperStates.OFF;
@@ -53,17 +54,14 @@ public class SuperStructure extends SubsystemBase {
     private ClimbStates climbStates = ClimbStates.HOME;
     public boolean intaking;
 
-    public SuperStructure(IntakeSubsystem intake, ShooterSubsystem shooter, CommandSwerveDrivetrain drive, ClimberSubsystem climb, HopperSubsystem hopper, LEDSubsystem LED) {
+    public SuperStructure(IntakeSubsystem intake, ShooterSubsystem shooter, CommandSwerveDrivetrain drive, ClimberSubsystem climb, HopperSubsystem hopper) {
         this.m_intake = intake;
         this.m_shooter = shooter;
         this.m_drive = drive;
         this.m_climber = climb;
         this.m_hopper = hopper;
-        this.m_LED = LED;
         intaking = false;
         ShotCalculator.getInstance(m_drive);
-        updateLED();
-
     }
 
     // --- INTERNAL SETTERS (Non-Command) ---
@@ -114,7 +112,6 @@ public class SuperStructure extends SubsystemBase {
     public Command driveRequest(DriveStates requestedState) {
         return run(() -> {
             this.driveState = requestedState;
-            updateLED();
         }).finallyDo((interrupted) -> {
             this.driveState = DriveStates.FIELD;
         });
@@ -133,16 +130,13 @@ public class SuperStructure extends SubsystemBase {
     public Command shooterRequest(ShooterStates requestedState) {
         return run(() -> {
             setShooterState(requestedState);
-            updateLED();
         }).finallyDo((interrupted) -> {
             setShooterState(ShooterStates.IDLE);
-            updateLED();
         });
     }
     public Command autonShooterRequest(ShooterStates requestedState) {
         return run(() -> {
             setShooterState(requestedState);
-            updateLED();
         });
     }
 
@@ -163,7 +157,6 @@ public class SuperStructure extends SubsystemBase {
             setShooterState(sState);
             setHopperState(hState);
             this.driveState = dState;
-            updateLED();
         })
         .andThen(
             Commands.either(
@@ -185,7 +178,6 @@ public class SuperStructure extends SubsystemBase {
                 setIntakeState(IntakeStates.INTAKE_TRAVEL);
                 setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
             }
-            updateLED();
         });
     }
 
@@ -194,7 +186,6 @@ public class SuperStructure extends SubsystemBase {
         return run(() -> {
             setShooterState(sState);
             setHopperState(hState);
-            updateLED();
             if (this.intakeState == IntakeStates.INTAKE_TRAVEL && sState == ShooterStates.SHOOTING){
                 setIntakeState(IntakeStates.AGITATING);
                 setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);
@@ -204,7 +195,6 @@ public class SuperStructure extends SubsystemBase {
 
     public Command autonEndFireCommand() {
         return run(()->{setShooterState(ShooterStates.IDLE);
-            updateLED();
             setHopperState(HopperStates.OFF);
             setIntakeState(IntakeStates.INTAKE_TRAVEL);
             setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
@@ -217,13 +207,11 @@ public class SuperStructure extends SubsystemBase {
             if (this.intakeState == IntakeStates.INTAKE_TRAVEL){
                 setIntakeState(IntakeStates.INTAKE_DEPLOYED);
             }
-            updateLED();
         }).finallyDo((interrupted) -> {
             setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
             if (this.intakeState == IntakeStates.INTAKE_DEPLOYED){
                 setIntakeState(IntakeStates.INTAKE_TRAVEL);
             }
-            updateLED();
         });
     }
 
@@ -233,7 +221,6 @@ public class SuperStructure extends SubsystemBase {
             if (this.intakeState == IntakeStates.INTAKE_TRAVEL){
                 setIntakeState(IntakeStates.INTAKE_DEPLOYED);
             }
-            updateLED();
         });
     }
 
@@ -243,7 +230,6 @@ public class SuperStructure extends SubsystemBase {
             if (this.intakeState == IntakeStates.INTAKE_DEPLOYED){
                 setIntakeState(IntakeStates.INTAKE_TRAVEL);
             }
-            updateLED();
         });
     }
 
@@ -257,34 +243,5 @@ public class SuperStructure extends SubsystemBase {
 
     @Override
     public void periodic() {
-        updateLED();
-    }
-
-    public void updateLED() {
-        var params = ShotCalculator.getInstance().getParameters();
-        RGBWColor color = kWhite;
-        var anim = Animation0TypeValue.Empty;
-
-        if (this.shooterState == ShooterStates.AIMING || this.shooterState == ShooterStates.SHOOTING) {
-            color = params.isPassing() ? kPurple : kGreen;
-            anim = readyToShoot() ? Animation0TypeValue.Empty : Animation0TypeValue.Strobe;
-        } 
-        else if (intaking) {
-            color = kBlue;
-            anim = Animation0TypeValue.Strobe;
-        } 
-        else if (DriverStation.isDisabled()) {
-            color = kWhite;
-            anim = Animation0TypeValue.RgbFade;
-        } 
-        else if (DriverStation.isAutonomous()) {
-            color = kRed;
-            anim = Animation0TypeValue.Strobe;
-        } 
-        else if (DriverStation.isTeleop()) {
-            color = kWhite;
-            anim = Animation0TypeValue.Empty;
-        }
-        m_LED.setCandle(color, anim);
     }
 }

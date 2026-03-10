@@ -262,6 +262,10 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             hoodPivotMotor.getConfigurator().apply(limitConfigs);     
         }
 
+        public ShooterStates getState(){
+            return this.currentState;
+        }
+
 
         private double m_lastDetectedTime = Timer.getFPGATimestamp();
 

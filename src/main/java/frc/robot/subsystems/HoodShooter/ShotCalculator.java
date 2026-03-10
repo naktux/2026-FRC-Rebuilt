@@ -211,6 +211,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         double robotX = currentPose.getX();
         boolean isPastTrench = isRed ? (robotX < 11) : (robotX > 5.5);
         boolean isLeftRight = currentPose.getY() > 4;
+        boolean isPassing = false;
 
 
         if (isPastTrench && DriverStation.isTeleop()) {
@@ -221,6 +222,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             currentShotHoodAngleMap = passingShotHoodAngleMap;
             currentShotFlywheelSpeedMap = passingShotFlywheelSpeedMap;
             currentTimeOfFlightMap = passingTimeOfFlightMap;
+            isPassing = true;
         } else {
             targetPose = isRed ? Constants.fieldPoses.redAllianceHub : Constants.fieldPoses.blueAllianceHub;
             currentShotHoodAngleMap = shotHoodAngleMap;
@@ -273,7 +275,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             flywheelSpeed,
             driveAngle.getRadians(),
             filteredHoodVel,
-            false,
+            isPassing,
             lookaheadDistance > 1.0 && lookaheadDistance < 6.0
         );
 
