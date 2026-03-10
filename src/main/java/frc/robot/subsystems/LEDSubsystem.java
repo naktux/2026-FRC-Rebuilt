@@ -39,51 +39,45 @@ public class LEDSubsystem extends SubsystemBase{
         setCandle(new RGBWColor(0, 0, 0, 217), animation);
     }
 
-    public void setCandle(RGBWColor color, Animation0TypeValue animation) {
-        int r = Math.min(color.Red + color.White, 255);
-        int g = Math.min(color.Green + color.White, 255);
-        int b = Math.min(color.Blue + color.White, 255);
-        Color exampleColor = new Color(r, g, b);
-        SmartDashboard.putString("LED / Color", exampleColor.toHexString());
-        SmartDashboard.putString("LED / Animation ", animation.toString());
-        if (currentAnimation != animation){
-            currentAnimation = animation;
-        }
-        if (currentColor != color){
-            currentColor = color;
+    public void setCandle(RGBWColor color, Animation0TypeValue newAnimation) {
+    // Only update if something actually changed
+    if (this.currentAnimation != newAnimation || !this.currentColor.equals(color)) {
+        this.currentAnimation = newAnimation;
+        this.currentColor = color;
+        updateHardware(); 
+    }
+    }
+    private void updateHardware() {
+        // Move the switch logic here so it only runs ONCE per change
+        switch (currentAnimation) {
+            case Empty:
+                kCandle.setControl(new SolidColor(0, LEDEndIndex).withColor(currentColor));
+                break;
+            case Strobe:
+                kCandle.setControl(new StrobeAnimation(0, LEDEndIndex).withColor(currentColor).withSlot(0));
+                break;
+            case Rainbow:
+                kCandle.setControl(new RainbowAnimation(0, LEDEndIndex).withSlot(0));
+                break;
+             case Twinkle:
+                kCandle.setControl(new TwinkleAnimation(0,LEDEndIndex).withColor(currentColor).withSlot(0));
+                break;
+            default:
+                kCandle.setControl(new SolidColor(0, LEDEndIndex).withColor(new RGBWColor(0, 0, 0, 217)));
+                break;
         }
     }
 
     @Override
     public void periodic() {
-        switch (animation){
-                case Empty:
-                    kCandle.setControl(new SolidColor(0, LEDEndIndex).withColor(currentColor)); //amount of LEDs
-                    break;
-                
-                case Strobe:
-                    kCandle.setControl(new StrobeAnimation(0, LEDEndIndex).withColor(currentColor).withSlot(0)); //amount of LEDs
-                    break;
-
-                case SingleFade:
-                    kCandle.setControl(new SingleFadeAnimation(0, LEDEndIndex).withColor(currentColor).withSlot(0)); //amount of LEDs
-                    break;
-
-                case Rainbow:
-                    kCandle.setControl(new RainbowAnimation(0, LEDEndIndex).withSlot(0));
-                    break;
-
-                case Twinkle:
-                    kCandle.setControl(new TwinkleAnimation(0,LEDEndIndex).withColor(currentColor).withSlot(0));
-                    break;
-                default:
-                    kCandle.setControl(new SolidColor(0, LEDEndIndex).withColor(currentColor)); //amount of LEDs
-                    break;
-            }
+        SmartDashboard.putString("LED / Animation ", currentAnimation.toString());
+         int r = Math.min(currentColor.Red + currentColor.White, 255);
+        int g = Math.min(currentColor.Green + currentColor.White, 255);
+        int b = Math.min(currentColor.Blue + currentColor.White, 255);
+        Color exampleColor = new Color(r, g, b);
+        SmartDashboard.putString("LED / Color", exampleColor.toHexString()); 
     }
     
-
-
     public CANdleSimState getSimState() {
         return kCandle.getSimState();
     }
