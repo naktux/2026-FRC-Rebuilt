@@ -17,7 +17,7 @@ import javax.xml.crypto.KeySelector.Purpose;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-
+import com.pathplanner.lib.path.Waypoint;
 import com.pathplanner.lib.util.FlippingUtil;
 
 import edu.wpi.first.math.filter.SlewRateLimiter;
@@ -101,6 +101,8 @@ public class RobotContainer {
 
     private Translation2d modifiedDriveInput = new Translation2d(0,0);
     private Translation2d modifiedRotInput = new Translation2d(0,0);
+    public static final double K_FIELD_LENGTH = 17.548; 
+    public static final double K_FIELD_WIDTH = 8.069;   
 
 
     public RobotContainer() {
@@ -177,7 +179,8 @@ public class RobotContainer {
                 ()->modifiedDriveInput.getY(),
                 null, 
                 null)
-        );        
+        );
+        
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
         // Aiming
         Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING);
@@ -244,57 +247,75 @@ public class RobotContainer {
         drivetrain.registerTelemetry(logger::telemeterize);
     }
 
+
+
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
-    private final Map<positions, Pose2d> waypoints = new HashMap<>();
-    public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftSideCenterHub,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastRightBump,RightBumpScore, LeftSideCenterTransition,RightSideCenterTransition}
-    // 1. Define Waypoints
-    public void generateAutoWaypoints() {
-        StructArrayPublisher<Pose2d> waypointPublisher = NetworkTableInstance.getDefault()
-            .getStructArrayTopic("AutoWaypoints", Pose2d.struct).publish();
-        waypoints.put(positions.StartLeft, new Pose2d(3.5, 7.4, Rotation2d.fromDegrees(0)));
-        waypoints.put(positions.ScoreTopLeft, new Pose2d(3.3,6.75, Rotation2d.fromDegrees(-45))); //push into wall?
-        waypoints.put(positions.PastLeftTrenchLittle, new Pose2d(6, 7.3, Rotation2d.fromDegrees(0)));
-        waypoints.put(positions.PastLeftTrenchFar, new Pose2d(7.75, 7, Rotation2d.fromDegrees(90)));
-        waypoints.put(positions.LeftSideCenterBallOne, new Pose2d(7.8,4.5, Rotation2d.fromDegrees(90)));
-        waypoints.put(positions.StartRight, new Pose2d(3.5,0.6, Rotation2d.fromDegrees(0))); 
-        waypoints.put(positions.PastRightTrenchLittle, new Pose2d(6,0.76, Rotation2d.fromDegrees(0))); 
-        waypoints.put(positions.PastRightTrenchFar, new Pose2d(7.75,0.76, Rotation2d.fromDegrees(-90))); 
-        waypoints.put(positions.RightSideCenterBallOne, new Pose2d(7.8,3.5, Rotation2d.fromDegrees(-90)));
-        waypoints.put(positions.RightScore, new Pose2d(3.3,1.25, Rotation2d.fromDegrees(45))); //push?
-        waypoints.put(positions.Outpost, new Pose2d(1,0.67, Rotation2d.fromDegrees(0))); 
-        waypoints.put(positions.StartCenter, new Pose2d(2.5,4.035, Rotation2d.fromDegrees(0)));
-        waypoints.put(positions.CenterHangFar, new Pose2d(2.5,4.035, Rotation2d.fromDegrees(0)));
-        waypoints.put(positions.CenterHangNear, new Pose2d(1.3,3.5, Rotation2d.fromDegrees(0)));
-        waypoints.put(positions.LeftTrenchScore, new Pose2d(3,7, Rotation2d.fromDegrees(-62)));
-        waypoints.put(positions.LeftSideCenterBallTwo, new Pose2d(7,4.5, Rotation2d.fromDegrees(90)));
-        waypoints.put(positions.LeftSideCenterHub, new Pose2d(6,4.5, Rotation2d.fromDegrees(-90)));
-        waypoints.put(positions.LeftSideCenterTrench, new Pose2d(6,6, Rotation2d.fromDegrees(-90)));
-        waypoints.put(positions.RightSideCenterHub, new Pose2d(6,3.5, Rotation2d.fromDegrees(90)));
-        waypoints.put(positions.RightSideCenterBallTwo, new Pose2d(7,3.5, Rotation2d.fromDegrees(-90))); 
-        waypoints.put(positions.PastRightBump, new Pose2d(6,2.75, Rotation2d.fromDegrees(40))); 
-        waypoints.put(positions.RightBumpScore, new Pose2d(3,2.75, Rotation2d.fromDegrees(40))); 
-        waypoints.put(positions.LeftSideCenterTransition, new Pose2d(6.5,4.5, Rotation2d.fromDegrees(0))); 
-        waypoints.put(positions.RightSideCenterTransition, new Pose2d(6.5,3.5, Rotation2d.fromDegrees(0))); 
-
-
-
-        if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
-            waypoints.replaceAll((pos, pose) -> FlippingUtil.flipFieldPose(pose));
+    private final static Map<positions, Pose2d> waypoints = new HashMap<>();
+        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftSideCenterHub,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastRightBump,RightBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo}
+        // 1. Define Waypoints
+        public void generateAutoWaypoints() {
+            StructArrayPublisher<Pose2d> waypointPublisher = NetworkTableInstance.getDefault()
+                .getStructArrayTopic("AutoWaypoints", Pose2d.struct).publish();
+            waypoints.put(positions.StartLeft, new Pose2d(3.5, 7.4, Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.ScoreTopLeft, new Pose2d(3.3,6.75, Rotation2d.fromDegrees(-45))); //push into wall?
+            waypoints.put(positions.PastLeftTrenchLittle, new Pose2d(6, 7.3, Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.PastLeftTrenchFar, new Pose2d(7.75, 7, Rotation2d.fromDegrees(90)));
+            waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(6.5, 7, Rotation2d.fromDegrees(90)));
+    
+            waypoints.put(positions.LeftSideCenterBallOne, new Pose2d(7.8,4.5, Rotation2d.fromDegrees(90)));
+            waypoints.put(positions.StartRight, new Pose2d(3.5,0.6, Rotation2d.fromDegrees(0))); 
+            waypoints.put(positions.PastRightTrenchLittle, new Pose2d(6,0.76, Rotation2d.fromDegrees(0))); 
+            waypoints.put(positions.PastRightTrenchFar, new Pose2d(7.75,0.76, Rotation2d.fromDegrees(-90))); 
+            waypoints.put(positions.RightSideCenterBallOne, new Pose2d(7.8,3.5, Rotation2d.fromDegrees(-90)));
+            waypoints.put(positions.RightScore, new Pose2d(3.3,1.25, Rotation2d.fromDegrees(45))); //push?
+            waypoints.put(positions.Outpost, new Pose2d(1,0.67, Rotation2d.fromDegrees(0))); 
+            waypoints.put(positions.StartCenter, new Pose2d(2.5,4.035, Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.CenterHangFar, new Pose2d(2.5,4.035, Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.CenterHangNear, new Pose2d(1.3,3.5, Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.LeftTrenchScore, new Pose2d(3,7, Rotation2d.fromDegrees(-62)));
+            waypoints.put(positions.LeftSideCenterBallTwo, new Pose2d(7,4.5, Rotation2d.fromDegrees(90)));
+            waypoints.put(positions.LeftSideCenterHub, new Pose2d(6,4.5, Rotation2d.fromDegrees(-90)));
+            waypoints.put(positions.LeftSideCenterTrench, new Pose2d(5.75,6, Rotation2d.fromDegrees(-90)));
+            waypoints.put(positions.RightSideCenterHub, new Pose2d(5.75,3.5, Rotation2d.fromDegrees(90)));
+            waypoints.put(positions.RightSideCenterBallTwo, new Pose2d(7,3.5, Rotation2d.fromDegrees(-90))); 
+            waypoints.put(positions.PastRightBump, new Pose2d(6,2.75, Rotation2d.fromDegrees(40))); 
+            waypoints.put(positions.RightBumpScore, new Pose2d(3,2.75, Rotation2d.fromDegrees(40))); 
+            waypoints.put(positions.LeftSideCenterTransition, new Pose2d(6.5,4.5, Rotation2d.fromDegrees(0))); 
+            waypoints.put(positions.RightSideCenterTransition, new Pose2d(6.5,3.5, Rotation2d.fromDegrees(0))); 
+    
+    
+    
+            if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
+                waypoints.replaceAll((pos, pose) -> FlippingUtil.flipFieldPose(pose));
+            }
+            waypointPublisher.set(waypoints.values().toArray(new Pose2d[0]));
         }
-        waypointPublisher.set(waypoints.values().toArray(new Pose2d[0]));
-    }
-
-
-    // 2. Helper to create a drive command with the error check 
-    private Command driveTo(positions pos, double errorMargin) {
-        return drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, null, null)
+    
+    
+    
+        // 2. Helper to create a drive command with the error check 
+        private Command driveTo(positions pos, double errorMargin) {
+            return drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, null, null)
+                    .until(() -> drivetrain.getDistanceError() < errorMargin);
+        }
+    
+        public Command driveToWithAngle(positions pos, double errorMargin, DoubleSupplier angle){
+            return drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null,null,()->Rotation2d.fromRadians(angle.getAsDouble()),null)
                 .until(() -> drivetrain.getDistanceError() < errorMargin);
-    }
-
-    public Command driveToWithAngle(positions pos, double errorMargin, DoubleSupplier angle){
-        return drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null,null,()->Rotation2d.fromRadians(angle.getAsDouble()),null)
-            .until(() -> drivetrain.getDistanceError() < errorMargin);
-    }
+        }
+    
+        public static Command getMirrorAllWaypointsCommand() {
+            return new InstantCommand(() -> {
+                waypoints.forEach((posKey, originalPose) -> {
+                    Pose2d mirroredPose = new Pose2d(
+                        originalPose.getX(), 
+                        K_FIELD_WIDTH - originalPose.getY(), 
+                        originalPose.getRotation().unaryMinus()
+                    );
+                    waypoints.replace(posKey, mirroredPose);
+                });
+            });
+        }
 
     public Command firingAutonCommand(positions pos){
         return new ParallelDeadlineGroup(
@@ -382,7 +403,7 @@ public class RobotContainer {
             driveToIntakeWayPoint(positions.LeftSideCenterTransition, 0.2, 3),
             driveToIntakeWayPoint(positions.LeftSideCenterHub, 0.2,3),
             driveToIntakeWayPoint(positions.LeftSideCenterTrench, 0.2, 3.0), //3.5 vel
-            driveToIntakeWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, ()->Units.degreesToRadians(180), 3.0),
+            driveToIntakeWayPointWithAngle(positions.PastLeftTrenchFarTwo, 0.2, ()->Units.degreesToRadians(180), 3.0),
             // driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.03, ()->Units.degreesToRadians(0), 2.0), //3.5 vel
             driveToWayPointWithAngle(positions.StartLeft, 0.3,()->Units.degreesToRadians(180), 3.5), //3.0 vel
             driveTo(positions.LeftTrenchScore, 0.2),
@@ -413,38 +434,35 @@ public class RobotContainer {
         ));
 
         m_chooser.addOption("Right Double Swipe", new SequentialCommandGroup(
-            //one    
+            getMirrorAllWaypointsCommand(),
             new ParallelDeadlineGroup(
-                    drivetrain.runOnce(()-> drivetrain.resetTranslation(waypoints.get(positions.StartRight).getTranslation())),
-                    m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
-            ),   
-            driveTo(positions.StartRight, 0.1),
-            driveToWayPoint(positions.PastRightTrenchLittle, 0.1, 4.0),
-            driveToWayPoint(positions.PastRightTrenchFar, 0.1, 4.0), 
-            driveToIntake(positions.RightSideCenterBallOne, 0.1), 
-                //return
-                
-            // driveToWayPointWithAngle(positions.PastRightTrenchLittle, 0.05, ()->Units.degreesToRadians(0), 3.0),
-            // driveToWayPoint(positions.StartRight, 0.05, 3.0), //delete this if trench is big enough for sideways
-            // aimingAutonCommand(positions.RightScore),
-            // firingAutonCommand(positions.RightScore),
-
-            driveToWayPoint(positions.PastRightBump, 0.1, 3.0),
-            aimingAutonCommand(positions.RightBumpScore),
-            firingAutonCommand(positions.RightBumpScore),
-
-            //two
-            driveTo(positions.StartRight, 0.08),
-            driveToWayPoint(positions.PastRightTrenchLittle, 0.1, 4.0),
-            driveToWayPoint(positions.PastRightTrenchFar, 0.1, 4.0), 
-            driveToIntake(positions.RightSideCenterBallTwo, 0.1),
-            driveToIntakeWayPoint(positions.RightSideCenterTransition, 0.3, 4.0),
-                //return
-            driveToIntake(positions.RightSideCenterHub, 0.1),
-            driveToIntakeWayPointWithAngle(positions.PastRightTrenchLittle, 0.05, ()->Units.degreesToRadians(-90), 2.5),
-            driveToWayPoint(positions.StartRight, 0.05, 3.0), 
-            aimingAutonCommand(positions.RightScore),
-            firingAutonCommand(positions.RightScore)
+                drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.StartLeft))), //seed starting pos
+                m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
+            ),
+            driveTo(positions.StartLeft, 1.0), //ensure team isnt a clown
+            driveToWayPoint(positions.PastLeftTrenchLittle, 0.2, 5.0),
+            driveToWayPoint(positions.PastLeftTrenchFar, 0.2,4),
+            driveToIntake(positions.LeftSideCenterBallOne, 0.1), //Intaked balls returning
+            driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, ()->Units.degreesToRadians(180), 3.0), //3.5 vel
+            driveToWayPointWithAngle(positions.StartLeft, 0.3,()->Units.degreesToRadians(180), 3.5), //3.0 vel
+            driveTo(positions.LeftTrenchScore, 0.2),
+            aimingAutonCommand(positions.LeftTrenchScore),
+            firingAutonCommand(positions.LeftTrenchScore),
+            //second Swipe
+            driveToWayPointWithAngle(positions.StartLeft, 0.1, ()->Units.degreesToRadians(180), 2.0),
+            // driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
+            driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, ()->Units.degreesToRadians(180), 5.0),
+            driveToWayPointWithAngle(positions.PastLeftTrenchFar, 0.2, ()->Units.degreesToRadians(180), 5.0),
+            driveToIntake(positions.LeftSideCenterBallTwo, 0.15),
+            driveToIntakeWayPoint(positions.LeftSideCenterTransition, 0.2, 3),
+            driveToIntakeWayPoint(positions.LeftSideCenterHub, 0.2,3),
+            driveToIntakeWayPoint(positions.LeftSideCenterTrench, 0.2, 3.0), //3.5 vel
+            driveToIntakeWayPointWithAngle(positions.PastLeftTrenchFarTwo, 0.2, ()->Units.degreesToRadians(180), 3.0),
+            // driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.03, ()->Units.degreesToRadians(0), 2.0), //3.5 vel
+            driveToWayPointWithAngle(positions.StartLeft, 0.3,()->Units.degreesToRadians(180), 3.5), //3.0 vel
+            driveTo(positions.LeftTrenchScore, 0.2),
+            aimingAutonCommand(positions.LeftTrenchScore),
+            firingAutonCommand(positions.LeftTrenchScore)
         ));
 
         m_chooser.addOption("hang", new SequentialCommandGroup(
