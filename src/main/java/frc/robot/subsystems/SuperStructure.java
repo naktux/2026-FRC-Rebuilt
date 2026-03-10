@@ -160,7 +160,7 @@ public class SuperStructure extends SubsystemBase {
         })
         .andThen(
             Commands.either(
-                Commands.waitSeconds(0.5)
+                Commands.waitSeconds(1.3)
                     .andThen(runOnce(() -> {
                         setIntakeState(IntakeStates.AGITATING);
                         setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);

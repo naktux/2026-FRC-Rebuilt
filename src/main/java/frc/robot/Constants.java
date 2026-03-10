@@ -65,7 +65,7 @@ public class Constants {
         public static final double idleRPS = 15;
         public static final double idleHoodAngle = 2.0;
         public static final double CANRangeProximity = is11270 ? 0.15:0.28;
-        public static final double hubOffset = -0.3;
+        public static final double hubOffset = 0;
 
     }
     
