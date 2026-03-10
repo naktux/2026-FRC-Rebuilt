@@ -301,14 +301,14 @@ public class RobotContainer {
                 m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().withTimeout(0.5),
                 m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().until(m_ShooterSubsystem.isBallDetected()).withTimeout(4)),
             drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null)
-            );
-    }
+            ).andThen(m_SuperStructure.autonEndFireCommand().withTimeout(0));
+    }   
 
     public Command aimingAutonCommand(positions pos){   
         return new ParallelDeadlineGroup(
                 drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null)
                 .until(()->(drivetrain.getDistanceError() < 0.05 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 3.5)),
-                m_SuperStructure.shooterRequest(ShooterStates.AIMING).repeatedly().withTimeout(1)
+                m_SuperStructure.autonShooterRequest(ShooterStates.AIMING).repeatedly()
             );
     }
 

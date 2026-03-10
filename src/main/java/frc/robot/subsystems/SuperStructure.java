@@ -138,6 +138,12 @@ public class SuperStructure extends SubsystemBase {
             updateLED();
         });
     }
+    public Command autonShooterRequest(ShooterStates requestedState) {
+        return run(() -> {
+            setShooterState(requestedState);
+            updateLED();
+        });
+    }
 
     public Command climbRequest(ClimbStates requestedState) {
         return run(() -> {
@@ -192,15 +198,15 @@ public class SuperStructure extends SubsystemBase {
                 setIntakeState(IntakeStates.AGITATING);
                 setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);
             }
-        }).finallyDo((interrupted) -> {
-            setShooterState(ShooterStates.IDLE);
-            setHopperState(HopperStates.OFF);
-            if (this.intakeState == IntakeStates.AGITATING){
-                setIntakeState(IntakeStates.INTAKE_TRAVEL);
-                setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
-            }
+        });
+    }
+
+    public Command autonEndFireCommand() {
+        return run(()->{setShooterState(ShooterStates.IDLE);
             updateLED();
-            
+            setHopperState(HopperStates.OFF);
+            setIntakeState(IntakeStates.INTAKE_TRAVEL);
+            setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
         });
     }
 
