@@ -78,7 +78,7 @@ public class EstimatePose {
             // or if you meant 50 and below is perfect trust, and it gets worse up to 360, 
             // usually for vision, we ignore updates during high velocity.
             
-            if (omegaDegrees > 50) { 
+            if (omegaDegrees < 50) { 
                 Matrix<N3, N1> stdDevs = calculateMT2StdDevs(mt2, omegaDegrees);
                 
                 if (stdDevs.get(0, 0) != Double.MAX_VALUE) {
@@ -122,7 +122,7 @@ public class EstimatePose {
             xyStdDev *= 0.6; 
         }
         
-        return VecBuilder.fill(xyStdDev, xyStdDev, 0.7); 
+        return VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, 0.7); 
     }
 
     private Matrix<N3, N1> calculateMT2StdDevs(LimelightHelpers.PoseEstimate estimate, double omegaDegrees) {
