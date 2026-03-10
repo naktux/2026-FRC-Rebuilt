@@ -379,10 +379,11 @@ public class RobotContainer {
             driveToIntake(positions.LeftSideCenterBallTwo, 0.1),
             driveToIntakeWayPoint(positions.LeftSideCenterTransition, 0.3, 3.5),
             driveTo(positions.LeftSideCenterHub, 0.1),
-            driveToIntakeWayPoint(positions.LeftSideCenterTrench, 0.05, 2.0), //3.5 vel
+            driveToIntakeWayPoint(positions.LeftSideCenterTrench, 0.1, 2.0), //3.5 vel
             driveToIntakeWayPointWithAngle(positions.PastLeftTrenchLittle, 0.03, ()->Units.degreesToRadians(180), 2.0),
             // driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.03, ()->Units.degreesToRadians(0), 2.0), //3.5 vel
             driveToWayPointWithAngle(positions.StartLeft, 0.05,()->Units.degreesToRadians(180), 2.0), //3.0 vel
+            driveTo(positions.LeftTrenchScore, 0.1),
             aimingAutonCommand(positions.LeftTrenchScore),
             firingAutonCommand(positions.LeftTrenchScore)
 
