@@ -222,7 +222,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         boolean isLeftRight = currentPose.getY() > 4;
 
 
-        if (isPastTrench) {
+        if (isPastTrench && DriverStation.isTeleop()) {
             targetPose = isRed ? 
             (isLeftRight ? new Pose2d(1, 1, new Rotation2d()) : new Pose2d(1, 7, new Rotation2d())) : 
             (isLeftRight ? new Pose2d(1, 7, new Rotation2d()) : new Pose2d(1, 1, new Rotation2d()));            
