@@ -227,6 +227,26 @@ public class SuperStructure extends SubsystemBase {
         });
     }
 
+    public Command autonIntake(IntakeRollerState rollerStateInput) {
+        return run(() -> {
+            setIntakeRollerState(rollerStateInput);
+            if (this.intakeState == IntakeStates.INTAKE_TRAVEL){
+                setIntakeState(IntakeStates.INTAKE_DEPLOYED);
+            }
+            updateLED();
+        });
+    }
+
+    public Command autonEndIntake() {
+        return run(() -> {
+            setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
+            if (this.intakeState == IntakeStates.INTAKE_DEPLOYED){
+                setIntakeState(IntakeStates.INTAKE_TRAVEL);
+            }
+            updateLED();
+        });
+    }
+
     // --- HELPERS ---
 
     public boolean readyToShoot() {
