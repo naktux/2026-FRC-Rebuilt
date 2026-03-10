@@ -172,13 +172,12 @@ public class RobotContainer {
 
         joystick.a().whileTrue(
             drivetrain.SwerveControllerDrive(
-                null, 
+                ()-> new Pose2d(3, 4, new Rotation2d()), 
                 ()->modifiedDriveInput.getX(), 
                 ()->modifiedDriveInput.getY(),
-                ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
+                null, 
                 null)
-        );
-        
+        );        
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
         // Aiming
         Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING);
