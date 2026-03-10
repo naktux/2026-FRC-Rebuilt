@@ -16,6 +16,7 @@ import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.WaitUntilCommand;
+import frc.robot.Constants;
 import frc.robot.subsystems.HoodShooter.ShooterSubsystem;
 import frc.robot.subsystems.HoodShooter.ShotCalculator;
 import frc.robot.subsystems.SuperStructure.DriveStates;
@@ -166,7 +167,7 @@ public class SuperStructure extends SubsystemBase {
         })
         .andThen(
             Commands.either(
-                Commands.waitSeconds(1.3)
+                Commands.waitSeconds(Constants.intakeConstants.retractDelay)
                     .andThen(runOnce(() -> {
                         setIntakeState(IntakeStates.AGITATING);
                         setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);

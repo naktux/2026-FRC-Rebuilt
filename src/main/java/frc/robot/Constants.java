@@ -59,6 +59,7 @@ public class Constants {
         public static final double CANCoderMagnetOffset = is11270 ? (1-0.43408203125):(0);
         public static final double intakeRollerRPS = 40;
         public static final double intakeRollerShootRPS = 5;
+        public static final double retractDelay = is11270 ? 0 : 1.3;
     }
 
     public class shooterConstants{
