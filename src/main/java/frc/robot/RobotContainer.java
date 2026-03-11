@@ -276,11 +276,11 @@ public class RobotContainer {
         public void generateAutoWaypoints() {
             StructArrayPublisher<Pose2d> waypointPublisher = NetworkTableInstance.getDefault()
                 .getStructArrayTopic("AutoWaypoints", Pose2d.struct).publish();
-            waypoints.put(positions.StartLeft, new Pose2d(3.5, 7.4, Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.StartLeft, new Pose2d(3.5, 7.3, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.ScoreTopLeft, new Pose2d(3.3,6.75, Rotation2d.fromDegrees(-45))); //push into wall?
             waypoints.put(positions.PastLeftTrenchLittle, new Pose2d(6, 7.3, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.PastLeftTrenchFar, new Pose2d(7.75, 7, Rotation2d.fromDegrees(90)));
-            waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(6, 7.3, Rotation2d.fromDegrees(-60)));
+            waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(6, 7.2, Rotation2d.fromDegrees(-60)));
     
             waypoints.put(positions.LeftSideCenterBallOne, new Pose2d(7.8,4.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.StartRight, new Pose2d(3.5,0.6, Rotation2d.fromDegrees(0))); 
