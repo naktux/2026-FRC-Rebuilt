@@ -292,7 +292,8 @@ public class RobotContainer {
             waypoints.put(positions.StartCenter, new Pose2d(2.5,4.035, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.CenterHangFar, new Pose2d(2.5,4.035, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.CenterHangNear, new Pose2d(1.3,3.5, Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.LeftTrenchScore, new Pose2d(3,7.3, Rotation2d.fromDegrees(-62)));
+            waypoints.put(positions.LeftTrenchScore, new Pose2d(3,7.3
+            , Rotation2d.fromDegrees(-62)));
             waypoints.put(positions.LeftSideCenterBallTwo, new Pose2d(7,4.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.LeftSideCenterHub, new Pose2d(6,4.5, Rotation2d.fromDegrees(-90)));
             waypoints.put(positions.LeftSideCenterTrench, new Pose2d(5.75,6, Rotation2d.fromDegrees(-90)));
@@ -349,7 +350,7 @@ public class RobotContainer {
     public Command aimingAutonCommand(positions pos){   
         return new ParallelDeadlineGroup(
                 drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null)
-                .until(()->(drivetrain.getDistanceError() < 0.05 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 3.5)),
+                .until(()->(drivetrain.getDistanceError() < 0.05 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 3.5 && drivetrain.getTimeSinceLastTagSeen() < 0.1)),
                 m_SuperStructure.autonShooterRequest(ShooterStates.AIMING).repeatedly()
             );
     }
