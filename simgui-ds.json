@@ -1,4 +1,9 @@
 {
+  "Keyboard 0 Settings": {
+    "window": {
+      "visible": true
+    }
+  },
   "System Joysticks": {
     "window": {
       "enabled": false
@@ -12,7 +17,8 @@
           "incKey": 68
         },
         {
-          "decKey": 87
+          "decKey": 87,
+          "incKey": 83
         },
         {
           "decKey": 69,

@@ -128,6 +128,7 @@ public class RobotContainer {
             Math.abs(joystick.getLeftX()) < driveConstants.deadband &&
             Math.abs(joystick.getLeftY()) < driveConstants.deadband &&
             Math.abs(joystick.getRightX()) < driveConstants.deadband &&
+            Math.abs(Units.radiansToDegrees(drivetrain.getRotationalError())) < 3.5  &&
             !DriverStation.isAutonomous();
 
         // Note that X is defined as forward according to WPILib convention,
@@ -190,12 +191,13 @@ public class RobotContainer {
         Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING);
 
         joystick.rightTrigger()
-            .whileTrue(aiming.alongWith(drivetrain.SwerveControllerDrive(
+            .whileTrue(aiming.alongWith(
+                drivetrain.SwerveControllerDrive(
                 null, 
                 ()->modifiedDriveInput.getX(), 
                 ()->modifiedDriveInput.getY(),
                 ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
-                null)
+                null).until(isIdle)
             ));
         
 
@@ -206,7 +208,8 @@ public class RobotContainer {
                 ()->modifiedDriveInput.getX(), 
                 ()->modifiedDriveInput.getY(),
                 ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
-                null)
+                null).until(isIdle)
+                
             ));
 
         //intake
