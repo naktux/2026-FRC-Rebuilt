@@ -346,6 +346,10 @@ public class RobotContainer {
             ).andThen(m_SuperStructure.autonEndFireCommand().withTimeout(0));
     }   
 
+    public Command idleShooter(){
+        return m_SuperStructure.autonEndFireCommand().withTimeout(0);
+    }
+
     public Command aimingAutonCommand(positions pos){   
         return new ParallelDeadlineGroup(
                 drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null)
@@ -422,6 +426,7 @@ public class RobotContainer {
                 driveToWayPointWithAngle(positions.StartLeft, 0.3,faceAngle(180), 3.0), //3.0 vel
                 aimingAutonCommand(positions.LeftTrenchScore),
                 firingAutonCommand(positions.LeftTrenchScore),
+                idleShooter(),
                 //second Swipe
                 driveToWayPointWithAngle(positions.StartLeft, 0.1, faceAngle(0), 5.0),
                 // driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
@@ -436,7 +441,8 @@ public class RobotContainer {
                 // driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.03, ()->Units.degreesToRadians(0), 2.0), //3.5 vel
                 driveToWayPointWithAngle(positions.StartLeft, 0.3,faceAngle(0), 3.0), //3.0 vel
                 aimingAutonCommand(positions.LeftTrenchScore),
-                firingAutonCommand(positions.LeftTrenchScore)
+                firingAutonCommand(positions.LeftTrenchScore),
+                idleShooter()
         );
     }
 
