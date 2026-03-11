@@ -421,23 +421,21 @@ public class RobotContainer {
                 endIntake(),
                 driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(180), 3.5), //3.5 vel
                 driveToWayPointWithAngle(positions.StartLeft, 0.3,faceAngle(180), 4.0), //3.0 vel
-                driveTo(positions.LeftTrenchScore, 0.2),
                 aimingAutonCommand(positions.LeftTrenchScore),
                 firingAutonCommand(positions.LeftTrenchScore),
                 //second Swipe
-                driveToWayPointWithAngle(positions.StartLeft, 0.1, faceAngle(0), 3.5),
+                driveToWayPointWithAngle(positions.StartLeft, 0.1, faceAngle(0), 5.0),
                 // driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
                 driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(0), 5.0),
                 driveToWayPoint(positions.PastLeftTrenchFar, 0.2, 5.0),
                 driveToIntake(positions.LeftSideCenterBallTwo, 0.15),
                 driveToIntakeWayPoint(positions.LeftSideCenterTransition, 0.2, 3.5),
-                driveToIntakeWayPoint(positions.LeftSideCenterHub, 0.2,3.5),
+                driveToIntakeWayPoint(positions.LeftSideCenterHub, 0.2,5.0),
                 driveToIntakeWayPoint(positions.PastLeftTrenchFarTwo, 0.2, 3.5), //3.5 vel
                 driveToIntakeWayPointWithAngle(positions.PastLeftTrenchFarTwo, 0.2, faceAngle(180), 3.5),
                 endIntake(),
                 // driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.03, ()->Units.degreesToRadians(0), 2.0), //3.5 vel
                 driveToWayPointWithAngle(positions.StartLeft, 0.3,faceAngle(0), 3.5), //3.0 vel
-                driveTo(positions.LeftTrenchScore, 0.2),
                 aimingAutonCommand(positions.LeftTrenchScore),
                 firingAutonCommand(positions.LeftTrenchScore)
         );
