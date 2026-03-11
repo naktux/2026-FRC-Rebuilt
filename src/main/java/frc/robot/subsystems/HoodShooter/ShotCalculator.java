@@ -76,8 +76,9 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             shotFlywheelSpeedMap.put(4.6, 66.0);
             shotFlywheelSpeedMap.put(5.1, 70.0);
 
-            timeOfFlightMap.put(1.64, 0.93); // Distance -> Seconds
-            timeOfFlightMap.put(4.00, 1.20); // Example secondary point for interpolation
+            timeOfFlightMap.put(1.5, 1.0);
+            timeOfFlightMap.put(3.0, 1.15);
+            timeOfFlightMap.put(5.0, 1.3);
 
             // Passing Maps
             passingShotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0));
@@ -86,7 +87,10 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             passingShotFlywheelSpeedMap.put(1.45, 20.0);
             passingShotFlywheelSpeedMap.put(5.0, 50.0);
 
-            passingTimeOfFlightMap.put(1.64, 0.93);
+            passingTimeOfFlightMap.put(6.28, 1.34);
+            passingTimeOfFlightMap.put(7.81, 1.51);
+            passingTimeOfFlightMap.put(8.68, 1.55);
+            passingTimeOfFlightMap.put(8.79, 1.52);
         } else{
             // higher shots
             // shotHoodAngleMap.put(2.6, Rotation2d.fromDegrees(18));
