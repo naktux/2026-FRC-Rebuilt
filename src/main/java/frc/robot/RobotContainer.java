@@ -341,8 +341,13 @@ public class RobotContainer {
         return new ParallelDeadlineGroup(
             new SequentialCommandGroup(
                 m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().withTimeout(1),
-                m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().until(m_ShooterSubsystem.isBallDetected()).withTimeout(4)),
-            drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null).until(()->(drivetrain.getDistanceError() < 0.1 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 3.5)));
+                m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().until(m_ShooterSubsystem.isBallDetected()).withTimeout(4)
+            ),
+            new SequentialCommandGroup(
+                drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null).until(()->(drivetrain.getDistanceError() < 0.1 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 3.5)),
+                drivetrain.SwerveControllerDrive(null, null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null)
+            )
+            );
             }   
 
     public Command idleShooter(){
