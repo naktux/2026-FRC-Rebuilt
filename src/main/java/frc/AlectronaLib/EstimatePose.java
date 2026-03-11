@@ -54,7 +54,7 @@ public class EstimatePose {
         if (DriverStation.isDisabled() || DriverStation.isAutonomous()) {
             LimelightHelpers.PoseEstimate mt1 = LimelightHelpers.getBotPoseEstimate_wpiBlue(m_name);
             
-            if (mt1 != null && mt1.tagCount > 1) {
+            if (mt1 != null && mt1.tagCount > 0) {
                 Matrix<N3, N1> stdDevs = calculateMT1StdDevs(mt1);
                 
                 if (stdDevs.get(0, 0) != Double.MAX_VALUE) {
