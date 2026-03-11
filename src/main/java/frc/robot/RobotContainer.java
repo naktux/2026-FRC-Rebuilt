@@ -190,27 +190,22 @@ public class RobotContainer {
         // Shooting
         Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING);
 
+        joystick.rightTrigger().or(joystick.leftTrigger()).and(isIdle)
+                    .whileTrue(
+                        drivetrain.SwerveControllerDrive(
+                        null, 
+                        ()->modifiedDriveInput.getX(), 
+                        ()->modifiedDriveInput.getY(),
+                        ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
+                        null)
+                    );
+
         joystick.rightTrigger()
-            .whileTrue(aiming.alongWith(
-                drivetrain.SwerveControllerDrive(
-                null, 
-                ()->modifiedDriveInput.getX(), 
-                ()->modifiedDriveInput.getY(),
-                ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
-                null).until(isIdle)
-            ));
+            .whileTrue(aiming);
         
 
         joystick.leftTrigger()
-            .whileTrue(shooting.alongWith(
-                drivetrain.SwerveControllerDrive(
-                null, 
-                ()->modifiedDriveInput.getX(), 
-                ()->modifiedDriveInput.getY(),
-                ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
-                null).until(isIdle)
-                
-            ));
+            .whileTrue(shooting);
 
         //intake
         joystick.leftBumper().onTrue(
