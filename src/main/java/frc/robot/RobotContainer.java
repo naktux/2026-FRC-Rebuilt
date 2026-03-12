@@ -439,7 +439,7 @@ public class RobotContainer {
                 driveToWayPointWithAngle(positions.StartLeft, 0.05, faceAngle(0), 5.0),
                 // driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
                 driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(0), 4.0),
-                driveToWayPoint(positions.PastLeftTrenchFarThree, 0.2, 5.0),
+                driveToIntakeWayPoint(positions.PastLeftTrenchFarThree, 0.2, 5.0),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallTwo, 0.15, 3.5),
                 driveToIntakeWayPoint(positions.LeftSideCenterTransition, 0.2, 3.5),
                 driveToIntakeWayPoint(positions.LeftSideCenterHub, 0.2,5.0),
