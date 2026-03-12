@@ -280,7 +280,7 @@ public class RobotContainer {
             , 7, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.PastLeftTrenchFarThree, new Pose2d(7, 7, Rotation2d.fromDegrees(90)));
 
-            waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(6, 7.15, Rotation2d.fromDegrees(-70)));
+            waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(6, 7.3, Rotation2d.fromDegrees(-70)));
     
             waypoints.put(positions.LeftSideCenterBallOne, new Pose2d(8.1,4.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.StartRight, new Pose2d(3.5,0.6, Rotation2d.fromDegrees(0))); 
