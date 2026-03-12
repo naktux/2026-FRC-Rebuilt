@@ -23,7 +23,7 @@ public class HopperSubsystem extends SubsystemBase{
         config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         config.Feedback.SensorToMechanismRatio = (24.0/14.0);
         config.CurrentLimits.StatorCurrentLimitEnable = true;
-        config.CurrentLimits.SupplyCurrentLimit = 60;
+        config.CurrentLimits.SupplyCurrentLimit = 60;       
         config.CurrentLimits.StatorCurrentLimit = 120;
         config.CurrentLimits.SupplyCurrentLowerTime = 2;
         config.CurrentLimits.SupplyCurrentLowerLimit = 40;
