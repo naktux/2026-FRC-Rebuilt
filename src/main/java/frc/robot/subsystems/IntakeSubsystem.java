@@ -69,8 +69,8 @@ public class IntakeSubsystem extends SubsystemBase{
         pivotConfig.CurrentLimits.SupplyCurrentLowerLimit = 40;
         pivotConfig.CurrentLimits.SupplyCurrentLowerTime = 2;
         
-        pivotConfig.MotionMagic.MotionMagicCruiseVelocity = 1.25; 
-        pivotConfig.MotionMagic.MotionMagicAcceleration = 2.5; 
+        pivotConfig.MotionMagic.MotionMagicCruiseVelocity = 2; 
+        pivotConfig.MotionMagic.MotionMagicAcceleration = 3.5; 
 
         // Gear Ratio: 63:1 = 9/1*48/24*42/12 
         pivotConfig.Feedback.SensorToMechanismRatio = 1;
