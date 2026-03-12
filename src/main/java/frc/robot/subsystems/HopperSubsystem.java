@@ -1,5 +1,7 @@
 package frc.robot.subsystems;
 
+import static edu.wpi.first.units.Units.Volt;
+
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -39,7 +41,7 @@ public class HopperSubsystem extends SubsystemBase{
     }
 
     public void stopRoller(){
-        HopperMotor.stopMotor();
+        HopperMotor.setControl(VoltageRequest.withOutput(0));
     }
 
     public Command setState(SuperStructure.HopperStates state){
