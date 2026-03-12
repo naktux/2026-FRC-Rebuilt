@@ -64,7 +64,7 @@ public class IntakeSubsystem extends SubsystemBase{
         pivotConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
         pivotConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-        pivotConfig.CurrentLimits.StatorCurrentLimit = 60;
+        pivotConfig.CurrentLimits.StatorCurrentLimit = 120;
         pivotConfig.CurrentLimits.SupplyCurrentLimit = 40;
         pivotConfig.CurrentLimits.SupplyCurrentLowerLimit = 40;
         pivotConfig.CurrentLimits.SupplyCurrentLowerTime = 2;
