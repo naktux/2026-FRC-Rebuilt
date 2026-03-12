@@ -1,10 +1,7 @@
 package frc.robot.subsystems;
 
-import static edu.wpi.first.units.Units.Volt;
-
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VelocityVoltage;
-import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
@@ -16,7 +13,7 @@ import frc.robot.Constants;
 public class HopperSubsystem extends SubsystemBase{
 
     private final TalonFX HopperMotor;
-    private final VoltageOut VoltageRequest = new VoltageOut(0).withEnableFOC(false);
+    private final VelocityVoltage m_velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
 
 
     public HopperSubsystem(){
@@ -25,7 +22,7 @@ public class HopperSubsystem extends SubsystemBase{
         config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         config.Feedback.SensorToMechanismRatio = (24.0/14.0);
         config.CurrentLimits.StatorCurrentLimitEnable = true;
-        config.CurrentLimits.SupplyCurrentLimit = 60;       
+        config.CurrentLimits.SupplyCurrentLimit = 60;
         config.CurrentLimits.StatorCurrentLimit = 120;
         config.CurrentLimits.SupplyCurrentLowerTime = 2;
         config.CurrentLimits.SupplyCurrentLowerLimit = 40;
@@ -37,11 +34,11 @@ public class HopperSubsystem extends SubsystemBase{
     }
 
     public void enableHopper(){
-        HopperMotor.setControl(VoltageRequest.withOutput(-12));
+        HopperMotor.setVoltage(15);
     }
 
     public void stopRoller(){
-        HopperMotor.setControl(VoltageRequest.withOutput(0));
+        HopperMotor.stopMotor();
     }
 
     public Command setState(SuperStructure.HopperStates state){
