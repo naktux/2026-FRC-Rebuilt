@@ -78,8 +78,9 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             shotFlywheelSpeedMap.put(5.1, 70.0);
             shotFlywheelSpeedMap.put(5.6, 71.0);
 
-            timeOfFlightMap.put(1.64, 0.93); // Distance -> Seconds
-            timeOfFlightMap.put(4.00, 1.20); // Example secondary point for interpolation
+            timeOfFlightMap.put(1.5, 1.0);
+            timeOfFlightMap.put(3.0, 1.15);
+            timeOfFlightMap.put(5.0, 1.3);
 
             // Passing Maps
             passingShotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0));
@@ -88,7 +89,10 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             passingShotFlywheelSpeedMap.put(1.45, 20.0);
             passingShotFlywheelSpeedMap.put(5.0, 50.0);
 
-            passingTimeOfFlightMap.put(1.64, 0.93);
+            passingTimeOfFlightMap.put(6.28, 1.34);
+            passingTimeOfFlightMap.put(7.81, 1.51);
+            passingTimeOfFlightMap.put(8.68, 1.55);
+            passingTimeOfFlightMap.put(8.79, 1.52);
         } else{
             // higher shots
             // shotHoodAngleMap.put(2.6, Rotation2d.fromDegrees(18));
@@ -106,23 +110,46 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 
             // shotHoodAngleMap.put(4.6, Rotation2d.fromDegrees(24.7));
             // shotFlywheelSpeedMap.put(4.6, 69.0);
-
             // lower shots
-            shotHoodAngleMap.put(1.58, Rotation2d.fromDegrees(14));
-            shotHoodAngleMap.put(2.01, Rotation2d.fromDegrees(20));
-            shotHoodAngleMap.put(2.30, Rotation2d.fromDegrees(22));
-            shotHoodAngleMap.put(2.75, Rotation2d.fromDegrees(25));
-            shotHoodAngleMap.put(3.51, Rotation2d.fromDegrees(33));
-            shotHoodAngleMap.put(4.25, Rotation2d.fromDegrees(36));
-            shotHoodAngleMap.put(5.05, Rotation2d.fromDegrees(42));
+            shotHoodAngleMap.put(1.0, Rotation2d.fromDegrees(14));
+            shotFlywheelSpeedMap.put(1.0, 43.0);
 
-            shotFlywheelSpeedMap.put(1.58, 43.0);
-            shotFlywheelSpeedMap.put(2.01, 44.0);
-            shotFlywheelSpeedMap.put(2.3, 46.0);
-            shotFlywheelSpeedMap.put(2.75, 48.0);
-            shotFlywheelSpeedMap.put(3.51, 50.0);
-            shotFlywheelSpeedMap.put(4.25, 52.0);
-            shotFlywheelSpeedMap.put(5.05, 53.0);
+            shotHoodAngleMap.put(1.3, Rotation2d.fromDegrees(15.67));
+            shotFlywheelSpeedMap.put(1.3, 44.0);
+            
+            shotHoodAngleMap.put(1.6, Rotation2d.fromDegrees(17.33));
+            shotFlywheelSpeedMap.put(1.6, 45.0);
+
+            shotHoodAngleMap.put(1.9, Rotation2d.fromDegrees(19));
+            shotFlywheelSpeedMap.put(1.9, 46.0);
+
+            shotHoodAngleMap.put(2.2, Rotation2d.fromDegrees(20.67));
+            shotFlywheelSpeedMap.put(2.2, 47.0);
+
+            shotHoodAngleMap.put(2.5, Rotation2d.fromDegrees(22.33));
+            shotFlywheelSpeedMap.put(2.5, 48.0);
+
+            shotHoodAngleMap.put(2.8, Rotation2d.fromDegrees(24));
+            shotFlywheelSpeedMap.put(2.8, 49.0);
+
+            shotHoodAngleMap.put(3.1, Rotation2d.fromDegrees(25.67));
+            shotFlywheelSpeedMap.put(3.1, 50.0);
+
+            shotHoodAngleMap.put(3.4, Rotation2d.fromDegrees(27.33));
+            shotFlywheelSpeedMap.put(3.4, 51.0);
+
+            shotHoodAngleMap.put(3.7, Rotation2d.fromDegrees(29));
+            shotFlywheelSpeedMap.put(3.7, 52.0);
+
+            shotHoodAngleMap.put(4.0, Rotation2d.fromDegrees(30.67));
+            shotFlywheelSpeedMap.put(4.0, 53.0);
+
+            shotHoodAngleMap.put(4.3, Rotation2d.fromDegrees(32.33));
+            shotFlywheelSpeedMap.put(4.3, 54.0);
+
+            shotHoodAngleMap.put(4.6, Rotation2d.fromDegrees(34));
+            shotFlywheelSpeedMap.put(4.6, 55.0);
+
             
             // timeOfFlightMap.put(2.74, 0.93); //example value
             timeOfFlightMap.put(1.5, 1.0);

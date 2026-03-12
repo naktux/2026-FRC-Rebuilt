@@ -68,17 +68,11 @@ public class EstimatePose {
         LimelightHelpers.SetRobotOrientation(m_name, robotState.Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
 
         // MegaTag 2 Logic
-        // Inside public void update(...)
         LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(m_name);
 
         if (mt2 != null && mt2.tagCount > 0) {
             double omegaDegrees = Math.abs(Units.radiansToDegrees(robotState.Speeds.omegaRadiansPerSecond));
-            
-            // Logic from image: 50 and below has "no effect" (meaning we likely don't trust it at all)
-            // or if you meant 50 and below is perfect trust, and it gets worse up to 360, 
-            // usually for vision, we ignore updates during high velocity.
-            
-            if (omegaDegrees > 50) { 
+            if (omegaDegrees < 50) { 
                 Matrix<N3, N1> stdDevs = calculateMT2StdDevs(mt2, omegaDegrees);
                 
                 if (stdDevs.get(0, 0) != Double.MAX_VALUE) {

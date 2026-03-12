@@ -30,6 +30,7 @@ import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Notifier;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.Tracer;
@@ -517,7 +518,11 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
 
     public double getTimeSinceLastTagSeen() {
-        return Timer.getFPGATimestamp() - m_EstimatePose.getLastTagTimestamp(); //seconds
+        if (RobotBase.isSimulation()){
+            return 0;
+        } else{
+            return Timer.getFPGATimestamp() - m_EstimatePose.getLastTagTimestamp(); //seconds
+        }
     }
 
     public double getAngleToTarget(Pose2d robotPose, Pose2d targetPose) {
