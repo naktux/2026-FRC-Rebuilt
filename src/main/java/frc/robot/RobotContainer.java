@@ -276,7 +276,8 @@ public class RobotContainer {
             waypoints.put(positions.StartLeft, new Pose2d(4.0, 7.4, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.ScoreTopLeft, new Pose2d(3.3,6.75, Rotation2d.fromDegrees(-45))); //push into wall?
             waypoints.put(positions.PastLeftTrenchLittle, new Pose2d(6, 7.3, Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.PastLeftTrenchFar, new Pose2d(8.1, 7, Rotation2d.fromDegrees(90)));
+            waypoints.put(positions.PastLeftTrenchFar, new Pose2d(8.0
+            , 7, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.PastLeftTrenchFarThree, new Pose2d(7, 7, Rotation2d.fromDegrees(90)));
 
             waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(6, 7.15, Rotation2d.fromDegrees(-70)));
