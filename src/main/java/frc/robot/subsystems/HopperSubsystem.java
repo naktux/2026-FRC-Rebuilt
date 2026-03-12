@@ -37,6 +37,7 @@ public class HopperSubsystem extends SubsystemBase{
     }
 
     public void enableHopper(){
+        HopperMotor.setVoltage(-12);
         HopperMotor.setControl(VoltageRequest.withOutput(12));
     }
 
