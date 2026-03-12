@@ -29,6 +29,7 @@ public class HopperSubsystem extends SubsystemBase{
         config.Slot0.kS = 0.25; 
         config.Slot0.kV = 0.12; 
         config.Slot0.kP = 0.11;
+        config.Voltage.PeakReverseVoltage = 0;
         
         HopperMotor.getConfigurator().apply(config);
     }
