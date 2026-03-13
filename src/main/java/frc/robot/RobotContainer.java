@@ -155,13 +155,13 @@ public class RobotContainer {
             )
             
         );
-        new Trigger(isIdle)
-            .whileTrue(
-                new SequentialCommandGroup(
-                    new WaitCommand(0.01), // Wait 200ms before braking
-                    drivetrain.applyRequest(() -> new SwerveRequest.SwerveDriveBrake())
-                )
-            );
+        // new Trigger(isIdle)
+        //     .whileTrue(
+        //         new SequentialCommandGroup(
+        //             new WaitCommand(0.01), // Wait 200ms before braking
+        //             drivetrain.applyRequest(() -> new SwerveRequest.SwerveDriveBrake())
+        //         )
+        //     );
         // Idle while the robot is disabled. This ensures the configured
         // neutral mode is applied to the drive motors while disabled.
         final var idle = new SwerveRequest.Idle();
@@ -270,16 +270,19 @@ public class RobotContainer {
                 .getStructArrayTopic("AutoWaypoints", Pose2d.struct).publish();
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final static Map<positions, Pose2d> waypoints = new HashMap<>();
-        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftSideCenterHub,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastRightBump,RightBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo}
+        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftSideCenterHub,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastRightBump,RightBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart}
         // 1. Define Waypoints
         public void generateAutoWaypoints() {
-            waypoints.put(positions.StartLeft, new Pose2d(4.25, 7.4, Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.StartLeft, new Pose2d(4.0, 7.4, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.ScoreTopLeft, new Pose2d(3.3,6.75, Rotation2d.fromDegrees(-45))); //push into wall?
             waypoints.put(positions.PastLeftTrenchLittle, new Pose2d(6, 7.3, Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.PastLeftTrenchFar, new Pose2d(7.75, 7, Rotation2d.fromDegrees(90)));
-            waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(6, 7.15, Rotation2d.fromDegrees(-70)));
+            waypoints.put(positions.PastLeftTrenchFar, new Pose2d(8.0
+            , 7, Rotation2d.fromDegrees(90)));
+            waypoints.put(positions.PastLeftTrenchFarThree, new Pose2d(7, 7, Rotation2d.fromDegrees(90)));
+
+            waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(6, 7.3, Rotation2d.fromDegrees(-70)));
     
-            waypoints.put(positions.LeftSideCenterBallOne, new Pose2d(7.8,4.5, Rotation2d.fromDegrees(90)));
+            waypoints.put(positions.LeftSideCenterBallOne, new Pose2d(8.1,4.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.StartRight, new Pose2d(3.5,0.6, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.PastRightTrenchLittle, new Pose2d(6,0.76, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.PastRightTrenchFar, new Pose2d(7.75,0.76, Rotation2d.fromDegrees(-90))); 
@@ -289,7 +292,7 @@ public class RobotContainer {
             waypoints.put(positions.StartCenter, new Pose2d(2.5,4.035, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.CenterHangFar, new Pose2d(2.5,4.035, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.CenterHangNear, new Pose2d(1.3,3.5, Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.LeftTrenchScore, new Pose2d(2.75,7.3, Rotation2d.fromDegrees(120)));
+            waypoints.put(positions.LeftTrenchScore, new Pose2d(3.25,7.3, Rotation2d.fromDegrees(120))); //this one
             waypoints.put(positions.LeftSideCenterBallTwo, new Pose2d(7,4.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.LeftSideCenterHub, new Pose2d(6,4.5, Rotation2d.fromDegrees(-90)));
             waypoints.put(positions.LeftSideCenterTrench, new Pose2d(5.5,6, Rotation2d.fromDegrees(-90)));
@@ -299,6 +302,7 @@ public class RobotContainer {
             waypoints.put(positions.RightBumpScore, new Pose2d(3,2.75, Rotation2d.fromDegrees(40))); 
             waypoints.put(positions.LeftSideCenterTransition, new Pose2d(6.5,4.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.RightSideCenterTransition, new Pose2d(6.5,3.5, Rotation2d.fromDegrees(0))); 
+            waypoints.put(positions.centerStart, new Pose2d(3.5,4,Rotation2d.fromDegrees(0)));
     
     
     
@@ -436,7 +440,7 @@ public class RobotContainer {
                 driveToWayPointWithAngle(positions.StartLeft, 0.05, faceAngle(0), 5.0),
                 // driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
                 driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(0), 4.0),
-                driveToWayPoint(positions.PastLeftTrenchFar, 0.2, 5.0),
+                driveToIntakeWayPoint(positions.PastLeftTrenchFarThree, 0.2, 5.0),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallTwo, 0.15, 3.5),
                 driveToIntakeWayPoint(positions.LeftSideCenterTransition, 0.2, 3.5),
                 driveToIntakeWayPoint(positions.LeftSideCenterHub, 0.2,5.0),
@@ -459,7 +463,9 @@ public class RobotContainer {
 
     // 3. Setup Chooser (Easily add more here)
     private void createAutos() {
-        m_chooser.setDefaultOption("No Auto", new InstantCommand());
+        m_chooser.setDefaultOption("No Auto", new SequentialCommandGroup(
+            drivetrain.runOnce(drivetrain::seedFieldCentric).andThen(()->drivetrain.resetLatestHeading())
+        ));
 
         m_chooser.addOption("Left Center Double Swipe", new SequentialCommandGroup(
             leftSideDoubleSwipe()
@@ -504,6 +510,21 @@ public class RobotContainer {
                 m_SuperStructure.climbRequest(ClimbStates.EXTENDED)
             ),
             m_SuperStructure.climbRequest(ClimbStates.RETRACTED)
+        ));
+
+        m_chooser.addOption("preload", new SequentialCommandGroup(
+        new ParallelDeadlineGroup(
+            drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.centerStart))),
+            m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
+            ),            
+        driveTo(positions.CenterHangFar, 0.05),
+        new ParallelCommandGroup(
+            m_SuperStructure.autonShooterRequest(ShooterStates.AIMING).repeatedly().withTimeout(2),
+            drivetrain.SwerveControllerDrive(null, null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null).withTimeout(2)
+
+        ),
+            m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().withTimeout(5),
+            idleShooter()
         ));
 
         m_chooser.addOption("Test Auto", new SequentialCommandGroup(

@@ -19,7 +19,7 @@ public class HopperSubsystem extends SubsystemBase{
     public HopperSubsystem(){
         HopperMotor = new TalonFX(Constants.CANID.hopperRoller, Constants.CANivore);
         var config = new TalonFXConfiguration();
-        config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
         config.Feedback.SensorToMechanismRatio = (24.0/14.0);
         config.CurrentLimits.StatorCurrentLimitEnable = true;
         config.CurrentLimits.SupplyCurrentLimit = 60;
@@ -29,34 +29,35 @@ public class HopperSubsystem extends SubsystemBase{
         config.Slot0.kS = 0.25; 
         config.Slot0.kV = 0.12; 
         config.Slot0.kP = 0.11;
+        config.Voltage.PeakReverseVoltage = 0;
         
         HopperMotor.getConfigurator().apply(config);
     }
 
     public void enableHopper(){
-        HopperMotor.setVoltage(15);
+        HopperMotor.setControl(m_velocityRequest.withVelocity(55));
     }
 
     public void stopRoller(){
-        HopperMotor.stopMotor();
+        HopperMotor.setControl(m_velocityRequest.withVelocity(0));
     }
 
     public Command setState(SuperStructure.HopperStates state){
         Command command;
         switch (state) {
             case FEED:
-                command = runOnce(()->{
+                command = run(()->{
                     enableHopper();
                 });
             break;
 
             case OFF:
-                command = runOnce(()->{
+                command = run(()->{
                     enableHopper();
                 });
         
             default:
-                command = runOnce(()->{
+                command = run(()->{
                     stopRoller();
                 });
                 break;
