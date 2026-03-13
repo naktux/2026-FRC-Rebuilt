@@ -282,7 +282,7 @@ public class RobotContainer {
 
             waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(6, 7.3, Rotation2d.fromDegrees(-70)));
     
-            waypoints.put(positions.LeftSideCenterBallOne, new Pose2d(8.1,4, Rotation2d.fromDegrees(90)));
+            waypoints.put(positions.LeftSideCenterBallOne, new Pose2d(8.1,4.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.StartRight, new Pose2d(3.5,0.6, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.PastRightTrenchLittle, new Pose2d(6,0.76, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.PastRightTrenchFar, new Pose2d(7.75,0.76, Rotation2d.fromDegrees(-90))); 
@@ -293,7 +293,7 @@ public class RobotContainer {
             waypoints.put(positions.CenterHangFar, new Pose2d(2.5,4.035, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.CenterHangNear, new Pose2d(1.3,3.5, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.LeftTrenchScore, new Pose2d(3.25,7.3, Rotation2d.fromDegrees(120))); //this one
-            waypoints.put(positions.LeftSideCenterBallTwo, new Pose2d(7,4, Rotation2d.fromDegrees(90)));
+            waypoints.put(positions.LeftSideCenterBallTwo, new Pose2d(7,4.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.LeftSideCenterHub, new Pose2d(6,4.5, Rotation2d.fromDegrees(-90)));
             waypoints.put(positions.LeftSideCenterTrench, new Pose2d(5.5,6, Rotation2d.fromDegrees(-90)));
             waypoints.put(positions.RightSideCenterHub, new Pose2d(5.75,3.5, Rotation2d.fromDegrees(90)));
