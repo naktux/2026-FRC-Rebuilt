@@ -463,7 +463,9 @@ public class RobotContainer {
 
     // 3. Setup Chooser (Easily add more here)
     private void createAutos() {
-        m_chooser.setDefaultOption("No Auto", new InstantCommand());
+        m_chooser.setDefaultOption("No Auto", new SequentialCommandGroup(
+            drivetrain.runOnce(drivetrain::seedFieldCentric).andThen(()->drivetrain.resetLatestHeading())
+        ));
 
         m_chooser.addOption("Left Center Double Swipe", new SequentialCommandGroup(
             leftSideDoubleSwipe()
