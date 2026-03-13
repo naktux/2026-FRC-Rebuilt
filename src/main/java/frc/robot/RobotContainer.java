@@ -270,7 +270,7 @@ public class RobotContainer {
                 .getStructArrayTopic("AutoWaypoints", Pose2d.struct).publish();
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final static Map<positions, Pose2d> waypoints = new HashMap<>();
-        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftSideCenterHub,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastRightBump,RightBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree}
+        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftSideCenterHub,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastRightBump,RightBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart}
         // 1. Define Waypoints
         public void generateAutoWaypoints() {
             waypoints.put(positions.StartLeft, new Pose2d(4.0, 7.4, Rotation2d.fromDegrees(0)));
@@ -302,6 +302,7 @@ public class RobotContainer {
             waypoints.put(positions.RightBumpScore, new Pose2d(3,2.75, Rotation2d.fromDegrees(40))); 
             waypoints.put(positions.LeftSideCenterTransition, new Pose2d(6.5,4.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.RightSideCenterTransition, new Pose2d(6.5,3.5, Rotation2d.fromDegrees(0))); 
+            waypoints.put(positions.centerStart, new Pose2d(3.5,4,Rotation2d.fromDegrees(0)));
     
     
     
@@ -510,12 +511,16 @@ public class RobotContainer {
         ));
 
         m_chooser.addOption("preload", new SequentialCommandGroup(
-            m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL).withTimeout(1),
-            new ParallelCommandGroup(
-                m_SuperStructure.autonShooterRequest(ShooterStates.AIMING).repeatedly().withTimeout(2),
-                drivetrain.SwerveControllerDrive(null, null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null).withTimeout(2)
+        new ParallelDeadlineGroup(
+            drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.centerStart))),
+            m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
+            ),            
+        driveTo(positions.CenterHangFar, 0.05),
+        new ParallelCommandGroup(
+            m_SuperStructure.autonShooterRequest(ShooterStates.AIMING).repeatedly().withTimeout(2),
+            drivetrain.SwerveControllerDrive(null, null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null).withTimeout(2)
 
-            ),
+        ),
             m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().withTimeout(5),
             idleShooter()
         ));
