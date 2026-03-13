@@ -57,9 +57,9 @@ public class TunerConstants {
     // Initial configs for the drive and steer motors and the azimuth encoder; these cannot be null.
     // Some configs will be overwritten; check the `with*InitialConfigs()` API documentation.
     private static final TalonFXConfiguration driveInitialConfigs = new TalonFXConfiguration().withCurrentLimits(
-        new CurrentLimitsConfigs()
-            .withStatorCurrentLimit(Amps.of(100))
-            .withSupplyCurrentLimit(Amp.of(50))
+        new CurrentLimitsConfigs()  
+            .withStatorCurrentLimit(Amps.of(120))
+            .withSupplyCurrentLimit(Amp.of(60))
             .withStatorCurrentLimitEnable(true)
             .withSupplyCurrentLimitEnable(true)
     )

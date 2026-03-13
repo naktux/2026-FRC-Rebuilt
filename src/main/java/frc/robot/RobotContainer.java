@@ -155,13 +155,13 @@ public class RobotContainer {
             )
             
         );
-        new Trigger(isIdle)
-            .whileTrue(
-                new SequentialCommandGroup(
-                    new WaitCommand(0.01), // Wait 200ms before braking
-                    drivetrain.applyRequest(() -> new SwerveRequest.SwerveDriveBrake())
-                )
-            );
+        // new Trigger(isIdle)
+        //     .whileTrue(
+        //         new SequentialCommandGroup(
+        //             new WaitCommand(0.01), // Wait 200ms before braking
+        //             drivetrain.applyRequest(() -> new SwerveRequest.SwerveDriveBrake())
+        //         )
+        //     );
         // Idle while the robot is disabled. This ensures the configured
         // neutral mode is applied to the drive motors while disabled.
         final var idle = new SwerveRequest.Idle();
