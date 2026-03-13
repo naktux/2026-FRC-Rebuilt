@@ -509,6 +509,17 @@ public class RobotContainer {
             m_SuperStructure.climbRequest(ClimbStates.RETRACTED)
         ));
 
+        m_chooser.addOption("preload", new SequentialCommandGroup(
+            m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL).withTimeout(1),
+            new ParallelCommandGroup(
+                m_SuperStructure.autonShooterRequest(ShooterStates.AIMING).repeatedly().withTimeout(2),
+                drivetrain.SwerveControllerDrive(null, null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null).withTimeout(2)
+
+            ),
+            m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().withTimeout(5),
+            idleShooter()
+        ));
+
         m_chooser.addOption("Test Auto", new SequentialCommandGroup(
             new ParallelDeadlineGroup(
                 drivetrain.runOnce(()-> drivetrain.resetTranslation(waypoints.get(positions.StartLeft).getTranslation())), //seed starting pos
