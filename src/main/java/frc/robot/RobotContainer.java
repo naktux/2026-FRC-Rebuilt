@@ -424,7 +424,7 @@ public class RobotContainer {
                 ),
                 driveTo(positions.StartLeft, 1.0), //ensure team isnt a clown
                 driveToWayPoint(positions.PastLeftTrenchLittle, 0.2, 5.3),
-                driveToWayPoint(positions.PastLeftTrenchFar, 0.2,5.3),
+                driveToIntakeWayPoint(positions.PastLeftTrenchFar, 0.2,5.3),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallOne, 0.1, 3.5), //Intaked balls returning
                 endIntake(),
                 driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(0), 3.5), //3.5 vel
