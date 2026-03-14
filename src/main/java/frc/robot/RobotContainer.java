@@ -275,7 +275,7 @@ public class RobotContainer {
         public void generateAutoWaypoints() {
             waypoints.put(positions.StartLeft, new Pose2d(4.0, 7.4, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.ScoreTopLeft, new Pose2d(3.3,6.75, Rotation2d.fromDegrees(-45))); //push into wall?
-            waypoints.put(positions.PastLeftTrenchLittle, new Pose2d(6, 7.3, Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.PastLeftTrenchLittle, new Pose2d(6.25, 7.3, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.PastLeftTrenchFar, new Pose2d(8.0, 7, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.PastLeftTrenchFarThree, new Pose2d(7, 7, Rotation2d.fromDegrees(90)));
 
@@ -379,7 +379,7 @@ public class RobotContainer {
     public Command driveToIntake(positions pos, double errorMargin){
         return new ParallelDeadlineGroup(
             drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, null, null).until(() -> drivetrain.getDistanceError() < errorMargin),
-            m_SuperStructure.autonIntake(IntakeRollerState.INTAKE_ACTIVE)
+            m_SuperStructure.autonIntake(IntakeRollerState.INTAKE_AUTO)
         );
     }
 
@@ -391,7 +391,7 @@ public class RobotContainer {
         return new ParallelDeadlineGroup(
             drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null,null,()->Rotation2d.fromRadians(angle.getAsDouble()),null)
             .until(() -> drivetrain.getDistanceError() < errorMargin),
-            m_SuperStructure.autonIntake(IntakeRollerState.INTAKE_ACTIVE)
+            m_SuperStructure.autonIntake(IntakeRollerState.INTAKE_AUTO)
         );
     }
 
@@ -399,7 +399,7 @@ public class RobotContainer {
         return new ParallelDeadlineGroup(
             drivetrain.SwerveWaypointDrive(()->waypoints.get(pos), null, ()->velocity)
                 .until(() -> drivetrain.getDistanceError() < errorMargin),
-            m_SuperStructure.autonIntake(IntakeRollerState.INTAKE_ACTIVE)
+            m_SuperStructure.autonIntake(IntakeRollerState.INTAKE_AUTO)
         );
     }
 
@@ -407,7 +407,7 @@ public class RobotContainer {
         return new ParallelDeadlineGroup(
             drivetrain.SwerveWaypointDrive(()->waypoints.get(pos), ()->Rotation2d.fromRadians(angle.getAsDouble()), ()->velocity)
                 .until(() -> drivetrain.getDistanceError() < errorMargin),
-            m_SuperStructure.autonIntake(IntakeRollerState.INTAKE_ACTIVE)
+            m_SuperStructure.autonIntake(IntakeRollerState.INTAKE_AUTO)
         );
     }
 
@@ -428,9 +428,9 @@ public class RobotContainer {
                 driveTo(positions.StartLeft, 1.0), //ensure team isnt a clown
                 driveToWayPoint(positions.PastLeftTrenchLittle, 0.2, 5.3),
                 driveToWayPoint(positions.PastLeftTrenchFar, 0.2,5.3),
-                driveToIntakeWayPoint(positions.LeftSideCenterBallOne, 0.1, 3.0), //Intaked balls returning
+                driveToIntakeWayPoint(positions.LeftSideCenterBallOne, 0.1, 2.5), //Intaked balls returning
                 endIntake(),
-                driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(0), 3.0), //3.5 vel
+                driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(0), 3.5), //3.5 vel
                 driveToWayPointWithAngle(positions.StartLeft, 0.3,faceAngle(0), 3.5), //3.0 vel
                 aimingAutonCommand(positions.LeftTrenchScore),
                 firingAutonCommand(positions.LeftTrenchScore),
@@ -441,8 +441,8 @@ public class RobotContainer {
                 driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(0), 4.0),
                 driveToIntakeWayPoint(positions.PastLeftTrenchFarThree, 0.2, 5.0),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallTwo, 0.15, 3.0),
-                driveToIntakeWayPoint(positions.LeftSideCenterTransition, 0.2, 3.5),
-                driveToIntakeWayPoint(positions.LeftSideCenterHub, 0.2,5.0),
+                driveToIntakeWayPoint(positions.LeftSideCenterTransition, 0.2, 3.0),
+                driveToIntakeWayPoint(positions.LeftSideCenterHub, 0.2,3.0),
                 driveToIntakeWayPoint(positions.PastLeftTrenchFarTwo, 0.2, 3.0), //3.5 vel
                 endIntake(),
                 // driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.03, ()->Units.degreesToRadians(0), 2.0), //3.5 vel

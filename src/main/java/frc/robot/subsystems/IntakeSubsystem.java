@@ -22,6 +22,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.Constants.intakeConstants;
+import frc.robot.subsystems.SuperStructure.IntakeRollerState;
 import frc.robot.subsystems.SuperStructure.IntakeStates;
 
 public class IntakeSubsystem extends SubsystemBase{
@@ -29,6 +30,7 @@ public class IntakeSubsystem extends SubsystemBase{
     private final TalonFX intakePivotMotor;
     private final TalonFX intakeRollerMotor;
     private SuperStructure.IntakeStates currentIntakeState;
+    private SuperStructure.IntakeRollerState currenIntakeRollerState;
     
     private boolean isDeployed;
 
@@ -47,6 +49,7 @@ public class IntakeSubsystem extends SubsystemBase{
 
     public IntakeSubsystem (){
         currentIntakeState = IntakeStates.START_POS;
+        currenIntakeRollerState = IntakeRollerState.INTAKE_OFF;
         intakePivotMotor = new TalonFX(Constants.CANID.intakePivot,Constants.CANivore);
         intakeRollerMotor = new TalonFX(Constants.CANID.intakeRoller,Constants.CANivore);
         intakePivotCANcoder = new CANcoder(Constants.CANID.intakeCANcoder,Constants.CANivore);
@@ -113,6 +116,8 @@ public class IntakeSubsystem extends SubsystemBase{
         SmartDashboard.putNumber("Intake/Current Intake Angle", intakePivotMotor.getPosition().getValueAsDouble()*360);
         SmartDashboard.putNumber("Intake/Intake CANCoder (degree)", intakePivotCANcoder.getPosition().getValueAsDouble()*360);
         SmartDashboard.putString("Intake/Current Intake State", currentIntakeState.toString());
+        SmartDashboard.putString("Intake/Current Roller State", currenIntakeRollerState.toString());
+
     }
     public void setIntakePosition (double targetDegrees){
         targetDegrees = Units.degreesToRotations(targetDegrees);
@@ -142,6 +147,7 @@ public class IntakeSubsystem extends SubsystemBase{
     }
 
     public Command setRollerState(SuperStructure.IntakeRollerState state){
+        this.currenIntakeRollerState = state;
         Command command;
         switch (state) {
             case INTAKE_ACTIVE:
@@ -158,6 +164,12 @@ public class IntakeSubsystem extends SubsystemBase{
             case INTAKE_SLOW:
                 command = runOnce(()->{
                     setRollerVelocity(Constants.intakeConstants.intakeRollerShootRPS);
+                });
+                break;
+
+            case INTAKE_AUTO:
+                command = runOnce(()->{
+                    setRollerVelocity(Constants.intakeConstants.autoIntakeRollerRPS);
                 });
                 break;
 

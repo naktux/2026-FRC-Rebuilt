@@ -113,7 +113,7 @@ public class EstimatePose {
 
         // priority Weighting
         if (seesPriorityTag) {
-            xyStdDev *= 0.6; 
+            xyStdDev *= 0.5; 
         }
         
         return VecBuilder.fill(xyStdDev, xyStdDev, 0.7); 
@@ -139,7 +139,7 @@ public class EstimatePose {
 
     // --- ADJUSTED BASE TRUST ---
     // If count > 1, base is 1.0. If count == 1, base is 1.5.
-    double xyStdDev = (count > 1) ? 1.0 : 1.5;
+    double xyStdDev = (count > 1) ? 0.45 : 0.7;
     
     // Distance scaling (same logic as before)
     xyStdDev *= (1 + (Math.pow(avgDist, 2) / 15.0));

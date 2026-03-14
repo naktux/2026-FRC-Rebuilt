@@ -58,8 +58,10 @@ public class Constants {
         public static final double agitateTimer = 1.5;
         public static final double CANCoderMagnetOffset = is11270 ? (0.006591796875):(0);
         public static final double intakeRollerRPS = 45; //40
+        public static final double autoIntakeRollerRPS = 45; //40
+
         public static final double intakeRollerShootRPS = 5;
-        public static final double retractDelay = is11270 ? 0 : 1.3;
+        public static final double retractDelay = is11270 ? 0 : 0.75;
     }
 
     public class shooterConstants{
@@ -73,8 +75,8 @@ public class Constants {
     public class driveConstants {
         public static final double driveSlewRateLimit = 25;
         public static final double driveJerkRateLimit = 55;
-        public static final double autonSlewRateLimit = 15;//acceleration
-        public static final double autonJerkRateLimit = 45;
+        public static final double autonSlewRateLimit = 10;//acceleration
+        public static final double autonJerkRateLimit = 30;
         public static final double deadband = 0.01;
         
         public static final PIDController translationController = new PIDController(4, 0, 0, 0.15);

@@ -37,7 +37,7 @@ public class SuperStructure extends SubsystemBase {
     public enum ShooterStates { HOME, AIMING, SHOOTING, TEST, IDLE, REZERO }
     public enum HopperStates { OFF, FEED }
     public enum IntakeStates { START_POS, HOME, INTAKE_DEPLOYED,INTAKE_TRAVEL, AGITATING}
-    public enum IntakeRollerState { INTAKE_ACTIVE, INTAKE_OFF, INTAKE_SLOW}
+    public enum IntakeRollerState { INTAKE_ACTIVE, INTAKE_OFF, INTAKE_SLOW, INTAKE_AUTO}
     public enum DriveStates { FIELD, AIMING, SOTF }
     public enum ClimbStates { HOME, EXTENDED, RETRACTED, REZERO, TEST }
 
