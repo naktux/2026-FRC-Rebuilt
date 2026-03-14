@@ -80,14 +80,14 @@ public class IntakeSubsystem extends SubsystemBase{
 
         pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 135.0 / 360.0; // degrees
         pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-        pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = 0.0; // 0 degrees
+        pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = -3.0; // 0 degrees
         pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
         pivotConfig.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
         
         pivotConfig.Slot0.kG = 0;
         pivotConfig.Slot0.kS = 0.25;
         pivotConfig.Slot0.kV = (0.124*63.0); // placeholder, 63 gr 
-        pivotConfig.Slot0.kP = 50; // mkae big
+        pivotConfig.Slot0.kP = 65; // 50, 60 good
         pivotConfig.ClosedLoopGeneral.ContinuousWrap = true;
         // pivotConfig.Slot0.kI = 0;
         // pivotConfig.Slot0.kD = 0.2;
