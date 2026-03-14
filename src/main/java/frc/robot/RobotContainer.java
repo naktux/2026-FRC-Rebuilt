@@ -155,13 +155,13 @@ public class RobotContainer {
             )
             
         );
-        // new Trigger(isIdle)
-        //     .whileTrue(
-        //         new SequentialCommandGroup(
-        //             new WaitCommand(0.01), // Wait 200ms before braking
-        //             drivetrain.applyRequest(() -> new SwerveRequest.SwerveDriveBrake())
-        //         )
-        //     );
+        new Trigger(isIdle)
+            .whileTrue(
+                new SequentialCommandGroup(
+                    new WaitCommand(0.01), // Wait 200ms before braking
+                    drivetrain.applyRequest(() -> new SwerveRequest.SwerveDriveBrake())
+                )
+            );
         // Idle while the robot is disabled. This ensures the configured
         // neutral mode is applied to the drive motors while disabled.
         final var idle = new SwerveRequest.Idle();
@@ -276,11 +276,10 @@ public class RobotContainer {
             waypoints.put(positions.StartLeft, new Pose2d(4.0, 7.4, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.ScoreTopLeft, new Pose2d(3.3,6.75, Rotation2d.fromDegrees(-45))); //push into wall?
             waypoints.put(positions.PastLeftTrenchLittle, new Pose2d(6, 7.3, Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.PastLeftTrenchFar, new Pose2d(8.0
-            , 7, Rotation2d.fromDegrees(90)));
+            waypoints.put(positions.PastLeftTrenchFar, new Pose2d(8.0, 7, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.PastLeftTrenchFarThree, new Pose2d(7, 7, Rotation2d.fromDegrees(90)));
 
-            waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(6, 7.3, Rotation2d.fromDegrees(-70)));
+            waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(6.2, 7.3, Rotation2d.fromDegrees(-70)));
     
             waypoints.put(positions.LeftSideCenterBallOne, new Pose2d(8.1,4.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.StartRight, new Pose2d(3.5,0.6, Rotation2d.fromDegrees(0))); 
@@ -294,7 +293,7 @@ public class RobotContainer {
             waypoints.put(positions.CenterHangNear, new Pose2d(1.3,3.5, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.LeftTrenchScore, new Pose2d(3.25,7.3, Rotation2d.fromDegrees(120))); //this one
             waypoints.put(positions.LeftSideCenterBallTwo, new Pose2d(7,4.5, Rotation2d.fromDegrees(90)));
-            waypoints.put(positions.LeftSideCenterHub, new Pose2d(6,4.5, Rotation2d.fromDegrees(-90)));
+            waypoints.put(positions.LeftSideCenterHub, new Pose2d(6.4,4.5, Rotation2d.fromDegrees(-90)));
             waypoints.put(positions.LeftSideCenterTrench, new Pose2d(5.5,6, Rotation2d.fromDegrees(-90)));
             waypoints.put(positions.RightSideCenterHub, new Pose2d(5.75,3.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.RightSideCenterBallTwo, new Pose2d(7,3.5, Rotation2d.fromDegrees(-90))); 
@@ -427,12 +426,12 @@ public class RobotContainer {
                     m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
                 ),
                 driveTo(positions.StartLeft, 1.0), //ensure team isnt a clown
-                driveToWayPoint(positions.PastLeftTrenchLittle, 0.2, 2.5),
-                driveToIntakeWayPoint(positions.PastLeftTrenchFar, 0.2,5.3),
-                driveToIntakeWayPoint(positions.LeftSideCenterBallOne, 0.1, 2.5), //Intaked balls returning
+                driveToWayPoint(positions.PastLeftTrenchLittle, 0.2, 5.3),
+                driveToWayPoint(positions.PastLeftTrenchFar, 0.2,5.3),
+                driveToIntakeWayPoint(positions.LeftSideCenterBallOne, 0.1, 3.0), //Intaked balls returning
                 endIntake(),
-                driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(0), 3.55), //3.5 vel
-                driveToWayPointWithAngle(positions.StartLeft, 0.3,faceAngle(0), 3.0), //3.0 vel
+                driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(0), 3.0), //3.5 vel
+                driveToWayPointWithAngle(positions.StartLeft, 0.3,faceAngle(0), 3.5), //3.0 vel
                 aimingAutonCommand(positions.LeftTrenchScore),
                 firingAutonCommand(positions.LeftTrenchScore),
                 idleShooter(),
@@ -441,10 +440,10 @@ public class RobotContainer {
                 // driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
                 driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(0), 4.0),
                 driveToIntakeWayPoint(positions.PastLeftTrenchFarThree, 0.2, 5.0),
-                driveToIntakeWayPoint(positions.LeftSideCenterBallTwo, 0.15, 2.5),
-                driveToIntakeWayPoint(positions.LeftSideCenterTransition, 0.2, 2.5),
-                driveToIntakeWayPoint(positions.LeftSideCenterHub, 0.2,2.5),
-                driveToIntakeWayPoint(positions.PastLeftTrenchFarTwo, 0.2, 2.5), //3.5 vel
+                driveToIntakeWayPoint(positions.LeftSideCenterBallTwo, 0.15, 3.0),
+                driveToIntakeWayPoint(positions.LeftSideCenterTransition, 0.2, 3.5),
+                driveToIntakeWayPoint(positions.LeftSideCenterHub, 0.2,5.0),
+                driveToIntakeWayPoint(positions.PastLeftTrenchFarTwo, 0.2, 3.0), //3.5 vel
                 endIntake(),
                 // driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.03, ()->Units.degreesToRadians(0), 2.0), //3.5 vel
                 driveToWayPointWithAngle(positions.StartLeft, 0.05,faceAngle(0), 3.5), //3.0 vel
