@@ -93,16 +93,17 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
             /* --- Flywheel Configuration (Left, Center, Right, Backspin) --- */
             var flywheelConfig = new TalonFXConfiguration();
-            flywheelConfig.CurrentLimits.StatorCurrentLimit = 120;
+            flywheelConfig.CurrentLimits.StatorCurrentLimit = 100;
             flywheelConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-            flywheelConfig.CurrentLimits.SupplyCurrentLimit = 60;
+            flywheelConfig.CurrentLimits.SupplyCurrentLimit = 40;
             flywheelConfig.CurrentLimits.SupplyCurrentLowerTime = 2;
             flywheelConfig.CurrentLimits.SupplyCurrentLowerLimit = 40;
             flywheelConfig.Voltage.PeakReverseVoltage = 0;
             // PID for Velocity
             flywheelConfig.Slot0.kS = 0.25; 
             flywheelConfig.Slot0.kV = 0.12; 
-            flywheelConfig.Slot0.kP = 0.30; //0.11, 0.2
+            flywheelConfig.Slot0.kP = 0.5; //0.11, 0.2
+            flywheelConfig.Slot0.kD = 0;
             flywheelConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
 
             // Apply to Left (Leader)
@@ -157,9 +158,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
             /* --- Feeder Config --- */
             var feederConfig = new TalonFXConfiguration();
-            feederConfig.CurrentLimits.StatorCurrentLimit = 80;
             feederConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-            feederConfig.CurrentLimits.SupplyCurrentLimit = 60;
+            feederConfig.CurrentLimits.SupplyCurrentLimit = 40;
             feederConfig.CurrentLimits.SupplyCurrentLowerLimit = 40 ;
             feederConfig.CurrentLimits.SupplyCurrentLowerTime = 2;
             feederConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;

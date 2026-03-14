@@ -62,6 +62,8 @@ public class Robot extends TimedRobot {
 
     @Override
     public void teleopInit() {
+        m_robotContainer.endIntake();
+        m_robotContainer.idleShooter();
         m_robotContainer.drivetrain.applyteleopOperatorPerspective();
         if (m_autonomousCommand != null) {
             CommandScheduler.getInstance().cancel(m_autonomousCommand);

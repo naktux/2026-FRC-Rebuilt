@@ -121,14 +121,14 @@ public class RobotContainer {
 
     }
 
-
+    
     private void configureBindings(){
     leds.setDefaultCommand(Commands.run(this::updateLEDState, leds));
         BooleanSupplier isIdle = () -> 
             Math.abs(joystick.getLeftX()) < driveConstants.deadband &&
             Math.abs(joystick.getLeftY()) < driveConstants.deadband &&
             Math.abs(joystick.getRightX()) < driveConstants.deadband &&
-            Math.abs(Units.radiansToDegrees(drivetrain.getRotationalError())) < 3.5  &&
+            Math.abs(Units.radiansToDegrees(drivetrain.getRotationalError())) < 1  &&
             !DriverStation.isAutonomous();
 
         // Note that X is defined as forward according to WPILib convention,
@@ -190,7 +190,7 @@ public class RobotContainer {
         // Shooting
         Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING);
 
-        joystick.rightTrigger().or(joystick.leftTrigger()).and(isIdle)
+        joystick.rightTrigger().or(joystick.leftTrigger()).and(m_ShooterSubsystem.isBallDetected())
                     .whileTrue(
                         drivetrain.SwerveControllerDrive(
                         null, 
@@ -346,9 +346,9 @@ public class RobotContainer {
             new SequentialCommandGroup(
                 m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().withTimeout(1),
                 m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().until(m_ShooterSubsystem.isBallDetected()).withTimeout(4)
-            ),
+            ).onlyIf(()->drivetrain.getTimeSinceLastTagSeen() < 0.1),
             new SequentialCommandGroup(
-                drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null).until(()->(drivetrain.getDistanceError() < 0.01 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 3.5)),
+                drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null).until(()->(drivetrain.getDistanceError() < 0.01 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 1)),
                 drivetrain.SwerveControllerDrive(null, null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null)
             )
             );
@@ -361,8 +361,8 @@ public class RobotContainer {
     public Command aimingAutonCommand(positions pos){   
         return new ParallelDeadlineGroup(
                 drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null)
-                .until(()->(drivetrain.getDistanceError() < 0.15 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 3.5 && drivetrain.getTimeSinceLastTagSeen() < 0.1)),
-                m_SuperStructure.autonShooterRequest(ShooterStates.AIMING).repeatedly()
+                .until(()->(drivetrain.getDistanceError() < 0.15 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 1 && drivetrain.getTimeSinceLastTagSeen() < 0.1)),
+                m_SuperStructure.autonShooterRequest(ShooterStates.AIMING).repeatedly().onlyIf(()->drivetrain.getTimeSinceLastTagSeen() < 0.1)
             );
     }
 
