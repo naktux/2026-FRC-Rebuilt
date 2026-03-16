@@ -270,7 +270,7 @@ public class RobotContainer {
                 .getStructArrayTopic("AutoWaypoints", Pose2d.struct).publish();
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final static Map<positions, Pose2d> waypoints = new HashMap<>();
-        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastRightBump,RightBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,Depot,DepotScore}
+        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastRightBump,RightBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,Depot,DepotScore,DepotNear}
         // 1. Define Waypoints
         public void generateAutoWaypoints() {
             waypoints.put(positions.StartLeft, new Pose2d(4.0, 7.4, Rotation2d.fromDegrees(0)));
@@ -305,6 +305,7 @@ public class RobotContainer {
             waypoints.put(positions.LeftCenterHubNear, new Pose2d(5.8,4.5,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.Depot, new Pose2d(0.6,5.96,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.DepotScore, new Pose2d(1.6,5.96,Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.DepotNear, new Pose2d(1.3,5.96,Rotation2d.fromDegrees(0)));
             
             if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
                 waypoints.replaceAll((pos, pose) -> FlippingUtil.flipFieldPose(pose));
@@ -495,7 +496,8 @@ public class RobotContainer {
                 firingAutonCommand(positions.LeftTrenchScore),
                 idleShooter(),
                 // drive to depot
-                driveToWayPoint(positions.Depot, 0.05, 3.5), //add separate point beforehand to be faster? or 5 vel n crash into ds
+                driveToWayPoint(positions.DepotNear, 0.05, 5.0), //may destroy intake if waypoint too far
+                driveToIntakeWayPoint(positions.Depot, 0.05, 3.5), 
                 aimingAutonCommand(positions.DepotScore), // will the bot reach point
                 firingAutonCommand(positions.DepotScore),
                 idleShooter()
@@ -534,7 +536,7 @@ public class RobotContainer {
         //     firingAutonCommand(positions.RightScore)
         // ));
 
-        m_chooser.addOption("Left Double Swipe", new SequentialCommandGroup(
+        m_chooser.addOption("Right Double Swipe", new SequentialCommandGroup(
             getMirrorAllWaypointsCommand(),
             publishWaypoints(),
             leftSideDoubleSwipe()
