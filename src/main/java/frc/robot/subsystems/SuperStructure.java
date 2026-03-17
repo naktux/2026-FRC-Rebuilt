@@ -35,9 +35,9 @@ public class SuperStructure extends SubsystemBase {
     public Animation0TypeValue anim = Animation0TypeValue.Empty;
 
     public enum ShooterStates { HOME, AIMING, SHOOTING, TEST, IDLE, REZERO }
-    public enum HopperStates { OFF, FEED }
+    public enum HopperStates { OFF, FEED, OUTTAKE }
     public enum IntakeStates { START_POS, HOME, INTAKE_DEPLOYED,INTAKE_TRAVEL, AGITATING}
-    public enum IntakeRollerState { INTAKE_ACTIVE, INTAKE_OFF, INTAKE_SLOW, INTAKE_AUTO}
+    public enum IntakeRollerState { INTAKE_ACTIVE, INTAKE_OFF, INTAKE_SLOW, INTAKE_AUTO, INTAKE_OUTTAKE}
     public enum DriveStates { FIELD, AIMING, SOTF }
     public enum ClimbStates { HOME, EXTENDED, RETRACTED, REZERO, TEST }
 
@@ -181,6 +181,27 @@ public class SuperStructure extends SubsystemBase {
         });
     }
 
+    public Command outtakeCommand(IntakeRollerState iState, HopperStates hState) {
+        return runOnce(() -> {
+            setIntakeRollerState(iState);
+            setHopperState(hState);
+        })
+        .andThen(
+            Commands.either(
+                runOnce(() -> {
+                        setIntakeRollerState(IntakeRollerState.INTAKE_OUTTAKE);
+                        setHopperState(hopperState.OUTTAKE);
+                    }),
+                Commands.none(),
+                () -> iState == IntakeRollerState.INTAKE_OUTTAKE && hState == HopperStates.OUTTAKE
+            )
+        )
+        .andThen(Commands.idle()) 
+        .finallyDo((interrupted) -> {
+            setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
+            setHopperState(HopperStates.OFF);
+        });
+    }
 
     public Command autonFireCommand(ShooterStates sState, HopperStates hState) {
         return run(() -> {

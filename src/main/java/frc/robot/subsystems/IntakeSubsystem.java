@@ -83,7 +83,6 @@ public class IntakeSubsystem extends SubsystemBase{
 
         pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 135.0 / 360.0; // degrees
         pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-        pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = -3.0; // 0 degrees
         pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
         pivotConfig.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
         
@@ -170,6 +169,12 @@ public class IntakeSubsystem extends SubsystemBase{
             case INTAKE_AUTO:
                 command = runOnce(()->{
                     setRollerVelocity(Constants.intakeConstants.autoIntakeRollerRPS);
+                });
+                break;
+
+            case INTAKE_OUTTAKE:
+                command = runOnce(()->{
+                    setRollerVelocity(Constants.intakeConstants.outtakeRollerRPS);
                 });
                 break;
 
