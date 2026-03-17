@@ -452,7 +452,8 @@ public class RobotContainer {
                 endIntake(),
                 driveToWayPointWithAngle(positions.StartLeft, 0.05,faceAngle(0), 5.0), //3.5 vel
                 aimingAutonCommand(positions.LeftTrenchScore),
-                firingAutonCommand(positions.LeftTrenchScore)
+                firingAutonCommand(positions.LeftTrenchScore),
+                idleShooter()
         );
     }
 
@@ -485,7 +486,8 @@ public class RobotContainer {
                 endIntake(),
                 driveToWayPointWithAngle(positions.StartLeft, 0.05,faceAngle(0), 5.0), //3.5 vel
                 aimingAutonCommand(positions.LeftTrenchScore),
-                firingAutonCommand(positions.LeftTrenchScore)
+                firingAutonCommand(positions.LeftTrenchScore),
+                idleShooter()
         );
     }
 
