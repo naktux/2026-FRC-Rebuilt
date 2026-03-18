@@ -88,6 +88,31 @@ public class Constants {
         public static final double kBackRightEncoderOffset = is11270 ? (0.26611328125 - (0.7 / 360.0)) : -0.34888;
     }
 
+    public class CurrentLimits {
+        public static final int driveStator = 90;
+        public static final int driveSupply = 60;
+        public static final int turnStator = 60;
+        public static final int turnSupply = 40;
+
+        public static final int climberStator = 80;
+        public static final int climberSupply = 60;
+
+        public static final int HopperStator = 90;
+        public static final int HopperSupply = 60;
+
+        public static final int pivotStator = 40;
+        public static final int pivotSupply = 20;
+        public static final int intakeStator = 50;
+        public static final int intakeSupply = 30;
+
+        public static final int flywheelStator = 100;
+        public static final int flywheelSupply = 40;
+        public static final int hoodStator = 80;
+        public static final int hoodSupply = 40;
+        public static final int feedStator = 120;
+        public static final int feedSupply = 40;
+    }
+
     public static final CANBus CANivore = new CANBus("CANivore");       
     public static Transform3d robotToShooter = new Transform3d(0.2286,0.0, 0.3937, Rotation3d.kZero);
 

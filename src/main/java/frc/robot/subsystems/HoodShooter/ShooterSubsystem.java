@@ -93,11 +93,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
             /* --- Flywheel Configuration (Left, Center, Right, Backspin) --- */
             var flywheelConfig = new TalonFXConfiguration();
-            flywheelConfig.CurrentLimits.StatorCurrentLimit = 100;
-            flywheelConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-            flywheelConfig.CurrentLimits.SupplyCurrentLimit = 40;
-            flywheelConfig.CurrentLimits.SupplyCurrentLowerTime = 2;
-            flywheelConfig.CurrentLimits.SupplyCurrentLowerLimit = 40;
+            flywheelConfig.CurrentLimits.StatorCurrentLimit = Constants.CurrentLimits.flywheelStator;
+            flywheelConfig.CurrentLimits.SupplyCurrentLimit = Constants.CurrentLimits.flywheelSupply;
             flywheelConfig.Voltage.PeakReverseVoltage = 0;
             // PID for Velocity
             flywheelConfig.Slot0.kS = 0.25; 
@@ -131,6 +128,9 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             var pivotConfig = new TalonFXConfiguration();
             pivotConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
             pivotConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+
+            pivotConfig.CurrentLimits.StatorCurrentLimit = Constants.CurrentLimits.hoodStator;
+            pivotConfig.CurrentLimits.SupplyCurrentLimit = Constants.CurrentLimits.hoodSupply;
             
             pivotConfig.MotionMagic.MotionMagicCruiseVelocity = 1; 
             pivotConfig.MotionMagic.MotionMagicAcceleration = 3; 
@@ -158,10 +158,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
             /* --- Feeder Config --- */
             var feederConfig = new TalonFXConfiguration();
-            feederConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-            feederConfig.CurrentLimits.SupplyCurrentLimit = 40;
-            feederConfig.CurrentLimits.SupplyCurrentLowerLimit = 40 ;
-            feederConfig.CurrentLimits.SupplyCurrentLowerTime = 2;
+            feederConfig.CurrentLimits.StatorCurrentLimit = Constants.CurrentLimits.feedStator;
+            feederConfig.CurrentLimits.SupplyCurrentLimit = Constants.CurrentLimits.feedSupply;
             feederConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
             feederConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
             feederConfig.Slot0.kS = 0.25; 

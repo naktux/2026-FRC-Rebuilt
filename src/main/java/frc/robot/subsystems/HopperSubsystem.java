@@ -21,9 +21,8 @@ public class HopperSubsystem extends SubsystemBase{
         var config = new TalonFXConfiguration();
         config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
         config.Feedback.SensorToMechanismRatio = (24.0/14.0);
-        config.CurrentLimits.StatorCurrentLimitEnable = true;
-        config.CurrentLimits.SupplyCurrentLimit = 60;
-        config.CurrentLimits.StatorCurrentLimit = 90;
+        config.CurrentLimits.SupplyCurrentLimit = Constants.CurrentLimits.HopperSupply;
+        config.CurrentLimits.StatorCurrentLimit = Constants.CurrentLimits.HopperStator;
         config.CurrentLimits.SupplyCurrentLowerTime = 2;
         config.CurrentLimits.SupplyCurrentLowerLimit = 40;
         config.Slot0.kS = 0.25; 

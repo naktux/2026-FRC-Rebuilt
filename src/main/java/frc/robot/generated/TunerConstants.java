@@ -58,8 +58,8 @@ public class TunerConstants {
     // Some configs will be overwritten; check the `with*InitialConfigs()` API documentation.
     private static final TalonFXConfiguration driveInitialConfigs = new TalonFXConfiguration().withCurrentLimits(
         new CurrentLimitsConfigs()  
-            .withStatorCurrentLimit(Amps.of(90))
-            .withSupplyCurrentLimit(Amp.of(60))
+            .withStatorCurrentLimit(Amps.of(Constants.CurrentLimits.driveStator))
+            .withSupplyCurrentLimit(Amps.of(Constants.CurrentLimits.driveSupply))
             .withStatorCurrentLimitEnable(true)
             .withSupplyCurrentLimitEnable(true)
     )
@@ -69,8 +69,8 @@ public class TunerConstants {
             new CurrentLimitsConfigs()
                 // Swerve azimuth does not require much torque output, so we can set a relatively low
                 // stator current limit to help avoid brownouts without impacting performance.
-                .withStatorCurrentLimit(Amps.of(60))
-
+                .withStatorCurrentLimit(Amps.of(Constants.CurrentLimits.turnStator))
+                .withSupplyCurrentLimit(Amps.of(Constants.CurrentLimits.turnSupply))
                 .withStatorCurrentLimitEnable(true)
                 .withSupplyCurrentLimitEnable(true)
         );
