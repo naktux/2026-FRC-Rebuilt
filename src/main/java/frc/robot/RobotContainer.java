@@ -237,7 +237,7 @@ public class RobotContainer {
 
         Command outtake = m_SuperStructure.outtakeCommand(IntakeRollerState.INTAKE_OUTTAKE, HopperStates.OUTTAKE);
 
-        // joystick.povUp().whileTrue(outtake);
+        joystick.povUp().whileTrue(outtake);
 
         // Run SysId routines when holding back/start and X/Y.
         // Note that each routine should be run exactly once in a single log.
