@@ -67,7 +67,7 @@ public class IntakeSubsystem extends SubsystemBase{
         pivotConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
         pivotConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-        pivotConfig.CurrentLimits.StatorCurrentLimit = 120;
+        pivotConfig.CurrentLimits.StatorCurrentLimit = 90;
         pivotConfig.CurrentLimits.SupplyCurrentLimit = 40;
         pivotConfig.CurrentLimits.SupplyCurrentLowerLimit = 40;
         pivotConfig.CurrentLimits.SupplyCurrentLowerTime = 2;
@@ -80,11 +80,6 @@ public class IntakeSubsystem extends SubsystemBase{
         pivotConfig.Feedback.RotorToSensorRatio = 63;
         pivotConfig.Feedback.FeedbackRemoteSensorID = intakePivotCANcoder.getDeviceID();
         pivotConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.FusedCANcoder;
-
-        pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 135.0 / 360.0; // degrees
-        pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
-        pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitThreshold = -3.0; // 0 degrees
-        pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
         pivotConfig.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
         
         pivotConfig.Slot0.kG = 0;
