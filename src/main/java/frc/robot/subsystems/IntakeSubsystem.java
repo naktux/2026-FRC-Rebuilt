@@ -67,10 +67,8 @@ public class IntakeSubsystem extends SubsystemBase{
         pivotConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
         pivotConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-        pivotConfig.CurrentLimits.StatorCurrentLimit = 90;
-        pivotConfig.CurrentLimits.SupplyCurrentLimit = 40;
-        pivotConfig.CurrentLimits.SupplyCurrentLowerLimit = 40;
-        pivotConfig.CurrentLimits.SupplyCurrentLowerTime = 2;
+        pivotConfig.CurrentLimits.StatorCurrentLimit = Constants.CurrentLimits.pivotStator;
+        pivotConfig.CurrentLimits.SupplyCurrentLimit = Constants.CurrentLimits.pivotSupply;
         
         pivotConfig.MotionMagic.MotionMagicCruiseVelocity = 2; 
         pivotConfig.MotionMagic.MotionMagicAcceleration = 3.5; 
@@ -93,9 +91,8 @@ public class IntakeSubsystem extends SubsystemBase{
         
         var intakeRollerConfig = new TalonFXConfiguration();
         intakeRollerConfig.Feedback.SensorToMechanismRatio = (24.0/12.0);
-        intakeRollerConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-        intakeRollerConfig.CurrentLimits.StatorCurrentLimit = 50;
-        intakeRollerConfig.CurrentLimits.SupplyCurrentLimit = 30;
+        intakeRollerConfig.CurrentLimits.StatorCurrentLimit = Constants.CurrentLimits.intakeStator;
+        intakeRollerConfig.CurrentLimits.SupplyCurrentLimit = Constants.CurrentLimits.intakeSupply;
         intakeRollerConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
         intakeRollerConfig.Slot0.kS = 0.25; 
         intakeRollerConfig.Slot0.kV = 0.12; 
