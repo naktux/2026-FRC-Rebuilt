@@ -29,13 +29,17 @@ public class HopperSubsystem extends SubsystemBase{
         config.Slot0.kS = 0.25; 
         config.Slot0.kV = 0.12; 
         config.Slot0.kP = 0.11;
-        config.Voltage.PeakReverseVoltage = 0;
+        config.Voltage.PeakReverseVoltage = -65;
         
         HopperMotor.getConfigurator().apply(config);
     }
 
     public void enableHopper(){
         HopperMotor.setControl(m_velocityRequest.withVelocity(55));
+    }
+
+    public void reverseHopper(){
+        HopperMotor.setControl(m_velocityRequest.withVelocity(-60));
     }
 
     public void stopRoller(){
@@ -48,6 +52,12 @@ public class HopperSubsystem extends SubsystemBase{
             case FEED:
                 command = run(()->{
                     enableHopper();
+                });
+            break;
+
+            case OUTTAKE:
+                command = run(()->{
+                    reverseHopper();
                 });
             break;
 

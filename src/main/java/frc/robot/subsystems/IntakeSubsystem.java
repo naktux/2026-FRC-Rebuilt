@@ -168,6 +168,12 @@ public class IntakeSubsystem extends SubsystemBase{
                 });
                 break;
 
+            case INTAKE_OUTTAKE:
+                command = runOnce(()->{
+                    setRollerVelocity(Constants.intakeConstants.outtakeRollerRPS);
+                });
+                break;
+
             default: //off
                 command = runOnce(()->{
                     setRollerVelocity(0);
