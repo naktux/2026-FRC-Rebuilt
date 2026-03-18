@@ -222,7 +222,7 @@ public class RobotContainer {
                 m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE)
         );
 
-        joystick.povRight().onTrue(
+        joystick.povUp().onTrue(
             Commands.defer(()->{
                 if (m_ClimberSubsystem.isExtended()){
                     return m_SuperStructure.climbRequest(ClimbStates.RETRACTED);
@@ -237,7 +237,7 @@ public class RobotContainer {
 
         Command outtake = m_SuperStructure.outtakeCommand(IntakeRollerState.INTAKE_OUTTAKE, HopperStates.OUTTAKE);
 
-        joystick.povUp().whileTrue(outtake);
+        // joystick.povUp().whileTrue(outtake);
 
         // Run SysId routines when holding back/start and X/Y.
         // Note that each routine should be run exactly once in a single log.
@@ -445,10 +445,10 @@ public class RobotContainer {
                 // driveToWayPoint(positions.PastLeftTrenchLittle, 0.1, 5.0),
                 driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(0), 4.0),
                 driveToIntakeWayPoint(positions.PastLeftTrenchFarThree, 0.2, 3.0),
-                driveToIntakeWayPoint(positions.LeftSideCenterBallTwo, 0.15, 3.0),
+                driveToIntakeWayPoint(positions.LeftSideCenterBallTwo, 0.15, 2.5),
                 driveToIntakeWayPoint(positions.LeftSideCenterTransition, 0.05, 4.0), 
-                driveToIntakeWayPoint(positions.LeftCenterHubNear, 0.05,4.0),
-                driveToIntakeWayPoint(positions.LeftCenterHubFar, 0.1,5.0), //may have to lower (in case slide)
+                driveToIntakeWayPoint(positions.LeftCenterHubNear, 0.05,2.5),
+                driveToIntakeWayPoint(positions.LeftCenterHubFar, 0.1,4.0), //may have to lower (in case slide)
                 driveToIntakeWayPoint(positions.PastLeftTrenchFarTwo, 0.2, 3.0), //possibly add a point before this to go slow, then speed towards trench
                 endIntake(),
                 driveToWayPointWithAngle(positions.StartLeft, 0.05,faceAngle(0), 5.0), //3.5 vel
