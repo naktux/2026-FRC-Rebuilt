@@ -31,9 +31,8 @@ public class ClimberSubsystem extends SubsystemBase{
         climberMotor = new TalonFX(Constants.CANID.climber,Constants.CANivore);
         currentState = ClimbStates.HOME;
         var climberMotorConfig = new TalonFXConfiguration();
-        climberMotorConfig.CurrentLimits.StatorCurrentLimit = 80;
-        climberMotorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
-        climberMotorConfig.CurrentLimits.SupplyCurrentLimit = 60;
+        climberMotorConfig.CurrentLimits.StatorCurrentLimit = Constants.CurrentLimits.climberStator;
+        climberMotorConfig.CurrentLimits.SupplyCurrentLimit = Constants.CurrentLimits.climberSupply;
         climberMotorConfig.Feedback.SensorToMechanismRatio = 4.0*4.0*(40.0/30.0);
         climberMotorConfig.Slot0.kS = 0.25;
         climberMotorConfig.Slot0.kV = 0.124*4.0*4.0*(40.0/30.0);
