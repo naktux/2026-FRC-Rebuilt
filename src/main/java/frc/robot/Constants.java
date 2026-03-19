@@ -89,10 +89,10 @@ public class Constants {
     }
 
     public class CurrentLimits {
-        public static final int driveStator = 90;
-        public static final int driveSupply = 60;
-        public static final int turnStator = 60;
-        public static final int turnSupply = 40;
+        public static final int driveStator = 70;
+        public static final int driveSupply = 35;
+        public static final int turnStator = 30;
+        public static final int turnSupply = 20;
 
         public static final int climberStator = 80;
         public static final int climberSupply = 60;
