@@ -190,7 +190,7 @@ public class RobotContainer {
         // Shooting
         Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING);
 
-        joystick.rightTrigger().or(joystick.leftTrigger()).and(m_ShooterSubsystem.isBallDetected())
+        joystick.rightTrigger().or(joystick.leftTrigger().and(m_ShooterSubsystem.isBallDetected()))
                     .whileTrue(
                         drivetrain.SwerveControllerDrive(
                         null, 
