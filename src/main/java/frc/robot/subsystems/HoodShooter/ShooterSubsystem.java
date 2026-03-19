@@ -108,11 +108,13 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             
             shooterLeftMotor.getConfigurator().apply(flywheelConfig);
             shooterRightMotorTwo.getConfigurator().apply(flywheelConfig);
-
+            shooterRightMotorTwo.setControl(new Follower(shooterLeftMotor.getDeviceID(), MotorAlignmentValue.Aligned));
+            
             // Apply to Backspin (Independent but similar)
             flywheelConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
             shooterRightMotor.getConfigurator().apply(flywheelConfig);
             shooterLeftMotorTwo.getConfigurator().apply(flywheelConfig);
+            shooterLeftMotorTwo.setControl(new Follower(shooterRightMotor.getDeviceID(), MotorAlignmentValue.Aligned));
             shooterCenterMotor.getConfigurator().apply(flywheelConfig);
 
             shooterLeftMotor.getVelocity().setUpdateFrequency(50);
@@ -188,9 +190,6 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             shooterLeftMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
             if (Constants.is11270){
                 shooterCenterMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
-            } else{
-                shooterLeftMotorTwo.setControl(m_velocityRequest.withVelocity(mainRPS));
-                shooterRightMotorTwo.setControl(m_velocityRequest.withVelocity(mainRPS));
             }
             shooterRightMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
             
@@ -225,9 +224,6 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             shooterLeftMotor.stopMotor();
             if (Constants.is11270){
                 shooterCenterMotor.stopMotor();
-            } else{
-                shooterLeftMotorTwo.stopMotor();
-                shooterRightMotorTwo.stopMotor();
             }
             shooterRightMotor.stopMotor();
             
@@ -238,9 +234,6 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             if (Constants.is11270){
                 shooterCenterMotor.stopMotor();
 
-            } else{
-                shooterLeftMotorTwo.stopMotor();
-                shooterRightMotorTwo.stopMotor();
             }
             shooterRightMotor.stopMotor();
             feederMotor.stopMotor();
