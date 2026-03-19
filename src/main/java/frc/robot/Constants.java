@@ -102,14 +102,14 @@ public class Constants {
 
         public static final int pivotStator = 40;
         public static final int pivotSupply = 20;
-        public static final int intakeStator = 50;
-        public static final int intakeSupply = 30;
+        public static final int intakeStator = 35;
+        public static final int intakeSupply = 20;
 
-        public static final int flywheelStator = 100;
+        public static final int flywheelStator = 60;
         public static final int flywheelSupply = 40;
-        public static final int hoodStator = 80;
+        public static final int hoodStator = 50;
         public static final int hoodSupply = 40;
-        public static final int feedStator = 120;
+        public static final int feedStator = 70;
         public static final int feedSupply = 40;
     }
 
