@@ -60,9 +60,9 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
         private final CANrange rightCANrange;
 
         // Control Requests with FOC enabled
-        private final VelocityVoltage m_velocityRequest = new VelocityVoltage(0).withEnableFOC(false);
+        private final VelocityVoltage m_velocityRequest = new VelocityVoltage(0).withEnableFOC(true);
 
-        private final MotionMagicVoltage m_motionMagic = new MotionMagicVoltage(0).withEnableFOC(false);
+        private final MotionMagicVoltage m_motionMagic = new MotionMagicVoltage(0).withEnableFOC(true);
         private final PositionVoltage m_positionVoltage = new PositionVoltage(0).withEnableFOC(true);
 
         private final Debouncer m_currentDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kRising);
