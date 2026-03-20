@@ -183,6 +183,8 @@ public class RobotContainer {
                 null)
         );
         
+        joystick.x().whileTrue(m_ShooterSubsystem.setState(ShooterStates.PRESET));
+
         joystick.y().whileTrue(m_SuperStructure.hopperRequest(HopperStates.FEED));
         // Aiming
         Command aiming = m_SuperStructure.firingCommand(ShooterStates.AIMING, HopperStates.OFF, DriveStates.AIMING);

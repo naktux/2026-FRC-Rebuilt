@@ -161,7 +161,10 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             /* --- Feeder Config --- */
             var feederConfig = new TalonFXConfiguration();
             feederConfig.CurrentLimits.StatorCurrentLimit = Constants.CurrentLimits.feedStator;
-            feederConfig.CurrentLimits.SupplyCurrentLimit = Constants.CurrentLimits.feedSupply;
+            feederConfig.CurrentLimits.SupplyCurrentLimit = Constants.CurrentLimits.feedSupplyUpper;
+            feederConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
+            feederConfig.CurrentLimits.SupplyCurrentLowerTime = 1;
+            feederConfig.CurrentLimits.SupplyCurrentLowerLimit = Constants.CurrentLimits.feedSupplyLower;
             feederConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
             feederConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
             feederConfig.Slot0.kS = 0.25; 
@@ -355,7 +358,23 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         setSoftLimits(false);
                     });
                     break;
+                
+                case PRESET:
+                    command = run(()->{
+                    setHoodPosition(25.8);
+                    setShooterSpeeds(56.5);
+                    setFeederVelocity(75);
+                });
+                    break;
 
+                case UNJAM:
+                    command = runOnce(()->{
+                        var params = ShotCalculator.getInstance().getParameters();
+                        setHoodPosition(params.hoodAngle());
+                        setShooterSpeeds(params.flywheelSpeed());
+                        setFeederVelocity(-30);
+                    });
+                    break;
                 default: //home
                     command = run(()->{
                         setHoodPosition(10.0);

@@ -34,7 +34,7 @@ public class SuperStructure extends SubsystemBase {
     public RGBWColor color = kWhite;
     public Animation0TypeValue anim = Animation0TypeValue.Empty;
 
-    public enum ShooterStates { HOME, AIMING, SHOOTING, TEST, IDLE, REZERO }
+    public enum ShooterStates { HOME, AIMING, SHOOTING, TEST, IDLE, REZERO, PRESET, UNJAM}
     public enum HopperStates { OFF, FEED, OUTTAKE }
     public enum IntakeStates { START_POS, HOME, INTAKE_DEPLOYED,INTAKE_TRAVEL, AGITATING}
     public enum IntakeRollerState { INTAKE_ACTIVE, INTAKE_OFF, INTAKE_SLOW, INTAKE_AUTO, INTAKE_OUTTAKE}
@@ -154,11 +154,17 @@ public class SuperStructure extends SubsystemBase {
 
     public Command firingCommand(ShooterStates sState, HopperStates hState, DriveStates dState) {
         return runOnce(() -> {
-            setShooterState(sState);
-            setHopperState(hState);
+            setShooterState(ShooterStates.UNJAM);
+            setHopperState(HopperStates.OUTTAKE);
             this.driveState = dState;
         })
         .andThen(
+            Commands.waitSeconds(Constants.intakeConstants.retractDelay)
+            .andThen(runOnce(()->{
+                setShooterState(sState);
+                setHopperState(hState);
+            }))
+            ).andThen(
             Commands.either(
                 Commands.waitSeconds(Constants.intakeConstants.retractDelay)
                     .andThen(runOnce(() -> {

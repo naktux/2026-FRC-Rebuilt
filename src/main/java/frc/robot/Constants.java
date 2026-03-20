@@ -62,7 +62,9 @@ public class Constants {
         public static final double outtakeRollerRPS = -20;
 
         public static final double intakeRollerShootRPS = 5;
-        public static final double retractDelay = is11270 ? 0 : 0.75;
+        public static final double retractDelay = is11270 ? 0 : 0.65;
+        public static final double unjamDelay = is11270 ? 0 : 0.05;
+
     }
 
     public class shooterConstants{
@@ -110,7 +112,9 @@ public class Constants {
         public static final int hoodStator = 50;
         public static final int hoodSupply = 40;
         public static final int feedStator = 70;
-        public static final int feedSupply = 40;
+        public static final int feedSupplyLower = 40;
+        public static final int feedSupplyUpper = 60;
+
     }
 
     public static final CANBus CANivore = new CANBus("CANivore");       
