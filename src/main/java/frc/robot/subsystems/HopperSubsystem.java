@@ -44,7 +44,8 @@ public class HopperSubsystem extends SubsystemBase{
     }
 
     public void reverseHopper(){
-        HopperMotor.setControl(m_velocityRequest.withVelocity(-60));
+        HopperMotor.setControl(m_velocityRequest.withVelocity(-20));
+        
     }
 
     public void stopRoller(){

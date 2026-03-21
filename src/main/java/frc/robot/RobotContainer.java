@@ -239,7 +239,7 @@ public class RobotContainer {
 
         Command outtake = m_SuperStructure.outtakeCommand(IntakeRollerState.INTAKE_OUTTAKE, HopperStates.OUTTAKE);
 
-        joystick.povUp().whileTrue(outtake);
+        // joystick.povUp().whileTrue(outtake);
 
         // Run SysId routines when holding back/start and X/Y.
         // Note that each routine should be run exactly once in a single log.
@@ -275,7 +275,7 @@ public class RobotContainer {
                 .getStructArrayTopic("AutoWaypoints", Pose2d.struct).publish();
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final static Map<positions, Pose2d> waypoints = new HashMap<>();
-        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastLeftBump,LeftBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,Depot,DepotScore,DepotNear}
+        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastLeftBump,LeftBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,Depot,DepotScore,DepotNear,PastLeftTrenchFarFour}
         // 1. Define Waypoints
         public void generateAutoWaypoints() {
             waypoints.put(positions.StartLeft, new Pose2d(4.0, 7.4, Rotation2d.fromDegrees(0)));
@@ -284,7 +284,8 @@ public class RobotContainer {
             waypoints.put(positions.PastLeftTrenchFar, new Pose2d(8.0, 7, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.PastLeftTrenchFarThree, new Pose2d(7, 7, Rotation2d.fromDegrees(90)));
 
-            waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(5.9, 7.3, Rotation2d.fromDegrees(-70)));
+            waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(5.95, 7.3, Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.PastLeftTrenchFarFour, new Pose2d(5.93, 7.0, Rotation2d.fromDegrees(-70)));
     
             waypoints.put(positions.LeftSideCenterBallOne, new Pose2d(8.1,4.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.StartRight, new Pose2d(3.5,0.6, Rotation2d.fromDegrees(0))); 
@@ -368,7 +369,7 @@ public class RobotContainer {
     public Command aimingAutonCommand(positions pos){   
         return new ParallelDeadlineGroup(
                 drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null)
-                .until(()->(drivetrain.getDistanceError() < 0.15 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 1 && drivetrain.getTimeSinceLastTagSeen() < 0.1)),
+                .until(()->(drivetrain.getDistanceError() < 0.1 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 1 && drivetrain.getTimeSinceLastTagSeen() < 0.1)),
                 m_SuperStructure.autonShooterRequest(ShooterStates.AIMING).repeatedly().onlyIf(()->drivetrain.getTimeSinceLastTagSeen() < 0.1)
             );
     }
@@ -413,7 +414,7 @@ public class RobotContainer {
     public Command driveToIntakeWayPointWithAngle(positions pos, double errorMargin, DoubleSupplier angle, double velocity){
         return new ParallelDeadlineGroup(
             drivetrain.SwerveWaypointDrive(()->waypoints.get(pos), ()->Rotation2d.fromRadians(angle.getAsDouble()), ()->velocity)
-                .until(() -> drivetrain.getDistanceError() < errorMargin),
+                .until(() -> drivetrain.getDistanceError() < errorMargin && Units.radiansToDegrees(drivetrain.getRotationalError()) < 3),
             m_SuperStructure.autonIntake(IntakeRollerState.INTAKE_AUTO)
         );
     }
@@ -451,9 +452,10 @@ public class RobotContainer {
                 driveToIntakeWayPoint(positions.LeftSideCenterTransition, 0.05, 4.0), 
                 driveToIntakeWayPoint(positions.LeftCenterHubNear, 0.05,2.5),
                 driveToIntakeWayPoint(positions.LeftCenterHubFar, 0.1,4.0), //may have to lower (in case slide)
-                driveToIntakeWayPoint(positions.PastLeftTrenchFarTwo, 0.2, 3.0), //possibly add a point before this to go slow, then speed towards trench
+                driveToIntakeWayPoint(positions.PastLeftTrenchFarFour, 0.2, 3.0), 
+                driveToIntakeWayPointWithAngle(positions.PastLeftTrenchFarTwo, 0.05, faceAngle(0), 1.0), 
                 endIntake(),
-                driveToWayPointWithAngle(positions.StartLeft, 0.05,faceAngle(0), 5.0), //3.5 vel
+                driveToWayPointWithAngle(positions.StartLeft, 0.05, faceAngle(0), 5.0), //3.5 vel
                 aimingAutonCommand(positions.LeftTrenchScore),
                 firingAutonCommand(positions.LeftTrenchScore),
                 idleShooter()

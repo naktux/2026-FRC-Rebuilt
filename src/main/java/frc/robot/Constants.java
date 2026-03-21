@@ -63,7 +63,7 @@ public class Constants {
 
         public static final double intakeRollerShootRPS = 5;
         public static final double retractDelay = is11270 ? 0 : 0.65;
-        public static final double unjamDelay = is11270 ? 0 : 0.05;
+        public static final double unjamDelay = is11270 ? 0 : 0.1;
 
     }
 
@@ -78,7 +78,7 @@ public class Constants {
     public class driveConstants {
         public static final double driveSlewRateLimit = 25;
         public static final double driveJerkRateLimit = 55;
-        public static final double autonSlewRateLimit = 10;//acceleration
+        public static final double autonSlewRateLimit = 15;//acceleration
         public static final double autonJerkRateLimit = 30;
         public static final double deadband = 0.01;
         
@@ -104,8 +104,8 @@ public class Constants {
 
         public static final int pivotStator = 40;
         public static final int pivotSupply = 20;
-        public static final int intakeStator = 35;
-        public static final int intakeSupply = 20;
+        public static final int intakeStator = 80;
+        public static final int intakeSupply = 40;
 
         public static final int flywheelStator = 60;
         public static final int flywheelSupply = 40;

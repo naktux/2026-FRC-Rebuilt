@@ -159,7 +159,7 @@ public class SuperStructure extends SubsystemBase {
             this.driveState = dState;
         })
         .andThen(
-            Commands.waitSeconds(Constants.intakeConstants.retractDelay)
+            Commands.waitSeconds(Constants.intakeConstants.unjamDelay)
             .andThen(runOnce(()->{
                 setShooterState(sState);
                 setHopperState(hState);
