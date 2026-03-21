@@ -255,18 +255,19 @@ public class RobotContainer {
         LEDState desired;
         if (m_ShooterSubsystem.getState() == ShooterStates.SHOOTING ) {
             desired = LEDState.SHOOTING_BLUE_FLASH;
-        } else if (ShotCalculator.getInstance().getParameters().isPassing() && m_SuperStructure.readyToShoot()) {
-            desired = LEDState.PASSING_YELLOW_FLASH;
-        }else if (m_IntakeSubsystem.getState() == IntakeStates.INTAKE_DEPLOYED) {
-            desired = LEDState.INTAKING_YELLOW;
-        } else if (m_ShooterSubsystem.getState() == ShooterStates.AIMING) {
-            desired = LEDState.ALIGNING_RED_FLASH;
         } else if (m_ShooterSubsystem.getState() == ShooterStates.AIMING && m_SuperStructure.readyToShoot()) {
             desired = LEDState.READY_GREEN;
+        } 
+        else if (ShotCalculator.getInstance().getParameters().isPassing() && m_SuperStructure.readyToShoot()) {
+            desired = LEDState.PASSING_YELLOW_FLASH;
+        }else if (m_IntakeSubsystem.getState() == IntakeStates.INTAKE_DEPLOYED) {
+            desired = LEDState.IDLE_PINK;
+        } else if (m_ShooterSubsystem.getState() == ShooterStates.AIMING) {
+            desired = LEDState.ALIGNING_RED_FLASH;
         } else if (DriverStation.isTeleop()){
-            desired = LEDState.IDLE_BLUE;
+            desired = LEDState.IDLE_WHITE;
         } else{
-            desired = LEDState.IDLE_BLUE;
+            desired = LEDState.IDLE_PINK;
         }
         leds.setState(desired);
     }
@@ -353,7 +354,7 @@ public class RobotContainer {
         return new ParallelDeadlineGroup(
             new SequentialCommandGroup(
                 m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().withTimeout(1),
-                m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().until(m_ShooterSubsystem.isBallDetected()).withTimeout(4)
+                m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().until(m_ShooterSubsystem.isBallDetected()).withTimeout(3)
             ).onlyIf(()->drivetrain.getTimeSinceLastTagSeen() < 0.1),
             new SequentialCommandGroup(
                 drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null).until(()->(drivetrain.getDistanceError() < 0.01 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 1)),
