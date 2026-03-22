@@ -375,6 +375,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         setFeederVelocity(-10);
                     });
                     break;
+                    
                 default: //home
                     command = run(()->{
                         setHoodPosition(10.0);

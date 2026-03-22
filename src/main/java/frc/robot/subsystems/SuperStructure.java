@@ -37,7 +37,12 @@ public class SuperStructure extends SubsystemBase {
     public enum ShooterStates { HOME, AIMING, SHOOTING, TEST, IDLE, REZERO, PRESET, UNJAM}
     public enum HopperStates { OFF, FEED, OUTTAKE }
     public enum IntakeStates { START_POS, HOME, INTAKE_DEPLOYED,INTAKE_TRAVEL, AGITATING}
-    public enum IntakeRollerState { INTAKE_ACTIVE, INTAKE_OFF, INTAKE_SLOW, INTAKE_AUTO, INTAKE_OUTTAKE}
+    public enum IntakeRollerState { INTAKE_ACTIVE, INTAKE_OFF, INTAKE_SLOW, INTAKE_AUTO, INTAKE_OUTTAKE;
+
+    IntakeRollerState INTAKE_ACTIVE() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'INTAKE_ACTIVE'");
+    }}
     public enum DriveStates { FIELD, AIMING, SOTF }
     public enum ClimbStates { HOME, EXTENDED, RETRACTED, REZERO, TEST }
 
@@ -253,10 +258,8 @@ public class SuperStructure extends SubsystemBase {
 
     public Command autonEndIntake() {
         return run(() -> {
-            setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
-            if (this.intakeState == IntakeStates.INTAKE_DEPLOYED){
-                setIntakeState(IntakeStates.INTAKE_TRAVEL);
-            }
+            setIntakeRollerState(IntakeRollerState.INTAKE_OFF); 
+            setIntakeState(IntakeStates.INTAKE_TRAVEL);
         });
     }
 
