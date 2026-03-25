@@ -44,11 +44,9 @@ public class SuperStructure extends SubsystemBase {
         throw new UnsupportedOperationException("Unimplemented method 'INTAKE_ACTIVE'");
     }}
     public enum DriveStates { FIELD, AIMING, SOTF }
-    public enum ClimbStates { HOME, EXTENDED, RETRACTED, REZERO, TEST }
 
     private final IntakeSubsystem m_intake;
     private final ShooterSubsystem m_shooter;
-    private final ClimberSubsystem m_climber;
     private final CommandSwerveDrivetrain m_drive;
     private final HopperSubsystem m_hopper;
 
@@ -56,14 +54,12 @@ public class SuperStructure extends SubsystemBase {
     private HopperStates hopperState = HopperStates.OFF;
     private IntakeStates intakeState = IntakeStates.START_POS;
     private DriveStates driveState = DriveStates.FIELD;
-    private ClimbStates climbStates = ClimbStates.HOME;
     public boolean intaking;
 
-    public SuperStructure(IntakeSubsystem intake, ShooterSubsystem shooter, CommandSwerveDrivetrain drive, ClimberSubsystem climb, HopperSubsystem hopper) {
+    public SuperStructure(IntakeSubsystem intake, ShooterSubsystem shooter, CommandSwerveDrivetrain drive, HopperSubsystem hopper) {
         this.m_intake = intake;
         this.m_shooter = shooter;
         this.m_drive = drive;
-        this.m_climber = climb;
         this.m_hopper = hopper;
         intaking = false;
         ShotCalculator.getInstance(m_drive);
@@ -142,13 +138,6 @@ public class SuperStructure extends SubsystemBase {
     public Command autonShooterRequest(ShooterStates requestedState) {
         return run(() -> {
             setShooterState(requestedState);
-        });
-    }
-
-    public Command climbRequest(ClimbStates requestedState) {
-        return run(() -> {
-            this.climbStates = requestedState;
-            m_climber.setState(requestedState).schedule();
         });
     }
 

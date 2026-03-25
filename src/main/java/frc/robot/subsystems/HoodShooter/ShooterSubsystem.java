@@ -53,6 +53,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
         // Logic Motors
         private final TalonFX feederMotor;
+        private final TalonFX feederMotorTwo;
         private final TalonFX hoodPivotMotor;
         
         //sensors
@@ -83,6 +84,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             shooterCenterMotor = new TalonFX(Constants.CANID.shooterMiddle,Constants.CANivore);
             shooterRightMotor = new TalonFX(Constants.CANID.shooterRight,Constants.CANivore);
             feederMotor = new TalonFX(Constants.CANID.shooterFeed,Constants.CANivore);
+            feederMotorTwo = new TalonFX(Constants.CANID.shooterFeed2,Constants.CANivore);
             hoodPivotMotor = new TalonFX(Constants.CANID.shooterHoodPivot,Constants.CANivore);
             leftCANrange = new CANrange(Constants.CANID.leftCANrange,Constants.CANivore);
             rightCANrange = new CANrange(Constants.CANID.rightCANrange,Constants.CANivore);
@@ -107,18 +109,16 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             flywheelConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
             
             shooterLeftMotor.getConfigurator().apply(flywheelConfig);
-            shooterRightMotorTwo.getConfigurator().apply(flywheelConfig);
-            shooterRightMotorTwo.setControl(new Follower(shooterLeftMotor.getDeviceID(), MotorAlignmentValue.Aligned));
+            shooterLeftMotorTwo.getConfigurator().apply(flywheelConfig);
+            shooterLeftMotorTwo.setControl(new Follower(shooterRightMotor.getDeviceID(), MotorAlignmentValue.Aligned));
             
             // Apply to Backspin (Independent but similar)
             flywheelConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
             shooterRightMotor.getConfigurator().apply(flywheelConfig);
-            shooterLeftMotorTwo.getConfigurator().apply(flywheelConfig);
-            shooterLeftMotorTwo.setControl(new Follower(shooterRightMotor.getDeviceID(), MotorAlignmentValue.Aligned));
-            shooterCenterMotor.getConfigurator().apply(flywheelConfig);
+            shooterRightMotorTwo.getConfigurator().apply(flywheelConfig);
+            shooterRightMotorTwo.setControl(new Follower(shooterLeftMotor.getDeviceID(), MotorAlignmentValue.Aligned));
 
             shooterLeftMotor.getVelocity().setUpdateFrequency(50);
-            shooterCenterMotor.getVelocity().setUpdateFrequency(50);
             shooterRightMotor.getVelocity().setUpdateFrequency(50);
             shooterLeftMotorTwo.getVelocity().setUpdateFrequency(50);
             shooterRightMotorTwo.getVelocity().setUpdateFrequency(50);
@@ -173,7 +173,14 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             feederConfig.Feedback.SensorToMechanismRatio = (20.0/14.0);
             
             feederMotor.getConfigurator().apply(feederConfig);
+
+            // reverse to feederMotorTwo
+            feederConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+            feederMotorTwo.getConfigurator().apply(feederConfig);
+            feederMotorTwo.setControl(new Follower(feederMotor.getDeviceID(), MotorAlignmentValue.Aligned));
+            
             feederMotor.getVelocity().setUpdateFrequency(50);
+            feederMotorTwo.getVelocity().setUpdateFrequency(50);
 
             CANrangeConfiguration CANrangeConfig = new CANrangeConfiguration();
             CANrangeConfig.ProximityParams.ProximityThreshold = Constants.shooterConstants.CANRangeProximity;
@@ -217,10 +224,12 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
         public void setFeederVelocity(double rps) {
             feederMotor.setControl(m_velocityRequest.withVelocity(rps));
+            feederMotorTwo.setControl(m_velocityRequest.withVelocity(rps));
         }
 
         public void stopFeeder(){
             feederMotor.setControl(m_velocityRequest.withVelocity(0));
+            feederMotorTwo.setControl(m_velocityRequest.withVelocity(0));
         }
 
         public void stopShooter(){
@@ -240,6 +249,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             }
             shooterRightMotor.stopMotor();
             feederMotor.stopMotor();
+            feederMotorTwo.stopMotor();
             hoodPivotMotor.stopMotor();
            
         }

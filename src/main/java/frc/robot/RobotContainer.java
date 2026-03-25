@@ -51,7 +51,6 @@ import frc.AlectronaLib.SwerveController.Speeds;
 import frc.robot.Constants.driveConstants;
 import frc.robot.Constants.fieldPoses;
 import frc.robot.generated.TunerConstants;
-import frc.robot.subsystems.ClimberSubsystem;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.HopperSubsystem;
 import frc.robot.subsystems.IntakeSubsystem;
@@ -60,7 +59,6 @@ import frc.robot.subsystems.LEDs.LEDState;
 import frc.robot.subsystems.SuperStructure;
 import frc.robot.subsystems.HoodShooter.ShooterSubsystem;
 import frc.robot.subsystems.HoodShooter.ShotCalculator;
-import frc.robot.subsystems.SuperStructure.ClimbStates;
 import frc.robot.subsystems.SuperStructure.DriveStates;
 import frc.robot.subsystems.SuperStructure.HopperStates;
 import frc.robot.subsystems.SuperStructure.IntakeRollerState;
@@ -70,7 +68,6 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 public class RobotContainer {
     private boolean isAimingMode;
     private final ShooterSubsystem m_ShooterSubsystem = new ShooterSubsystem();
-    private final ClimberSubsystem m_ClimberSubsystem = new ClimberSubsystem();
     private final HopperSubsystem m_HopperSubsystem = new HopperSubsystem();
     private final IntakeSubsystem m_IntakeSubsystem = new IntakeSubsystem();
     private final LEDs leds = new LEDs();    
@@ -93,7 +90,7 @@ public class RobotContainer {
     private final ShotCalculator m_ShotCalculator = new ShotCalculator(drivetrain);
 
 
-    private final SuperStructure m_SuperStructure = new SuperStructure(m_IntakeSubsystem, m_ShooterSubsystem, drivetrain, m_ClimberSubsystem, m_HopperSubsystem);
+    private final SuperStructure m_SuperStructure = new SuperStructure(m_IntakeSubsystem, m_ShooterSubsystem, drivetrain, m_HopperSubsystem);
 
     private SwerveDriveInput m_DriveInput = new SwerveDriveInput();
     private SwerveDriveInput m_RotInput = new SwerveDriveInput();
@@ -224,18 +221,7 @@ public class RobotContainer {
                 m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE)
         );
 
-        joystick.povUp().onTrue(
-            Commands.defer(()->{
-                if (m_ClimberSubsystem.isExtended()){
-                    return m_SuperStructure.climbRequest(ClimbStates.RETRACTED);
-                } else {
-                    return m_SuperStructure.climbRequest(ClimbStates.EXTENDED);
-                }
-            }, Set.of(m_ClimberSubsystem, m_SuperStructure))
-        );
-
         joystick.back().onTrue(m_ShooterSubsystem.setState(ShooterStates.REZERO));
-        joystick.povDown().or(joystick.povLeft()).whileTrue(m_SuperStructure.climbRequest(ClimbStates.REZERO));
 
         Command outtake = m_SuperStructure.outtakeCommand(IntakeRollerState.INTAKE_OUTTAKE, HopperStates.OUTTAKE);
 
@@ -570,19 +556,6 @@ public class RobotContainer {
         m_chooser.addOption("Left Bump", new SequentialCommandGroup(
             bump(),
             addReturnCenter()
-        ));
-
-        m_chooser.addOption("hang", new SequentialCommandGroup(
-            new ParallelDeadlineGroup(
-                    drivetrain.runOnce(()-> drivetrain.resetTranslation(waypoints.get(positions.StartCenter).getTranslation())),
-                    m_SuperStructure.intakeRequest(IntakeStates.HOME)
-            ),
-            driveTo(positions.CenterHangFar, 0.3),
-            new ParallelDeadlineGroup(
-                driveToWayPoint(positions.CenterHangNear, 0.05, 1.5),
-                m_SuperStructure.climbRequest(ClimbStates.EXTENDED)
-            ),
-            m_SuperStructure.climbRequest(ClimbStates.RETRACTED)
         ));
 
         m_chooser.addOption("preload", new SequentialCommandGroup(
