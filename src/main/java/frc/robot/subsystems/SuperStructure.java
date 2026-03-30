@@ -190,7 +190,7 @@ public class SuperStructure extends SubsystemBase {
             Commands.either(
                 runOnce(() -> {
                         setIntakeRollerState(IntakeRollerState.INTAKE_OUTTAKE);
-                        setHopperState(hopperState.OUTTAKE);
+                        setHopperState(HopperStates.OUTTAKE);
                     }),
                 Commands.none(),
                 () -> iState == IntakeRollerState.INTAKE_OUTTAKE && hState == HopperStates.OUTTAKE

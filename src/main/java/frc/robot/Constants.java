@@ -30,6 +30,7 @@ public class Constants {
         public static final int shooterMiddle = 10;
         public static final int shooterRight = 3;
         public static final int shooterFeed = 1;
+        public static final int shooterFeed2 = 32;
         public static final int shooterHoodPivot = 22;
         public static final int shooterBackSpin = 16;
         public static final int shooterLeft2 = 30;
