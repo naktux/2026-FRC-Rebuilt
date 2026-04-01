@@ -29,8 +29,8 @@ public class Constants {
         public static final int shooterLeft = 4;
         public static final int shooterMiddle = 10;
         public static final int shooterRight = 3;
-        public static final int shooterFeed = 1;
-        public static final int shooterFeed2 = 32;
+        public static final int shooterFeedLeft = 1;
+        public static final int shooterFeedRight = 32;
         public static final int shooterHoodPivot = 22;
         public static final int shooterBackSpin = 16;
         public static final int shooterLeft2 = 30;
@@ -92,8 +92,8 @@ public class Constants {
     }
 
     public class CurrentLimits {
-        public static final int driveStator = 70;
-        public static final int driveSupply = 35;
+        public static final int driveStator = 80;
+        public static final int driveSupply = 40;
         public static final int turnStator = 30;
         public static final int turnSupply = 20;
 

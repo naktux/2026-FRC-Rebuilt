@@ -52,8 +52,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
 
         // Logic Motors
-        private final TalonFX feederMotor;
-        private final TalonFX feederMotorTwo;
+        private final TalonFX feederMotorLeft;
+        private final TalonFX feederMotorRight;
         private final TalonFX hoodPivotMotor;
         
         //sensors
@@ -83,8 +83,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             shooterLeftMotor = new TalonFX(Constants.CANID.shooterLeft,Constants.CANivore);
             shooterCenterMotor = new TalonFX(Constants.CANID.shooterMiddle,Constants.CANivore);
             shooterRightMotor = new TalonFX(Constants.CANID.shooterRight,Constants.CANivore);
-            feederMotor = new TalonFX(Constants.CANID.shooterFeed,Constants.CANivore);
-            feederMotorTwo = new TalonFX(Constants.CANID.shooterFeed2,Constants.CANivore);
+            feederMotorLeft = new TalonFX(Constants.CANID.shooterFeedLeft,Constants.CANivore);
+            feederMotorRight = new TalonFX(Constants.CANID.shooterFeedRight,Constants.CANivore);
             hoodPivotMotor = new TalonFX(Constants.CANID.shooterHoodPivot,Constants.CANivore);
             leftCANrange = new CANrange(Constants.CANID.leftCANrange,Constants.CANivore);
             rightCANrange = new CANrange(Constants.CANID.rightCANrange,Constants.CANivore);
@@ -110,18 +110,11 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             
             shooterLeftMotor.getConfigurator().apply(flywheelConfig);
             shooterLeftMotorTwo.getConfigurator().apply(flywheelConfig);
-            shooterLeftMotorTwo.setControl(new Follower(shooterRightMotor.getDeviceID(), MotorAlignmentValue.Aligned));
-            
-            // Apply to Backspin (Independent but similar)
-            flywheelConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
             shooterRightMotor.getConfigurator().apply(flywheelConfig);
             shooterRightMotorTwo.getConfigurator().apply(flywheelConfig);
-            shooterRightMotorTwo.setControl(new Follower(shooterLeftMotor.getDeviceID(), MotorAlignmentValue.Aligned));
-
-            shooterLeftMotor.getVelocity().setUpdateFrequency(50);
-            shooterRightMotor.getVelocity().setUpdateFrequency(50);
-            shooterLeftMotorTwo.getVelocity().setUpdateFrequency(50);
-            shooterRightMotorTwo.getVelocity().setUpdateFrequency(50);
+            shooterLeftMotorTwo.setControl(new Follower(shooterLeftMotor.getDeviceID(), MotorAlignmentValue.Aligned));
+            shooterRightMotor.setControl(new Follower(shooterLeftMotor.getDeviceID(), MotorAlignmentValue.Opposed));
+            shooterRightMotorTwo.setControl(new Follower(shooterLeftMotor.getDeviceID(), MotorAlignmentValue.Opposed));
 
             // Configure Followers: Using the boolean parameter to oppose leader direction
   
@@ -172,15 +165,12 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             feederConfig.Slot0.kP = 0.11;
             feederConfig.Feedback.SensorToMechanismRatio = (20.0/14.0);
             
-            feederMotor.getConfigurator().apply(feederConfig);
+            feederMotorLeft.getConfigurator().apply(feederConfig);
 
             // reverse to feederMotorTwo
             feederConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
-            feederMotorTwo.getConfigurator().apply(feederConfig);
-            feederMotorTwo.setControl(new Follower(feederMotor.getDeviceID(), MotorAlignmentValue.Aligned));
-            
-            feederMotor.getVelocity().setUpdateFrequency(50);
-            feederMotorTwo.getVelocity().setUpdateFrequency(50);
+            feederMotorLeft.getConfigurator().apply(feederConfig);
+            feederMotorRight.setControl(new Follower(feederMotorLeft.getDeviceID(), MotorAlignmentValue.Opposed));
 
             CANrangeConfiguration CANrangeConfig = new CANrangeConfiguration();
             CANrangeConfig.ProximityParams.ProximityThreshold = Constants.shooterConstants.CANRangeProximity;
@@ -197,12 +187,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
          * @param backspinRPS The speed of the backspin roller
          */
         public void setShooterSpeeds(double mainRPS) {
-            shooterLeftMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
-            if (Constants.is11270){
-                shooterCenterMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
-            }
-            shooterRightMotor.setControl(m_velocityRequest.withVelocity(mainRPS));
-            
+            shooterLeftMotor.setControl(m_velocityRequest.withVelocity(mainRPS));            
         }
 
         /**
@@ -223,33 +208,24 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
         }
 
         public void setFeederVelocity(double rps) {
-            feederMotor.setControl(m_velocityRequest.withVelocity(rps));
-            feederMotorTwo.setControl(m_velocityRequest.withVelocity(rps));
+            feederMotorLeft.setControl(m_velocityRequest.withVelocity(rps));
         }
 
         public void stopFeeder(){
-            feederMotor.setControl(m_velocityRequest.withVelocity(0));
-            feederMotorTwo.setControl(m_velocityRequest.withVelocity(0));
+            feederMotorLeft.setControl(m_velocityRequest.withVelocity(0));
         }
 
         public void stopShooter(){
             shooterLeftMotor.stopMotor();
-            if (Constants.is11270){
-                shooterCenterMotor.stopMotor();
-            }
-            shooterRightMotor.stopMotor();
-            
         }
 
         public void stopAll() {
             shooterLeftMotor.stopMotor();
-            if (Constants.is11270){
-                shooterCenterMotor.stopMotor();
-
-            }
+            shooterLeftMotorTwo.stopMotor();
             shooterRightMotor.stopMotor();
-            feederMotor.stopMotor();
-            feederMotorTwo.stopMotor();
+            shooterRightMotorTwo.stopMotor();
+            feederMotorLeft.stopMotor();
+            feederMotorRight.stopMotor();
             hoodPivotMotor.stopMotor();
            
         }

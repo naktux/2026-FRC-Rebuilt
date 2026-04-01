@@ -41,12 +41,14 @@ import edu.wpi.first.wpilibj2.command.Subsystem;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.AlectronaLib.EstimatePose;
+import frc.AlectronaLib.EstimatePosePV;
 import frc.AlectronaLib.LimelightHelpers;
 import frc.AlectronaLib.SwerveController;
 import frc.robot.Constants;
 import frc.robot.Constants.driveConstants;
 import frc.robot.generated.TunerConstants;
 import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
+
 
 /**
  * Class that extends the Phoenix 6 SwerveDrivetrain class and implements
@@ -72,7 +74,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private final SwerveRequest.SysIdSwerveTranslation m_translationCharacterization = new SwerveRequest.SysIdSwerveTranslation();
     private final SwerveRequest.SysIdSwerveSteerGains m_steerCharacterization = new SwerveRequest.SysIdSwerveSteerGains();
     private final SwerveRequest.SysIdSwerveRotation m_rotationCharacterization = new SwerveRequest.SysIdSwerveRotation();
-    private final EstimatePose m_EstimatePose = new EstimatePose("limelight");
+    private final EstimatePose m_EstimatePoseLL = new EstimatePose("limelight");
+    private final EstimatePosePV m_EstimatePosePV = new EstimatePosePV();
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
     private final SwerveController m_SwerveController = new SwerveController(driveConstants.translationController, driveConstants.rotationController, MaxSpeed, MaxAngularRate, false, false, Constants.driveConstants.driveSlewRateLimit, Constants.driveConstants.driveJerkRateLimit, Constants.driveConstants.autonSlewRateLimit, Constants.driveConstants.autonJerkRateLimit);
@@ -301,10 +304,17 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         tracer.addEpoch("Last Heading Updated");
 
         var currentState = new EstimatePose.RobotState(drivetrainState.Speeds, drivetrainState.Pose);
-        m_EstimatePose.update(currentState, (visionPose, timestamp, stdDevs) -> {
+
+        m_EstimatePoseLL.update(currentState, (visionPose, timestamp, stdDevs) -> {
             this.setVisionMeasurementStdDevs(stdDevs);
             this.addVisionMeasurement(visionPose, timestamp);
         });
+        if (!m_EstimatePoseLL.seesValidTags()) {
+            m_EstimatePosePV.update((visionPose, timestamp, stdDevs) -> {
+                this.setVisionMeasurementStdDevs(stdDevs);
+                this.addVisionMeasurement(visionPose, timestamp);
+            });
+        }
             tracer.addEpoch("Vision Calculated");
 
         /*
@@ -521,7 +531,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         if (RobotBase.isSimulation()){
             return 0;
         } else{
-            return Timer.getFPGATimestamp() - m_EstimatePose.getLastTagTimestamp(); //seconds
+            return Timer.getFPGATimestamp() - m_EstimatePoseLL.getLastTagTimestamp(); //seconds
         }
     }
 
