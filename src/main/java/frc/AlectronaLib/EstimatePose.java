@@ -85,7 +85,7 @@ public class EstimatePose {
         LimelightHelpers.SetRobotOrientation(m_name, robotState.Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
         LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(m_name);
         if (mt2 != null && mt2.tagCount > 0) {
-            visionConsumer.accept(mt2.pose, Timer.getFPGATimestamp(), VecBuilder.fill(STDDevInput,STDDevInput,Double.MAX_VALUE));
+            visionConsumer.accept(mt2.pose, mt2.timestampSeconds, VecBuilder.fill(STDDevInput,STDDevInput,Double.MAX_VALUE));
         }
 
         return globalAvgDist;
@@ -209,7 +209,7 @@ public class EstimatePose {
             xyStdDev *= omegaPenalty;
         }
         
-        if (omegaDegrees > 250) {
+        if (omegaDegrees > 360) {
             return VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
         }
 
