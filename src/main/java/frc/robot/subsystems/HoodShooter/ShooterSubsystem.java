@@ -131,7 +131,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             pivotConfig.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
             
             pivotConfig.Slot0.kS = 0.25; 
-            pivotConfig.Slot0.kV = (0.124*64.0); //64:1 ratio and 0.12 kV  
+            pivotConfig.Slot0.kV = (0.124*54.375); //64:1 ratio and 0.12 kV  
             pivotConfig.Slot0.kP = 350; 
             pivotConfig.Slot0.kI = 0;
             pivotConfig.Slot0.kD = 0.35;
