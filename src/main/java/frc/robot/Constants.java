@@ -27,7 +27,7 @@ public class Constants {
 
     public class visionConstants{
         public static final boolean enablePV = true;
-        public static final boolean testVision = false;
+        public static final boolean testVision = true;
     }
 
     public class CANID{
@@ -69,7 +69,7 @@ public class Constants {
 
         public static final double intakeRollerShootRPS = 5;
         public static final double retractDelay = is11270 ? 0 : 0.65;
-        public static final double unjamDelay = is11270 ? 0 : 0.1;
+        public static final double unjamDelay = is11270 ? 0 : 0;
 
     }
 

@@ -168,6 +168,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         SwerveModuleConstants<?, ?, ?>... modules
     ) {
         super(drivetrainConstants, modules);
+        double inputSTD  = 0;
+        SmartDashboard.putNumber("Standard Deviation", inputSTD);
         if (Utils.isSimulation()) {
             startSimThread();
         }
