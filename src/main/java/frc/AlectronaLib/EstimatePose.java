@@ -3,6 +3,7 @@ package frc.AlectronaLib;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.util.Units;
@@ -22,7 +23,7 @@ public class EstimatePose {
     );
 
     private static final Set<Integer> IGNORE_IF_PRIORITY_VISIBLE = Set.of(
-        17, 28, 22, 23, 1, 12, 7, 6, 10
+        17, 28, 22, 23, 1, 12, 7, 6
     );
 
     private static final double kMaxAmbiguity = 0.7;
@@ -31,6 +32,16 @@ public class EstimatePose {
 
     private final String m_name;
     private double m_lastTagTimestamp = 0;
+
+    private static final InterpolatingDoubleTreeMap s_linearStdDevLUT = new InterpolatingDoubleTreeMap();
+    static {
+        // Distance (meters), StdDev
+        s_linearStdDevLUT.put(0.0, 0.05); 
+        s_linearStdDevLUT.put(1.5, 0.15);
+        s_linearStdDevLUT.put(3.0, 0.40);
+        s_linearStdDevLUT.put(5.0, 0.90);
+        s_linearStdDevLUT.put(7.0, 1.0);
+    }
 
     public static record RobotState(
         edu.wpi.first.math.kinematics.ChassisSpeeds Speeds,
@@ -55,8 +66,8 @@ public class EstimatePose {
         return m_hasValidUpdate;
     }
 
-    public void update(RobotState robotState, VisionUpdateConsumer visionConsumer) {
-        if (DriverStation.isDisabled() || DriverStation.isAutonomous()) {
+    public void testDeviation(RobotState robotState, VisionUpdateConsumer visionConsumer, double STDDevInput){
+        if (DriverStation.isDisabled()) {
             LimelightHelpers.PoseEstimate mt1 = LimelightHelpers.getBotPoseEstimate_wpiBlue(m_name);
             if (mt1 != null && mt1.tagCount > 0) {
                 Matrix<N3, N1> stdDevs = calculateMT1StdDevs(mt1);
@@ -64,12 +75,34 @@ public class EstimatePose {
                     if (isPoseInField(mt1.pose)) {
                         m_lastTagTimestamp = Timer.getFPGATimestamp(); 
                         visionConsumer.accept(mt1.pose, mt1.timestampSeconds, stdDevs);
+                        return;
+                    }
+                }
+            }
+        } 
+        LimelightHelpers.SetRobotOrientation(m_name, robotState.Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
+        LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(m_name);
+        if (mt2 != null && mt2.tagCount > 0) {
+
+            visionConsumer.accept(mt2.pose, Timer.getFPGATimestamp(), VecBuilder.fill(STDDevInput,STDDevInput,Double.MAX_VALUE));
+        }
+    }
+
+    public void update(RobotState robotState, VisionUpdateConsumer visionConsumer) {
+        if (DriverStation.isDisabled()) {
+            LimelightHelpers.PoseEstimate mt1 = LimelightHelpers.getBotPoseEstimate_wpiBlue(m_name);
+            if (mt1 != null && mt1.tagCount > 0) {
+                Matrix<N3, N1> stdDevs = calculateMT1StdDevs(mt1);
+                if (stdDevs.get(0, 0) != Double.MAX_VALUE) {
+                    if (isPoseInField(mt1.pose)) {
+                        m_lastTagTimestamp = Timer.getFPGATimestamp(); 
+                        visionConsumer.accept(mt1.pose, mt1.timestampSeconds, stdDevs);
+                        return;
                     }
                 }
             }
         }
         LimelightHelpers.SetRobotOrientation(m_name, robotState.Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
-
         LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(m_name);
         if (mt2 != null && mt2.tagCount > 0) {
             double omegaDegrees = Math.abs(Units.radiansToDegrees(robotState.Speeds.omegaRadiansPerSecond));
@@ -143,31 +176,45 @@ public class EstimatePose {
         int validTagCount = 0;
 
         for (var tag : estimate.rawFiducials) {
-            // Filter: Ignore specific tags if priority tags are seen
             if (seesPriorityTag && IGNORE_IF_PRIORITY_VISIBLE.contains(tag.id)) continue;
-
             avgDist += tag.distToCamera;
             validTagCount++;
         }
         
         if (validTagCount == 0) return VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
+        
         avgDist /= validTagCount;
+        double xyStdDev = s_linearStdDevLUT.get(avgDist);
 
-        double maxAllowedDist = seesPriorityTag ? kMaxDistTrusted : kMaxDistNormal;
-        if (validTagCount == 1 && avgDist > maxAllowedDist) return VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
+        if (validTagCount == 1) {
+            xyStdDev *= 1.5; 
+        } else {
+            xyStdDev *= (validTagCount > 1) ? 0.8 : 1.0;
+        }
+        if (seesPriorityTag) {
+            xyStdDev *= 0.8;
+        }
+        if (omegaDegrees > 360) { 
+            return VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
+        }
+        
+        if (omegaDegrees > 30) {
+            double omegaPenalty = 1.0 + Math.pow((omegaDegrees - 30) / 100.0, 2);
+            xyStdDev *= omegaPenalty;
+        }
 
-        double xyStdDev = (validTagCount > 1) ? 0.45 : 0.7;
-        xyStdDev *= (1 + (Math.pow(avgDist, 2) / 15.0));
-
-        if (omegaDegrees > 360) return VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
-
-        double rotationMultiplier = 1.0 + (omegaDegrees - 50.0) * (15.0 / 310.0); 
-        xyStdDev *= rotationMultiplier;
-
-        if (seesPriorityTag) xyStdDev *= 0.6; 
+        double maxAmbiguity = 0;
+        for (var tag : estimate.rawFiducials) {
+            maxAmbiguity = Math.max(maxAmbiguity, tag.ambiguity);
+        }
+        if (maxAmbiguity > 0.1) {
+            xyStdDev *= (1.0 + (maxAmbiguity * 2.0));
+        }
 
         return VecBuilder.fill(xyStdDev, xyStdDev, Double.MAX_VALUE);
     }
+
+
 
     public double getLastTagTimestamp() { return m_lastTagTimestamp; }
 

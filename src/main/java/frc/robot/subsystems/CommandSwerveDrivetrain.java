@@ -227,6 +227,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         super(drivetrainConstants, odometryUpdateFrequency, odometryStandardDeviation, visionStandardDeviation, modules);
         currentPose = this.getState().Pose;
         lastHeldPosition = currentPose.getRotation();
+        double inputSTD = 0;
+        SmartDashboard.putNumber("Standard Deviation", inputSTD);
         if (Utils.isSimulation()) {
             startSimThread();
         }
@@ -305,15 +307,23 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
         var currentState = new EstimatePose.RobotState(drivetrainState.Speeds, drivetrainState.Pose);
 
-        m_EstimatePoseLL.update(currentState, (visionPose, timestamp, stdDevs) -> {
-            this.setVisionMeasurementStdDevs(stdDevs);
-            this.addVisionMeasurement(visionPose, timestamp);
-        });
-        if (!m_EstimatePoseLL.seesValidTags()) {
-            m_EstimatePosePV.update((visionPose, timestamp, stdDevs) -> {
+        if (!Constants.visionConstants.testVision){
+            m_EstimatePoseLL.update(currentState, (visionPose, timestamp, stdDevs) -> {
                 this.setVisionMeasurementStdDevs(stdDevs);
                 this.addVisionMeasurement(visionPose, timestamp);
             });
+            if (!m_EstimatePoseLL.seesValidTags() && Constants.visionConstants.enablePV) {
+                m_EstimatePosePV.update((visionPose, timestamp, stdDevs) -> {
+                    this.setVisionMeasurementStdDevs(stdDevs);
+                    this.addVisionMeasurement(visionPose, timestamp);
+                });
+            }
+        } else{
+            double inputSTD = SmartDashboard.getNumber("Standard Deviation", 0);
+            m_EstimatePoseLL.testDeviation(currentState, (visionPose, timestamp, stdDevs) -> {
+                this.setVisionMeasurementStdDevs(stdDevs);
+                this.addVisionMeasurement(visionPose, timestamp);
+            },inputSTD);
         }
             tracer.addEpoch("Vision Calculated");
 

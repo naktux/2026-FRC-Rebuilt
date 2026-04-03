@@ -25,6 +25,11 @@ public class Constants {
         disableHAL = true;
     }
 
+    public class visionConstants{
+        public static final boolean enablePV = true;
+        public static final boolean testVision = false;
+    }
+
     public class CANID{
         public static final int shooterLeft = 4;
         public static final int shooterMiddle = 10;
