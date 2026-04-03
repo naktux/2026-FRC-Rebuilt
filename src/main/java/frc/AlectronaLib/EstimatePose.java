@@ -17,6 +17,8 @@ public class EstimatePose {
     private boolean m_hasValidUpdate = false;
     private static final double kFieldLength = 16.6;
     private static final double kFieldWidth = 8.1;
+    double avgDist = 0;
+
 
     private static final Set<Integer> PRIORITY_TAGS = Set.of(
         8, 5, 9, 10, 4, 3, 11, 2, 18, 27, 19, 20, 26, 25, 21, 24
@@ -66,7 +68,7 @@ public class EstimatePose {
         return m_hasValidUpdate;
     }
 
-    public void testDeviation(RobotState robotState, VisionUpdateConsumer visionConsumer, double STDDevInput){
+    public double testDeviation(RobotState robotState, VisionUpdateConsumer visionConsumer, double STDDevInput){
         if (DriverStation.isDisabled()) {
             LimelightHelpers.PoseEstimate mt1 = LimelightHelpers.getBotPoseEstimate_wpiBlue(m_name);
             if (mt1 != null && mt1.tagCount > 0) {
@@ -75,7 +77,7 @@ public class EstimatePose {
                     if (isPoseInField(mt1.pose)) {
                         m_lastTagTimestamp = Timer.getFPGATimestamp(); 
                         visionConsumer.accept(mt1.pose, mt1.timestampSeconds, stdDevs);
-                        return;
+                        return 0;
                     }
                 }
             }
@@ -83,9 +85,10 @@ public class EstimatePose {
         LimelightHelpers.SetRobotOrientation(m_name, robotState.Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
         LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(m_name);
         if (mt2 != null && mt2.tagCount > 0) {
-
             visionConsumer.accept(mt2.pose, Timer.getFPGATimestamp(), VecBuilder.fill(STDDevInput,STDDevInput,Double.MAX_VALUE));
         }
+
+        return avgDist;
     }
 
     public void update(RobotState robotState, VisionUpdateConsumer visionConsumer) {
@@ -133,7 +136,6 @@ public class EstimatePose {
         }
 
         double avgAmbiguity = 0;
-        double avgDist = 0;
         int validTagCount = 0;
 
         for (var tag : estimate.rawFiducials) {
@@ -172,7 +174,6 @@ public class EstimatePose {
             }
         }
 
-        double avgDist = 0;
         int validTagCount = 0;
 
         for (var tag : estimate.rawFiducials) {
@@ -182,7 +183,6 @@ public class EstimatePose {
         }
         
         if (validTagCount == 0) return VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
-        
         avgDist /= validTagCount;
         double xyStdDev = s_linearStdDevLUT.get(avgDist);
 

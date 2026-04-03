@@ -319,11 +319,12 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 });
             }
         } else{
-            double inputSTD = SmartDashboard.getNumber("Standard Deviation", 0);
-            m_EstimatePoseLL.testDeviation(currentState, (visionPose, timestamp, stdDevs) -> {
+            double inputSTD = SmartDashboard.getNumber("Vision / Standard Deviation", 0);
+            double avgDist = m_EstimatePoseLL.testDeviation(currentState, (visionPose, timestamp, stdDevs) -> {
                 this.setVisionMeasurementStdDevs(stdDevs);
                 this.addVisionMeasurement(visionPose, timestamp);
             },inputSTD);
+            SmartDashboard.putNumber("Vision / AvgDist", avgDist);
         }
             tracer.addEpoch("Vision Calculated");
 
