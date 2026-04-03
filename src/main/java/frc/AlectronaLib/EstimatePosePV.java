@@ -84,7 +84,7 @@ public class EstimatePosePV {
         boolean rightSuccess = processCamera(m_rightCam, m_rightEstimator, m_rightTagPub, visionConsumer);
 
         m_hasValidUpdate = leftSuccess || rightSuccess;
-    }
+    } 
 
     private boolean processCamera(PhotonCamera camera, PhotonPoseEstimator estimator, 
                                   StructArrayPublisher<Pose3d> publisher, VisionUpdateConsumer consumer) {
