@@ -122,8 +122,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             pivotConfig.MotionMagic.MotionMagicCruiseVelocity = 1; 
             pivotConfig.MotionMagic.MotionMagicAcceleration = 3; 
 
-            // Gear Ratio: (48/12) * (160/10) = 4 * 16 = 64:1
-            pivotConfig.Feedback.SensorToMechanismRatio = ((48.0 / 12.0) * (160.0 / 10.0));
+            // Gear Ratio: (58/16) * (150/10) = 4 * 16 = 54.375 : 1
+            pivotConfig.Feedback.SensorToMechanismRatio = ((58.0 / 16.0) * (150.0 / 10.0));
 
             pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitThreshold = 30.0 / 360.0; // 30 degrees, absolute limit 35 degrees
             pivotConfig.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;

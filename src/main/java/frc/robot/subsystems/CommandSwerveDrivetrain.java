@@ -229,8 +229,6 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         super(drivetrainConstants, odometryUpdateFrequency, odometryStandardDeviation, visionStandardDeviation, modules);
         currentPose = this.getState().Pose;
         lastHeldPosition = currentPose.getRotation();
-        double inputSTD = 0;
-        SmartDashboard.putNumber("Standard Deviation", inputSTD);
         if (Utils.isSimulation()) {
             startSimThread();
         }
