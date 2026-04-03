@@ -17,7 +17,7 @@ public class EstimatePose {
     private boolean m_hasValidUpdate = false;
     private static final double kFieldLength = 16.6;
     private static final double kFieldWidth = 8.1;
-    double avgDist = 0;
+    double globalAvgDist = 0;
 
 
     private static final Set<Integer> PRIORITY_TAGS = Set.of(
@@ -88,7 +88,7 @@ public class EstimatePose {
             visionConsumer.accept(mt2.pose, Timer.getFPGATimestamp(), VecBuilder.fill(STDDevInput,STDDevInput,Double.MAX_VALUE));
         }
 
-        return avgDist;
+        return globalAvgDist;
     }
 
     public void update(RobotState robotState, VisionUpdateConsumer visionConsumer) {
@@ -135,6 +135,7 @@ public class EstimatePose {
             }
         }
 
+        double avgDist = 0;
         double avgAmbiguity = 0;
         int validTagCount = 0;
 
@@ -174,43 +175,49 @@ public class EstimatePose {
             }
         }
 
+        double localAvgDist = 0;
         int validTagCount = 0;
+        double maxAmbiguity = 0;
 
         for (var tag : estimate.rawFiducials) {
+            // Filter: Ignore non-essential tags if we have a high-priority target
             if (seesPriorityTag && IGNORE_IF_PRIORITY_VISIBLE.contains(tag.id)) continue;
-            avgDist += tag.distToCamera;
+            
+            localAvgDist += tag.distToCamera;
+            maxAmbiguity = Math.max(maxAmbiguity, tag.ambiguity);
             validTagCount++;
         }
         
         if (validTagCount == 0) return VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
-        avgDist /= validTagCount;
-        double xyStdDev = s_linearStdDevLUT.get(avgDist);
+
+        localAvgDist /= validTagCount;
+        
+        double xyStdDev = s_linearStdDevLUT.get(localAvgDist);
 
         if (validTagCount == 1) {
             xyStdDev *= 1.5; 
         } else {
-            xyStdDev *= (validTagCount > 1) ? 0.8 : 1.0;
+            xyStdDev *= 0.8; 
         }
+
         if (seesPriorityTag) {
             xyStdDev *= 0.8;
         }
-        if (omegaDegrees > 360) { 
-            return VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
-        }
-        
+
         if (omegaDegrees > 30) {
-            double omegaPenalty = 1.0 + Math.pow((omegaDegrees - 30) / 100.0, 2);
+            double omegaPenalty = 1.0 + Math.pow((omegaDegrees - 30) / 80.0, 2);
             xyStdDev *= omegaPenalty;
         }
-
-        double maxAmbiguity = 0;
-        for (var tag : estimate.rawFiducials) {
-            maxAmbiguity = Math.max(maxAmbiguity, tag.ambiguity);
+        
+        if (omegaDegrees > 250) {
+            return VecBuilder.fill(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE);
         }
+
         if (maxAmbiguity > 0.1) {
             xyStdDev *= (1.0 + (maxAmbiguity * 2.0));
         }
-
+        
+        globalAvgDist = localAvgDist;
         return VecBuilder.fill(xyStdDev, xyStdDev, Double.MAX_VALUE);
     }
 
