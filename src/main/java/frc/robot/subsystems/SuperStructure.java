@@ -34,7 +34,7 @@ public class SuperStructure extends SubsystemBase {
     public RGBWColor color = kWhite;
     public Animation0TypeValue anim = Animation0TypeValue.Empty;
 
-    public enum ShooterStates { HOME, AIMING, SHOOTING, TEST, IDLE, REZERO, PRESET, UNJAM}
+    public enum ShooterStates { HOME, AIMING, SHOOTING, TEST, IDLE, REZERO, PRESET, UNJAM, SPINUP}
     public enum HopperStates { OFF, FEED, OUTTAKE }
     public enum IntakeStates { START_POS, HOME, INTAKE_DEPLOYED,INTAKE_TRAVEL, AGITATING}
     public enum IntakeRollerState { INTAKE_ACTIVE, INTAKE_OFF, INTAKE_SLOW, INTAKE_AUTO, INTAKE_OUTTAKE;

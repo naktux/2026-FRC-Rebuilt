@@ -75,6 +75,8 @@ public class Constants {
 
     public class shooterConstants{
         public static final double idleRPS = 0;
+        public static final double spinUpRPS = 45;
+        public static final double spinUpTime = 0.5;
         public static final double idleHoodAngle = 2.0;
         public static final double CANRangeProximity = 0.28;
         public static final double hubOffset = 0;

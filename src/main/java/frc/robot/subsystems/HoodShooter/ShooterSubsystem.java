@@ -35,7 +35,6 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
         private boolean enableFeeder;
             // Shooter Motors
         private final TalonFX shooterLeftMotor;
-        private final TalonFX shooterCenterMotor;
         private final TalonFX shooterRightMotor;
         private final TalonFX shooterLeftMotorTwo;
         private final TalonFX shooterRightMotorTwo;
@@ -71,7 +70,6 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             SmartDashboard.putNumber("Shooter Inputs/Input Hood Angle", inputHoodAngle);
             SmartDashboard.putBoolean("Shooter Inputs/Enable Feeder", enableFeeder);
             shooterLeftMotor = new TalonFX(Constants.CANID.shooterLeft,Constants.CANivore);
-            shooterCenterMotor = new TalonFX(Constants.CANID.shooterMiddle,Constants.CANivore);
             shooterRightMotor = new TalonFX(Constants.CANID.shooterRight,Constants.CANivore);
             feederMotorLeft = new TalonFX(Constants.CANID.shooterFeedLeft,Constants.CANivore);
             feederMotorRight = new TalonFX(Constants.CANID.shooterFeedRight,Constants.CANivore);
@@ -351,6 +349,14 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         setHoodPosition(params.hoodAngle());
                         setShooterSpeeds(params.flywheelSpeed());
                         setFeederVelocity(-10);
+                    });
+                    break;
+
+                case SPINUP:
+                    command = runOnce(()->{
+                        setHoodPosition(2);
+                        stopFeeder();
+                        setShooterSpeeds(shooterConstants.spinUpRPS);
                     });
                     break;
                     

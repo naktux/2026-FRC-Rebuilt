@@ -41,6 +41,7 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.AlectronaLib.SwerveDriveInput;
 import frc.robot.Constants.driveConstants;
+import frc.robot.Constants.shooterConstants;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.HopperSubsystem;
@@ -351,8 +352,14 @@ public class RobotContainer {
         return new ParallelDeadlineGroup(
                 drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null)
                 .until(()->(drivetrain.getDistanceError() < 0.1 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 1 && drivetrain.getTimeSinceLastTagSeen() < 0.1)),
-                m_SuperStructure.autonShooterRequest(ShooterStates.AIMING).repeatedly().onlyIf(()->drivetrain.getTimeSinceLastTagSeen() < 0.1)
-            );
+                new SequentialCommandGroup(
+                    spinUpShooter(),
+                    m_SuperStructure.autonShooterRequest(ShooterStates.AIMING).repeatedly().onlyIf(()->drivetrain.getTimeSinceLastTagSeen() < 0.1)
+            ));
+    }
+
+    public Command spinUpShooter(){
+        return m_SuperStructure.autonFireCommand(ShooterStates.SPINUP, HopperStates.OFF).withTimeout(shooterConstants.spinUpTime);
     }
 
     public Command driveToWayPoint(positions pos, double errorMargin, double velocity){
