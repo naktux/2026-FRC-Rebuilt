@@ -1,5 +1,7 @@
 package frc.AlectronaLib;
 
+import java.util.Set;
+
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -9,9 +11,6 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
-import java.util.Set;
-import java.util.ArrayList;
-import java.util.List;
 
 public class EstimatePose {
     private boolean m_hasValidUpdate = false;
@@ -40,7 +39,7 @@ public class EstimatePose {
         // Distance (meters), StdDev
         s_linearStdDevLUT.put(0.0, 0.05); 
         s_linearStdDevLUT.put(1.5, 0.15);
-        s_linearStdDevLUT.put(3.0, 0.40);
+        s_linearStdDevLUT.put(3.564707530033798, 0.1);
         s_linearStdDevLUT.put(5.0, 0.90);
         s_linearStdDevLUT.put(7.0, 1.0);
     }
@@ -69,6 +68,7 @@ public class EstimatePose {
     }
 
     public double testDeviation(RobotState robotState, VisionUpdateConsumer visionConsumer, double STDDevInput){
+        System.out.println("yipeyay");
         if (DriverStation.isDisabled()) {
             LimelightHelpers.PoseEstimate mt1 = LimelightHelpers.getBotPoseEstimate_wpiBlue(m_name);
             if (mt1 != null && mt1.tagCount > 0) {
@@ -81,7 +81,7 @@ public class EstimatePose {
                     }
                 }
             }
-        } 
+        }
         LimelightHelpers.SetRobotOrientation(m_name, robotState.Pose.getRotation().getDegrees(), 0, 0, 0, 0, 0);
         LimelightHelpers.PoseEstimate mt2 = LimelightHelpers.getBotPoseEstimate_wpiBlue_MegaTag2(m_name);
         if (mt2 != null && mt2.tagCount > 0) {

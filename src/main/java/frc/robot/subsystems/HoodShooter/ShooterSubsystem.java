@@ -307,7 +307,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         // Apply to hardware
                         setHoodPosition(targetAngle);
                         setShooterSpeeds(targetRPS);
-                        setFeederVelocity(shouldFeed ? 75 : 0);
+                        setFeederVelocity(shouldFeed ? 85 : 0);
                     });
                     break;
 

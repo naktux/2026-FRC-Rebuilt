@@ -95,26 +95,26 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
             passingTimeOfFlightMap.put(8.79, 1.52);
         } else{
             // Shooting Maps
-            shotFlywheelSpeedMap.put(1.0, 43.0);
-            shotFlywheelSpeedMap.put(1.5, 47.0);
-            shotFlywheelSpeedMap.put(2.0, 46.0);
-            shotFlywheelSpeedMap.put(2.5, 51.0);
-            shotFlywheelSpeedMap.put(3.0, 54.0);
-            shotFlywheelSpeedMap.put(3.5, 56.0);
-            shotFlywheelSpeedMap.put(4.0, 58.0);
-            shotFlywheelSpeedMap.put(4.5, 62.0);
+            shotFlywheelSpeedMap.put(1.0, 43.0); //not done 
+            shotFlywheelSpeedMap.put(1.5, 40.0);
+            shotFlywheelSpeedMap.put(2.0, 43.0);
+            shotFlywheelSpeedMap.put(2.5, 45.0);
+            shotFlywheelSpeedMap.put(3.0, 47.0);
+            shotFlywheelSpeedMap.put(3.5, 48.0);
+            shotFlywheelSpeedMap.put(4.0, 48.0);
+            shotFlywheelSpeedMap.put(4.5, 62.0); //not done vv
             shotFlywheelSpeedMap.put(5.0, 63.0);
             shotFlywheelSpeedMap.put(5.5, 67.0);
 
 
-            shotHoodAngleMap.put(1.0, Rotation2d.fromDegrees(14));  
-            shotHoodAngleMap.put(1.5, Rotation2d.fromDegrees(17));      
-            shotHoodAngleMap.put(2.0, Rotation2d.fromDegrees(17));   
-            shotHoodAngleMap.put(2.5, Rotation2d.fromDegrees(21));   
-            shotHoodAngleMap.put(3.0, Rotation2d.fromDegrees(23));
-            shotHoodAngleMap.put(3.5, Rotation2d.fromDegrees(25));        
-            shotHoodAngleMap.put(4.0, Rotation2d.fromDegrees(28));
-            shotHoodAngleMap.put(4.5, Rotation2d.fromDegrees(30));
+            shotHoodAngleMap.put(1.0, Rotation2d.fromDegrees(14));  //not done 
+            shotHoodAngleMap.put(1.5, Rotation2d.fromDegrees(5));      
+            shotHoodAngleMap.put(2.0, Rotation2d.fromDegrees(7));   
+            shotHoodAngleMap.put(2.5, Rotation2d.fromDegrees(10));   
+            shotHoodAngleMap.put(3.0, Rotation2d.fromDegrees(12));
+            shotHoodAngleMap.put(3.5, Rotation2d.fromDegrees(15));        
+            shotHoodAngleMap.put(4.0, Rotation2d.fromDegrees(15));
+            shotHoodAngleMap.put(4.5, Rotation2d.fromDegrees(30)); //not done vv
             shotHoodAngleMap.put(5.0, Rotation2d.fromDegrees(32));     
             shotHoodAngleMap.put(5.5, Rotation2d.fromDegrees(33));                   
 

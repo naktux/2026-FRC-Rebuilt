@@ -27,7 +27,7 @@ public class Constants {
 
     public class visionConstants{
         public static final boolean enablePV = true;
-        public static final boolean testVision = true;
+        public static final boolean testVision = false;
     }
 
     public class CANID{
