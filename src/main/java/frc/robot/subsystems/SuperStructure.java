@@ -153,18 +153,18 @@ public class SuperStructure extends SubsystemBase {
             this.driveState = dState;
         })
         .andThen(
-            Commands.waitSeconds(Constants.intakeConstants.unjamDelay)
+            Commands.waitSeconds(Constants.intakeConstants.unjamDelay).unless(()->intakeState == IntakeStates.INTAKE_DEPLOYED)
             .andThen(runOnce(()->{
                 setShooterState(sState);
                 setHopperState(hState);
-            }))
+            })).unless(()->intakeState == IntakeStates.INTAKE_DEPLOYED)
             ).andThen(
             Commands.either(
-                Commands.waitSeconds(Constants.intakeConstants.retractDelay)
+                Commands.waitSeconds(Constants.intakeConstants.retractDelay).unless(()->intakeState == IntakeStates.INTAKE_DEPLOYED)
                     .andThen(runOnce(() -> {
                         setIntakeState(IntakeStates.AGITATING);
                         setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);
-                    })),
+                    })).unless(()->intakeState == IntakeStates.INTAKE_DEPLOYED),
                 Commands.none(),
                 () -> this.intakeState == IntakeStates.INTAKE_TRAVEL && sState == ShooterStates.SHOOTING
             )
@@ -226,11 +226,13 @@ public class SuperStructure extends SubsystemBase {
         return run(() -> {
             setIntakeRollerState(rollerStateInput);
             if (this.intakeState == IntakeStates.INTAKE_TRAVEL){
+                this.intakeState = IntakeStates.INTAKE_DEPLOYED;
                 setIntakeState(IntakeStates.INTAKE_DEPLOYED);
             }
         }).finallyDo((interrupted) -> {
             setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
             if (this.intakeState == IntakeStates.INTAKE_DEPLOYED){
+                this.intakeState = IntakeStates.INTAKE_TRAVEL;
                 setIntakeState(IntakeStates.INTAKE_TRAVEL);
             }
         });
