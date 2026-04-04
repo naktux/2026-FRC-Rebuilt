@@ -66,9 +66,9 @@ public class EstimatePosePV {
         
         // Physical Camera Offsets
         Transform3d leftRobotToCam = new Transform3d(0.051225, 0.331, 0.248, 
-            new Rotation3d(Math.toRadians(25), Math.toRadians(90), 0));
+            new Rotation3d(0,Math.toRadians(25), Math.toRadians(90)));
         Transform3d rightRobotToCam = new Transform3d(0.051225, -0.331, 0.248, 
-            new Rotation3d(Math.toRadians(25), Math.toRadians(-90), 0));
+            new Rotation3d(0,Math.toRadians(25), Math.toRadians(-90)));
 
         m_leftEstimator = new PhotonPoseEstimator(m_layout, PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR, leftRobotToCam);
         m_rightEstimator = new PhotonPoseEstimator(m_layout, PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR, rightRobotToCam);
