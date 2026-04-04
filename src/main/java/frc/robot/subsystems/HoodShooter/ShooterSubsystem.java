@@ -307,7 +307,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         // Apply to hardware
                         setHoodPosition(targetAngle);
                         setShooterSpeeds(targetRPS);
-                        setFeederVelocity(shouldFeed ? 85 : 0);
+                        setFeederVelocity(shouldFeed ? 40 : 0);
                     });
                     break;
 
@@ -316,7 +316,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         var params = ShotCalculator.getInstance().getParameters();
                         setHoodPosition(params.hoodAngle());
                         setShooterSpeeds(params.flywheelSpeed());
-                        setFeederVelocity(75);
+                        setFeederVelocity(40);
                     });
                     break;
 
@@ -341,7 +341,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                     command = run(()->{
                     setHoodPosition(25.8);
                     setShooterSpeeds(56.5);
-                    setFeederVelocity(75);
+                    setFeederVelocity(40);
                 });
                     break;
 
