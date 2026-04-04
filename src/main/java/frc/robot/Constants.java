@@ -74,9 +74,9 @@ public class Constants {
     }
 
     public class shooterConstants{
-        public static final double idleRPS = 15;
+        public static final double idleRPS = 0;
         public static final double idleHoodAngle = 2.0;
-        public static final double CANRangeProximity = is11270 ? 0.15:0.28;
+        public static final double CANRangeProximity = 0.28;
         public static final double hubOffset = 0;
 
     }
