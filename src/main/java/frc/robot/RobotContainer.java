@@ -253,7 +253,7 @@ public class RobotContainer {
                 .getStructArrayTopic("AutoWaypoints", Pose2d.struct).publish();
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final static Map<positions, Pose2d> waypoints = new HashMap<>();
-        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastLeftBump,LeftBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,Depot,DepotScore,DepotNear,PastLeftTrenchFarFour,BeforeTrenchLeft,FarLeftBump}
+        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastLeftBump,LeftBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,Depot,DepotScore,DepotNear,PastLeftTrenchFarFour,BeforeTrenchLeft,LeftBumpFar,LeftBumpNear}
         // 1. Define Waypoints
         public void generateAutoWaypoints() {
             waypoints.put(positions.StartLeft, new Pose2d(4.0, 7.4, Rotation2d.fromDegrees(0)));
@@ -291,7 +291,8 @@ public class RobotContainer {
             waypoints.put(positions.DepotScore, new Pose2d(1.6,5.96,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.DepotNear, new Pose2d(1.3,5.96,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.BeforeTrenchLeft, new Pose2d(3.2, 7.4, Rotation2d.fromDegrees(180)));
-            waypoints.put(positions.FarLeftBump, new Pose2d(7, 6.5, Rotation2d.fromDegrees(-90)));
+            waypoints.put(positions.LeftBumpFar, new Pose2d(7, 6.5, Rotation2d.fromDegrees(-90)));
+            waypoints.put(positions.LeftBumpNear, new Pose2d(6, 5.5, Rotation2d.fromDegrees(0)));
             
             if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
                 waypoints.replaceAll((pos, pose) -> FlippingUtil.flipFieldPose(pose));
@@ -489,14 +490,15 @@ public class RobotContainer {
             new SequentialCommandGroup(
                 //second Swipe
                 driveTo(positions.BeforeTrenchLeft, 0.1),
-                driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(180), 4.0),
-                driveToIntakeWayPointWithAngle(positions.LeftCenterHubFar, 0.1, faceAngle(90), 3.0), 
-                driveToIntakeWayPointWithAngle(positions.LeftSideCenterTransition, 0.05, faceAngle(180), 4.0), 
-                driveToIntakeWayPointWithAngle(positions.LeftSideCenterBallTwo, 0.15, faceAngle(-90), 4.0),
-                driveToIntakeWayPoint(positions.FarLeftBump, 0.2, 3.0),
-                driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 5.0), //increase to 5.0 if not hit wall hard
+                driveToWayPointWithAngle(positions.PastLeftTrenchFarTwo, 0.1, faceAngle(180), 4.0),
+                driveToIntakeWayPointWithAngle(positions.LeftCenterHubNear, 0.2, faceAngle(90), 3.0), 
+                driveToIntakeWayPointWithAngle(positions.LeftSideCenterTransition, 0.3, faceAngle(180), 4.0), 
+                driveToIntakeWayPointWithAngle(positions.LeftSideCenterBallTwo, 0.2, faceAngle(-90), 4.0),
+                driveToIntakeWayPoint(positions.LeftBumpFar, 0.2, 3.0),
+                driveToIntakeWayPoint(positions.LeftBumpNear, 0.3, 3.0),
+                driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 3.0),
                 endIntake(),
-                driveToWayPoint(positions.LeftBumpScore, 0.3, 5.0), //3.5 vel
+                driveToWayPoint(positions.LeftBumpScore, 0.3, 5.0), 
                 aimingAutonCommand(positions.LeftBumpScore),
                 firingAutonCommand(positions.LeftBumpScore),
                 idleShooter()
