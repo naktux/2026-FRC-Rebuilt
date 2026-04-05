@@ -298,6 +298,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         SmartDashboard.putData(m_field);
         tracer.addEpoch("Pose Published");
         SmartDashboard.putNumber("Team Number", RobotController.getTeamNumber());
+        SmartDashboard.putNumber("Vision / Last Time Since Tag", getTimeSinceLastTagSeen());
         
         // Use the captured state for the record
         if (DriverStation.isDisabled()){
