@@ -59,16 +59,16 @@ public class EstimatePosePV {
     ) {}
 
     public EstimatePosePV() {
-        m_leftCam = new PhotonCamera("LeftCam");
-        m_rightCam = new PhotonCamera("RightCam");
+        m_leftCam = new PhotonCamera("9785_Bottom_Arducam_OV9281");
+        m_rightCam = new PhotonCamera("9785_Top_Arducam_OV9281");
 
         m_layout = AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
         
         // Physical Camera Offsets
         Transform3d leftRobotToCam = new Transform3d(0.051225, 0.331, 0.248, 
-            new Rotation3d(0,Math.toRadians(25), Math.toRadians(90)));
-        Transform3d rightRobotToCam = new Transform3d(0.051225, -0.331, 0.248, 
-            new Rotation3d(0,Math.toRadians(25), Math.toRadians(-90)));
+            new Rotation3d(0,Math.toRadians(-25), Math.toRadians(90)));
+        Transform3d rightRobotToCam = new Transform3d(0.051225, -0.331, 0.248, //-0.331
+            new Rotation3d(0,Math.toRadians(-25), Math.toRadians(-90)));
 
         m_leftEstimator = new PhotonPoseEstimator(m_layout, PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR, leftRobotToCam);
         m_rightEstimator = new PhotonPoseEstimator(m_layout, PoseStrategy.MULTI_TAG_PNP_ON_COPROCESSOR, rightRobotToCam);
