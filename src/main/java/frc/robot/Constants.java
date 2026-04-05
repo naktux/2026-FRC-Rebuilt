@@ -92,10 +92,10 @@ public class Constants {
         
         public static final PIDController translationController = new PIDController(4, 0, 0, 0.15);
         public static final PIDController rotationController = new PIDController(8, 0, 0.15);//0.15
-        public static final double kFrontLeftEncoderOffset = is11270 ? -0.210205078125 : -0.32397;
-        public static final double kFrontRightEncoderOffset = is11270 ? 0.31982421875 : 0.44995;
-        public static final double kBackLeftEncoderOffset = is11270 ? (-0.21875 - (0.88 / 360.0)) : -0.06885;
-        public static final double kBackRightEncoderOffset = is11270 ? (0.26611328125 - (0.7 / 360.0)) : -0.34888;
+        public static final double kFrontLeftEncoderOffset = is11270 ? -0.210205078125 : -0.32397+(0.101/2/Math.PI);
+        public static final double kFrontRightEncoderOffset = is11270 ? 0.31982421875 : 0.44995+(0.0614/2/Math.PI);
+        public static final double kBackLeftEncoderOffset = is11270 ? (-0.21875 - (0.88 / 360.0)) : -0.06885-(0.0122/2/Math.PI);
+        public static final double kBackRightEncoderOffset = is11270 ? (0.26611328125 - (0.7 / 360.0)) : -0.34888-(0.0183/2/Math.PI);
     }
 
     public class CurrentLimits {

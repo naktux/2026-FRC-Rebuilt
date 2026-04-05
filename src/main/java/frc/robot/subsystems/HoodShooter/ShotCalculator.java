@@ -58,12 +58,12 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         shotFlywheelSpeedMap.put(1.5, 40.0);
         shotFlywheelSpeedMap.put(2.0, 42.0);
         shotFlywheelSpeedMap.put(2.5, 44.0);
-        shotFlywheelSpeedMap.put(3.0, 46.0);
-        shotFlywheelSpeedMap.put(4.5, 48.0);
+        shotFlywheelSpeedMap.put(3.0, 45.0);
+        shotFlywheelSpeedMap.put(3.5, 47.0);
         shotFlywheelSpeedMap.put(4.0, 50.0);
         shotFlywheelSpeedMap.put(4.5, 52.0);
-        shotFlywheelSpeedMap.put(5.0, 55.0);
-        shotFlywheelSpeedMap.put(5.5, 56.0);
+        shotFlywheelSpeedMap.put(5.0, 54.0);
+        shotFlywheelSpeedMap.put(5.5, 55.0);
         shotFlywheelSpeedMap.put(6.0, 57.0);
 
         shotHoodAngleMap.put(1.5, Rotation2d.fromDegrees(5));      
@@ -84,17 +84,19 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         // Passing Maps
         passingShotHoodAngleMap.put(1.58, Rotation2d.fromDegrees(23.0));
         passingShotHoodAngleMap.put(5.4, Rotation2d.fromDegrees(30.0));
-        passingShotHoodAngleMap.put(6.28, Rotation2d.fromDegrees(35.0)); 
-        passingShotHoodAngleMap.put(8.68, Rotation2d.fromDegrees(45.0)); 
-        passingShotHoodAngleMap.put(10.52, Rotation2d.fromDegrees(45.0)); 
-        passingShotHoodAngleMap.put(13.34, Rotation2d.fromDegrees(45.0)); 
+        passingShotHoodAngleMap.put(6.28, Rotation2d.fromDegrees(33.0)); 
+        passingShotHoodAngleMap.put(8.68, Rotation2d.fromDegrees(33.0)); 
+        passingShotHoodAngleMap.put(10.52, Rotation2d.fromDegrees(33.0)); 
+        passingShotHoodAngleMap.put(13.34, Rotation2d.fromDegrees(33.0)); 
+        passingShotHoodAngleMap.put(14.0, Rotation2d.fromDegrees(33.0)); 
 
         passingShotFlywheelSpeedMap.put(1.58, 40.0);
         passingShotFlywheelSpeedMap.put(5.4, 45.0);
         passingShotFlywheelSpeedMap.put(6.28, 52.0);
         passingShotFlywheelSpeedMap.put(8.68, 60.0);
-        passingShotFlywheelSpeedMap.put(10.52, 60.0);
-        passingShotFlywheelSpeedMap.put(13.34, 73.0);
+        passingShotFlywheelSpeedMap.put(10.52, 67.0);
+        passingShotFlywheelSpeedMap.put(13.34, 76.0);
+        passingShotFlywheelSpeedMap.put(14.0, 80.0);
 
         passingTimeOfFlightMap.put(6.28, 1.34);
         passingTimeOfFlightMap.put(7.81, 1.51);
