@@ -266,7 +266,7 @@ public class RobotContainer {
                 .getStructArrayTopic("AutoWaypoints", Pose2d.struct).publish();
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final static Map<positions, Pose2d> waypoints = new HashMap<>();
-        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastLeftBump,LeftBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,Depot,DepotScore,DepotNear,PastLeftTrenchFarFour,BeforeTrenchLeft,LeftBumpFar,LeftBumpNear,BeforeLeftBump}
+        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastLeftBump,LeftBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,Depot,DepotScore,DepotNear,PastLeftTrenchFarFour,BeforeTrenchLeft,LeftBumpFar,LeftBumpNear,BeforeLeftBump,PastLeftTrenchDiag}
         // 1. Define Waypoints
         public void generateAutoWaypoints() {
             waypoints.put(positions.StartLeft, new Pose2d(4.0, 7.4, Rotation2d.fromDegrees(0)));
@@ -278,6 +278,8 @@ public class RobotContainer {
             waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(5.95, 7.3, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.PastLeftTrenchFarFour, new Pose2d(5.93, 7.0, Rotation2d.fromDegrees(-70)));
     
+            waypoints.put(positions.PastLeftTrenchDiag, new Pose2d(8.0, 6.7, Rotation2d.fromDegrees(90)));
+            
             waypoints.put(positions.LeftSideCenterBallOne, new Pose2d(8.1,4.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.StartRight, new Pose2d(3.5,0.6, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.PastRightTrenchLittle, new Pose2d(6,0.76, Rotation2d.fromDegrees(0))); 
@@ -349,7 +351,7 @@ public class RobotContainer {
             new SequentialCommandGroup(
                 m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().withTimeout(1),
                 m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().until(m_ShooterSubsystem.isBallDetected()).withTimeout(3)
-            ).onlyIf(()->drivetrain.getTimeSinceLastTagSeen() < 0.1),
+            ).onlyIf(()->drivetrain.getTimeSinceLastTagSeen() < 0.3),
             new SequentialCommandGroup(
                 drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null).until(()->(drivetrain.getDistanceError() < 0.05 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 1)),
                 drivetrain.SwerveControllerDrive(null, null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null)
@@ -473,8 +475,8 @@ public class RobotContainer {
                 ),
                 m_SuperStructure.shooterRequest(ShooterStates.IDLE).withTimeout(0),
                 driveTo(positions.StartLeft, 1.0), //ensure team isnt a clown
-                driveToWayPoint(positions.PastLeftTrenchLittle, 0.2, 5.3),
-                driveToIntakeWayPoint(positions.PastLeftTrenchFar, 0.2,3),
+                driveToWayPoint(positions.PastLeftTrenchFarTwo, 0.3, 5.3),
+                driveToIntakeWayPoint(positions.PastLeftTrenchDiag, 0.3,5.5),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallOne, 0.1, 2.5), //Intaked balls returning
                 driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 5.0), //increase to 5.0 if not hit wall hard
                 endIntake(),

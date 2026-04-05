@@ -541,8 +541,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public double getTimeSinceLastTagSeen() {
         if (RobotBase.isSimulation()){
             return 0;
-        } else{
+        } else if (m_EstimatePoseLL.getLastTagTimestamp() > m_EstimatePosePV.getLastTagTimestamp()){
             return Timer.getFPGATimestamp() - m_EstimatePoseLL.getLastTagTimestamp(); //seconds
+        } else {
+            return Timer.getFPGATimestamp() - m_EstimatePosePV.getLastTagTimestamp(); //seconds
         }
     }
 
