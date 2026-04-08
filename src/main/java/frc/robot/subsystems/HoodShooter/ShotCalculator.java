@@ -95,8 +95,8 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         passingShotFlywheelSpeedMap.put(6.28, 52.0);
         passingShotFlywheelSpeedMap.put(8.68, 60.0);
         passingShotFlywheelSpeedMap.put(10.52, 67.0);
-        passingShotFlywheelSpeedMap.put(13.34, 76.0);
-        passingShotFlywheelSpeedMap.put(14.0, 80.0);
+        passingShotFlywheelSpeedMap.put(13.34, 75.0);
+        passingShotFlywheelSpeedMap.put(14.0, 75.0);
 
         passingTimeOfFlightMap.put(6.28, 1.34);
         passingTimeOfFlightMap.put(7.81, 1.51);
