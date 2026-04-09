@@ -300,7 +300,7 @@ public class RobotContainer {
             waypoints.put(positions.RightSideCenterHub, new Pose2d(5.75,3.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.RightSideCenterBallTwo, new Pose2d(7,3.5, Rotation2d.fromDegrees(-90))); 
             waypoints.put(positions.PastLeftBump, new Pose2d(6,5.35, Rotation2d.fromDegrees(-40))); 
-            waypoints.put(positions.LeftBumpScore, new Pose2d(3,5.5, Rotation2d.fromDegrees(-40))); 
+            waypoints.put(positions.LeftBumpScore, new Pose2d(2.5,5.5, Rotation2d.fromDegrees(-40))); 
             waypoints.put(positions.LeftSideCenterTransition, new Pose2d(6.5,4.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.RightSideCenterTransition, new Pose2d(6.5,3.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.centerStart, new Pose2d(3.5,4,Rotation2d.fromDegrees(0)));
@@ -485,11 +485,11 @@ public class RobotContainer {
                 driveToWayPoint(positions.PastLeftTrenchFarTwo, 0.3, 5.3),
                 driveToIntakeWayPoint(positions.PastLeftTrenchDiag, 0.3,5.3),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallOne, 0.1, 2.5), //Intaked balls returning
-                driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 5.0), //increase to 5.0 if not hit wall hard
+                driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 3.5), 
                 endIntake(),
                 spinUpShooter(),
-                driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.0),
-                driveTo(positions.LeftBumpScore, 0.3), //3.5 vel
+                // driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.0),
+                driveToWayPoint(positions.LeftBumpScore, 0.3, 4.0), //3.5 vel
                 aimingAutonCommand(positions.LeftBumpScore),
                 firingAutonCommand(positions.LeftBumpScore),
                 idleShooter()
@@ -505,9 +505,7 @@ public class RobotContainer {
                 driveToIntakeWayPoint(positions.PastLeftTrenchFarThree, 0.2, 3.0),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallTwo, 0.15, 2.5),
                 driveToIntakeWayPoint(positions.LeftSideBumpTransition, 0.3, 4.0), 
-                // driveToIntakeWayPoint(positions.LeftCenterHubNear, 0.05,2.5),
-                // driveToIntakeWayPoint(positions.LeftCenterHubFar, 0.1,4.0), //may have to lower (in case slide)
-                driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 5.0), //increase to 5.0 if not hit wall hard
+                driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 4.0), //increase to 5.0 if not hit wall hard
                 endIntake(),
                 driveToWayPoint(positions.LeftBumpScore, 0.3, 5.0), //3.5 vel
                 aimingAutonCommand(positions.LeftBumpScore),
