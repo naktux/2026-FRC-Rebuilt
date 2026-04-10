@@ -489,7 +489,7 @@ public class RobotContainer {
                 endIntake(),
                 spinUpShooter(),
                 // driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.0),
-                driveToWayPoint(positions.LeftBumpScore, 0.3, 4.0), //3.5 vel
+                driveToWayPoint(positions.LeftBumpScore, 0.5, 4.0), //3.5 vel
                 aimingAutonCommand(positions.LeftBumpScore),
                 firingAutonCommand(positions.LeftBumpScore),
                 idleShooter()
