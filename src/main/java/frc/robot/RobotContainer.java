@@ -488,8 +488,8 @@ public class RobotContainer {
                 driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 3.5), 
                 endIntake(),
                 spinUpShooter(),
-                // driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.0),
-                driveToWayPoint(positions.LeftBumpScore, 0.5, 4.0), //3.5 vel
+                driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.0),
+                driveTo(positions.LeftBumpScore, 0.3), //3.5 vel
                 aimingAutonCommand(positions.LeftBumpScore),
                 firingAutonCommand(positions.LeftBumpScore),
                 idleShooter()
@@ -507,7 +507,8 @@ public class RobotContainer {
                 driveToIntakeWayPoint(positions.LeftSideBumpTransition, 0.3, 4.0), 
                 driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 4.0), //increase to 5.0 if not hit wall hard
                 endIntake(),
-                driveToWayPoint(positions.LeftBumpScore, 0.3, 5.0), //3.5 vel
+                driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.0),
+                driveTo(positions.LeftBumpScore, 0.3), //3.5 vel
                 aimingAutonCommand(positions.LeftBumpScore),
                 firingAutonCommand(positions.LeftBumpScore),
                 idleShooter()
@@ -642,7 +643,7 @@ public class RobotContainer {
             addBumpReturnCenter()
         ));
 
-        m_chooser.addOption("Right Bump", new SequentialCommandGroup(
+        m_chooser.addOption("Right Bump in out", new SequentialCommandGroup(
             getMirrorAllWaypointsCommand(),
             publishWaypoints(),
             firstSwipeBump(),
@@ -656,7 +657,22 @@ public class RobotContainer {
             addBumpReturnCenter()
         ));
 
+        m_chooser.addOption("Right Bump out in", new SequentialCommandGroup(
+            getMirrorAllWaypointsCommand(),
+            publishWaypoints(),
+            firstSwipeBump(),
+            secondSwipeBumpTrenchFar(),
+            addBumpReturnCenter()
+        ));
+
         m_chooser.addOption("Left Bump cross", new SequentialCommandGroup(
+            firstSwipeBump(),
+            secondSwipeBumpCross()
+        ));
+
+        m_chooser.addOption("Right Bump cross", new SequentialCommandGroup(
+            getMirrorAllWaypointsCommand(),
+            publishWaypoints(),
             firstSwipeBump(),
             secondSwipeBumpCross()
         ));
