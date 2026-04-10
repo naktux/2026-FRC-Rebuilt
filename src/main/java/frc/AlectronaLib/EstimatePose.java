@@ -37,11 +37,11 @@ public class EstimatePose {
     private static final InterpolatingDoubleTreeMap s_linearStdDevLUT = new InterpolatingDoubleTreeMap();
     static {
         // Distance (meters), StdDev
-        s_linearStdDevLUT.put(0.0, 0.05); 
-        s_linearStdDevLUT.put(1.5, 0.15);
-        s_linearStdDevLUT.put(3.564707530033798, 0.1);
-        s_linearStdDevLUT.put(5.0, 0.90);
-        s_linearStdDevLUT.put(7.0, 1.0);
+        s_linearStdDevLUT.put(1.0, 0.1);
+        s_linearStdDevLUT.put(2.5, 0.5);
+        s_linearStdDevLUT.put(4.0, 0.8);
+        s_linearStdDevLUT.put(5.0, 1.0);
+        s_linearStdDevLUT.put(8.0, 1.5);
     }
 
     public static record RobotState(

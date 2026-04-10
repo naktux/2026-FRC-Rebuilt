@@ -68,7 +68,7 @@ public class Constants {
         public static final double outtakeRollerRPS = -20;
 
         public static final double intakeRollerShootRPS = 5;
-        public static final double retractDelay = is11270 ? 0 : 0.65;
+        public static final double retractDelay = is11270 ? 0 : 0.4;
         public static final double unjamDelay = is11270 ? 0 : 0;
 
     }
