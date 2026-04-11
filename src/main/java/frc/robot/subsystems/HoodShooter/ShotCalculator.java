@@ -204,12 +204,14 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         double predictedTOF = currentTimeOfFlightMap.get(initialDistance);
         
         Translation2d virtualTarget = targetPose.getTranslation(); 
-        for (int i = 0; i < 5; i++) {
-            virtualTarget = targetPose.getTranslation().minus(
-                new Translation2d(totalVelX * predictedTOF, totalVelY * predictedTOF)
-            );
-            double virtualDistance = virtualTarget.getDistance(shooterPosition.getTranslation()) + Constants.shooterConstants.hubOffset;
-            predictedTOF = currentTimeOfFlightMap.get(virtualDistance);
+        if (!DriverStation.isAutonomous()){
+            for (int i = 0; i < 5; i++) {
+                virtualTarget = targetPose.getTranslation().minus(
+                    new Translation2d(totalVelX * predictedTOF, totalVelY * predictedTOF)
+                );
+                double virtualDistance = virtualTarget.getDistance(shooterPosition.getTranslation()) + Constants.shooterConstants.hubOffset;
+                predictedTOF = currentTimeOfFlightMap.get(virtualDistance);
+        }
         }
 
         double lookaheadDistance = virtualTarget.getDistance(shooterPosition.getTranslation()) + Constants.shooterConstants.hubOffset;
