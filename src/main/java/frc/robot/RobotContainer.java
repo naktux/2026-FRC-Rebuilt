@@ -314,7 +314,7 @@ public class RobotContainer {
             waypoints.put(positions.BeforeLeftBump, new Pose2d(3.8, 5.6, Rotation2d.fromDegrees(-40)));
             waypoints.put(positions.LeftCenterHubNearTwo, new Pose2d(5.85,4.81,Rotation2d.fromDegrees(90)));
             waypoints.put(positions.LeftSideCenterBallThree, new Pose2d(8.1,4.5, Rotation2d.fromDegrees(-90)));
-            waypoints.put(positions.LeftSideBumpTransition, new Pose2d(6.5,4.5, Rotation2d.fromDegrees(-15))); 
+            waypoints.put(positions.LeftSideBumpTransition, new Pose2d(6.5,4.75, Rotation2d.fromDegrees(-20))); 
             waypoints.put(positions.LeftSideCenterBallFour, new Pose2d(7,2.8, Rotation2d.fromDegrees(90)));
             
             if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
@@ -505,7 +505,7 @@ public class RobotContainer {
                 driveToIntakeWayPoint(positions.PastLeftTrenchFarThree, 0.2, 3.0),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallTwo, 0.15, 2.5),
                 driveToIntakeWayPoint(positions.LeftSideBumpTransition, 0.3, 4.0), 
-                driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 4.0), //increase to 5.0 if not hit wall hard
+                driveToIntakeWayPoint(positions.PastLeftBump, 0.05, 3.0), //increase to 5.0 if not hit wall hard
                 endIntake(),
                 driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.0),
                 driveTo(positions.LeftBumpScore, 0.3), //3.5 vel

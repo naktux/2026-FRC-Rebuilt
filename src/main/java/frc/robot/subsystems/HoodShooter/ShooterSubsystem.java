@@ -91,7 +91,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             // PID for Velocity
             flywheelConfig.Slot0.kS = 0.25; 
             flywheelConfig.Slot0.kV = 0.12; 
-            flywheelConfig.Slot0.kP = 0.65; //0.5
+            flywheelConfig.Slot0.kP = 0.5; //0.5
             flywheelConfig.Slot0.kD = 0;
             flywheelConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
 
@@ -245,6 +245,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 
             SmartDashboard.putNumber("Shooter/Shooter RPS", shooterLeftMotor.getVelocity().getValueAsDouble());
             SmartDashboard.putNumber("Shooter/Hood Angle (degrees)", hoodPivotMotor.getPosition().getValueAsDouble()*360);
+            SmartDashboard.putNumber("feeder rps", feederMotorLeft.getVelocity().getValueAsDouble());
             SmartDashboard.putString("Shooter/Shooter State", this.currentState.toString());
             SmartDashboard.putBoolean("Shooter/Ball In Shooter", isBallDetected().getAsBoolean());
             // tracer.addEpoch("SmartDashboard Updates");
@@ -314,7 +315,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         var params = ShotCalculator.getInstance().getParameters();
                         setHoodPosition(params.hoodAngle());
                         setShooterSpeeds(params.flywheelSpeed());
-                        setFeederVelocity(40);
+                        setFeederVelocity(55);
                     });
                     break;
 

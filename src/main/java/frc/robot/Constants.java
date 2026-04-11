@@ -68,7 +68,7 @@ public class Constants {
         public static final double outtakeRollerRPS = -20;
 
         public static final double intakeRollerShootRPS = 5;
-        public static final double retractDelay = 0.4;
+        public static final double retractDelay = 1; //0.4
         public static final double unjamDelay = 0;
 
     }
@@ -101,8 +101,8 @@ public class Constants {
     public class CurrentLimits {
         public static final int driveStator = 80;
         public static final int driveSupply = 40;
-        public static final int turnStator = 30;
-        public static final int turnSupply = 20;
+        public static final int turnStator = 100;
+        public static final int turnSupply = 50;
 
         public static final int climberStator = 80;
         public static final int climberSupply = 60;
