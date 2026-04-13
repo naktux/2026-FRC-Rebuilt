@@ -93,6 +93,7 @@ public class RobotContainer {
     private Translation2d modifiedRotInput = new Translation2d(0,0);
     public static final double K_FIELD_LENGTH = 16.54; 
     public static final double K_FIELD_WIDTH = 8.07;   
+    private boolean isIdleActive = false;
 
 
     public RobotContainer() {
@@ -115,12 +116,7 @@ public class RobotContainer {
     
     private void configureBindings(){
     // leds.setDefaultCommand(Commands.run(this::updateLEDState, leds));
-        BooleanSupplier isIdle = () -> 
-            Math.abs(joystick.getLeftX()) < driveConstants.deadband &&
-            Math.abs(joystick.getLeftY()) < driveConstants.deadband &&
-            Math.abs(joystick.getRightX()) < driveConstants.deadband &&
-            Math.abs(Units.radiansToDegrees(drivetrain.getRotationalError())) < 1  &&
-            !DriverStation.isAutonomous();
+        BooleanSupplier isIdle = () -> updateIdleStatus();
 
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
@@ -146,6 +142,7 @@ public class RobotContainer {
             )
             
         );
+        
         new Trigger(isIdle)
             .whileTrue(
                 new SequentialCommandGroup(
@@ -183,7 +180,7 @@ public class RobotContainer {
         // Shooting
         Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING);
 
-        joystick.rightTrigger().or(joystick.leftTrigger().and(m_ShooterSubsystem.isBallDetected()))
+        joystick.rightTrigger().or(joystick.leftTrigger().and(isIdle))
                     .whileTrue(
                         drivetrain.SwerveControllerDrive(
                         null, 
@@ -242,7 +239,25 @@ public class RobotContainer {
 
         drivetrain.registerTelemetry(logger::telemeterize);
     }
+    public boolean updateIdleStatus() {
+        double error = Math.abs(Units.radiansToDegrees(drivetrain.getRotationalError()));
+        boolean inputOutsideDeadband = Math.abs(joystick.getLeftX()) > driveConstants.deadband || 
+                                    Math.abs(joystick.getLeftY()) > driveConstants.deadband || 
+                                    Math.abs(joystick.getRightX()) > driveConstants.deadband;
 
+        if (inputOutsideDeadband || DriverStation.isAutonomous()) {
+            isIdleActive = false;
+        } else if (error < 1.0) {
+            // Engagement threshold
+            isIdleActive = true;
+        } else if (error > 3.5) {
+            // Disengagement threshold
+            isIdleActive = false;
+        }
+        // If error is between 1.0 and 3.5, isIdleActive doesn't change!
+        
+        return isIdleActive;
+    }
     private void updateLEDState() {
         LEDState desired;
         if (m_ShooterSubsystem.getState() == ShooterStates.SHOOTING ) {
