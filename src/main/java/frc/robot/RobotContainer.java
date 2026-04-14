@@ -26,6 +26,7 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.wpilibj.DataLogManager;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -102,6 +103,7 @@ public class RobotContainer {
         createAutos();
         configureBindings();
         isAimingMode = false;
+        RobotController.setBrownoutVoltage(4.0);
     }
 
     public void updateDriveInput(){
@@ -283,7 +285,7 @@ public class RobotContainer {
                 .getStructArrayTopic("AutoWaypoints", Pose2d.struct).publish();
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final static Map<positions, Pose2d> waypoints = new HashMap<>();
-        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastLeftBump,LeftBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,Depot,DepotScore,DepotNear,PastLeftTrenchFarFour,BeforeTrenchLeft,LeftBumpFar,LeftBumpNear,BeforeLeftBump,PastLeftTrenchDiag,LeftCenterHubNearTwo,LeftSideCenterBallThree,PastLeftTrenchFarFive,LeftSideBumpTransition,LeftSideCenterBallFour}
+        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastLeftBump,LeftBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,Depot,DepotScore,DepotNear,PastLeftTrenchFarFour,BeforeTrenchLeft,LeftBumpFar,LeftBumpNear,BeforeLeftBump,PastLeftTrenchDiag,LeftCenterHubNearTwo,LeftSideCenterBallThree,PastLeftTrenchFarFive,LeftSideBumpTransition,LeftSideCenterBallFour,LeftSideCenterBallFive,PastLeftTrenchFarSix,LeftSideCenterBallSix,PastLeftBumpTwo}
         // 1. Define Waypoints
         public void generateAutoWaypoints() {
             waypoints.put(positions.StartLeft, new Pose2d(4.0, 7.4, Rotation2d.fromDegrees(0)));
@@ -295,6 +297,7 @@ public class RobotContainer {
             waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(5.95, 7.3, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.PastLeftTrenchFarFour, new Pose2d(5.93, 7.0, Rotation2d.fromDegrees(-70)));
             waypoints.put(positions.PastLeftTrenchFarFive, new Pose2d(5.7, 7.3, Rotation2d.fromDegrees(180)));
+            waypoints.put(positions.PastLeftTrenchFarSix, new Pose2d(7, 7, Rotation2d.fromDegrees(120)));
             
             waypoints.put(positions.PastLeftTrenchDiag, new Pose2d(8.0, 6.7, Rotation2d.fromDegrees(90)));
             
@@ -309,12 +312,13 @@ public class RobotContainer {
             waypoints.put(positions.CenterHangFar, new Pose2d(2.5,4.035, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.CenterHangNear, new Pose2d(1.3,3.5, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.LeftTrenchScore, new Pose2d(3.25,7.3, Rotation2d.fromDegrees(120))); //this one
-            waypoints.put(positions.LeftSideCenterBallTwo, new Pose2d(7,4.5, Rotation2d.fromDegrees(90)));
+            waypoints.put(positions.LeftSideCenterBallTwo, new Pose2d(7,4.5, Rotation2d.fromDegrees(50)));
             waypoints.put(positions.LeftCenterHubFar, new Pose2d(6.1,4.5, Rotation2d.fromDegrees(-90)));
             waypoints.put(positions.LeftSideCenterTrench, new Pose2d(5.5,6, Rotation2d.fromDegrees(-90)));
             waypoints.put(positions.RightSideCenterHub, new Pose2d(5.75,3.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.RightSideCenterBallTwo, new Pose2d(7,3.5, Rotation2d.fromDegrees(-90))); 
             waypoints.put(positions.PastLeftBump, new Pose2d(6,5.35, Rotation2d.fromDegrees(-40))); 
+            waypoints.put(positions.PastLeftBumpTwo, new Pose2d(5.8,5.35, Rotation2d.fromDegrees(-90))); 
             waypoints.put(positions.LeftBumpScore, new Pose2d(2.5,5.5, Rotation2d.fromDegrees(-40))); 
             waypoints.put(positions.LeftSideCenterTransition, new Pose2d(6.5,4.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.RightSideCenterTransition, new Pose2d(6.5,3.5, Rotation2d.fromDegrees(0))); 
@@ -329,8 +333,10 @@ public class RobotContainer {
             waypoints.put(positions.BeforeLeftBump, new Pose2d(3.8, 5.6, Rotation2d.fromDegrees(-40)));
             waypoints.put(positions.LeftCenterHubNearTwo, new Pose2d(5.85,4.81,Rotation2d.fromDegrees(90)));
             waypoints.put(positions.LeftSideCenterBallThree, new Pose2d(8.1,4.5, Rotation2d.fromDegrees(-90)));
-            waypoints.put(positions.LeftSideBumpTransition, new Pose2d(6.5,4.75, Rotation2d.fromDegrees(-20))); 
+            waypoints.put(positions.LeftSideBumpTransition, new Pose2d(6.3,4.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.LeftSideCenterBallFour, new Pose2d(7,2.8, Rotation2d.fromDegrees(90)));
+            waypoints.put(positions.LeftSideCenterBallFive, new Pose2d(7.7,5.4, Rotation2d.fromDegrees(100)));
+            waypoints.put(positions.LeftSideCenterBallSix, new Pose2d(7.6,4.9, Rotation2d.fromDegrees(45)));
             
             if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
                 waypoints.replaceAll((pos, pose) -> FlippingUtil.flipFieldPose(pose));
@@ -517,10 +523,11 @@ public class RobotContainer {
                 //second Swipe
                 driveTo(positions.BeforeTrenchLeft, 0.1),
                 driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(180), 4.0),
-                driveToIntakeWayPoint(positions.PastLeftTrenchFarThree, 0.2, 3.0),
-                driveToIntakeWayPoint(positions.LeftSideCenterBallTwo, 0.15, 2.5),
-                driveToIntakeWayPoint(positions.LeftSideBumpTransition, 0.3, 4.0), 
-                driveToIntakeWayPoint(positions.PastLeftBump, 0.05, 3.0), //increase to 5.0 if not hit wall hard
+                driveToIntakeWayPoint(positions.PastLeftTrenchFarSix, 0.2, 3.0),
+                driveToIntakeWayPoint(positions.LeftSideCenterBallFive, 0.2, 3.5),
+                driveToIntakeWayPoint(positions.LeftSideCenterBallSix, 0.2, 3.5),
+                driveToIntakeWayPoint(positions.LeftSideBumpTransition, 0.3, 3.5), 
+                driveToIntakeWayPoint(positions.PastLeftBumpTwo, 0.05, 3.0), //increase to 5.0 if not hit wall hard
                 endIntake(),
                 driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.0),
                 driveTo(positions.LeftBumpScore, 0.3), //3.5 vel
