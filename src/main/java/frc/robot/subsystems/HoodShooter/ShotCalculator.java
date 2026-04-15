@@ -61,7 +61,7 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         shotFlywheelSpeedMap.put(3.0, 45.0);
         shotFlywheelSpeedMap.put(3.5, 47.0);
         shotFlywheelSpeedMap.put(4.0, 50.0);
-        shotFlywheelSpeedMap.put(4.5, 52.0);
+        shotFlywheelSpeedMap.put(4.5, 53.0);
         shotFlywheelSpeedMap.put(5.0, 54.0);
         shotFlywheelSpeedMap.put(5.5, 55.0);
         shotFlywheelSpeedMap.put(6.0, 57.0);
@@ -86,7 +86,8 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         passingShotHoodAngleMap.put(5.4, Rotation2d.fromDegrees(30.0));
         passingShotHoodAngleMap.put(6.28, Rotation2d.fromDegrees(33.0)); 
         passingShotHoodAngleMap.put(8.68, Rotation2d.fromDegrees(33.0)); 
-        passingShotHoodAngleMap.put(10.52, Rotation2d.fromDegrees(33.0)); 
+        passingShotHoodAngleMap.put(10.52, Rotation2d.fromDegrees(33.0));
+        passingShotHoodAngleMap.put(11.5, Rotation2d.fromDegrees(33.0)); 
         passingShotHoodAngleMap.put(13.34, Rotation2d.fromDegrees(33.0)); 
         passingShotHoodAngleMap.put(14.0, Rotation2d.fromDegrees(33.0)); 
 
@@ -95,8 +96,9 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         passingShotFlywheelSpeedMap.put(6.28, 52.0);
         passingShotFlywheelSpeedMap.put(8.68, 60.0);
         passingShotFlywheelSpeedMap.put(10.52, 67.0);
-        passingShotFlywheelSpeedMap.put(13.34, 75.0);
-        passingShotFlywheelSpeedMap.put(14.0, 75.0);
+        passingShotFlywheelSpeedMap.put(11.5, 80.0);
+        passingShotFlywheelSpeedMap.put(13.34, 85.0);
+        passingShotFlywheelSpeedMap.put(14.0, 85.0);
 
         passingTimeOfFlightMap.put(6.28, 1.34);
         passingTimeOfFlightMap.put(7.81, 1.51);
@@ -171,8 +173,8 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 
         if (isPastTrench && DriverStation.isTeleop()) {
             targetPose = isRed ? 
-            (isLeftRight ? new Pose2d(1, 1, new Rotation2d()) : new Pose2d(1, 7, new Rotation2d())) : 
-            (isLeftRight ? new Pose2d(1, 7, new Rotation2d()) : new Pose2d(1, 1, new Rotation2d()));            
+            (isLeftRight ? new Pose2d(1, 1.5, new Rotation2d()) : new Pose2d(1, 6.5, new Rotation2d())) : 
+            (isLeftRight ? new Pose2d(1, 6.5, new Rotation2d()) : new Pose2d(1, 1.5, new Rotation2d()));            
             if (isRed) targetPose = FlippingUtil.flipFieldPose(targetPose);
             currentShotHoodAngleMap = passingShotHoodAngleMap;
             currentShotFlywheelSpeedMap = passingShotFlywheelSpeedMap;

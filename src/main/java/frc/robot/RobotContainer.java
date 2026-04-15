@@ -297,7 +297,7 @@ public class RobotContainer {
             waypoints.put(positions.PastLeftTrenchFarTwo, new Pose2d(5.95, 7.3, Rotation2d.fromDegrees(0)));
             waypoints.put(positions.PastLeftTrenchFarFour, new Pose2d(5.93, 7.0, Rotation2d.fromDegrees(-70)));
             waypoints.put(positions.PastLeftTrenchFarFive, new Pose2d(5.7, 7.3, Rotation2d.fromDegrees(180)));
-            waypoints.put(positions.PastLeftTrenchFarSix, new Pose2d(7, 7, Rotation2d.fromDegrees(120)));
+            waypoints.put(positions.PastLeftTrenchFarSix, new Pose2d(6.8, 7, Rotation2d.fromDegrees(120)));
             
             waypoints.put(positions.PastLeftTrenchDiag, new Pose2d(8.0, 6.7, Rotation2d.fromDegrees(90)));
             
@@ -318,8 +318,8 @@ public class RobotContainer {
             waypoints.put(positions.RightSideCenterHub, new Pose2d(5.75,3.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.RightSideCenterBallTwo, new Pose2d(7,3.5, Rotation2d.fromDegrees(-90))); 
             waypoints.put(positions.PastLeftBump, new Pose2d(6,5.35, Rotation2d.fromDegrees(-40))); 
-            waypoints.put(positions.PastLeftBumpTwo, new Pose2d(5.8,5.35, Rotation2d.fromDegrees(-90))); 
-            waypoints.put(positions.LeftBumpScore, new Pose2d(2.5,5.5, Rotation2d.fromDegrees(-40))); 
+            waypoints.put(positions.PastLeftBumpTwo, new Pose2d(5.9,5.35, Rotation2d.fromDegrees(-90))); 
+            waypoints.put(positions.LeftBumpScore, new Pose2d(2.5,5.5, Rotation2d.fromDegrees(-42))); 
             waypoints.put(positions.LeftSideCenterTransition, new Pose2d(6.5,4.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.RightSideCenterTransition, new Pose2d(6.5,3.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.centerStart, new Pose2d(3.5,4,Rotation2d.fromDegrees(0)));
@@ -378,7 +378,7 @@ public class RobotContainer {
         return new ParallelDeadlineGroup(
             new SequentialCommandGroup(
                 m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().withTimeout(1),
-                m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().until(m_ShooterSubsystem.isBallDetected()).withTimeout(3)
+                m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().until(m_ShooterSubsystem.isBallDetected()).withTimeout(2)
             ).onlyIf(()->drivetrain.getTimeSinceLastTagSeen() < 0.3),
             new SequentialCommandGroup(
                 drivetrain.SwerveControllerDrive(()->waypoints.get(pos), null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null).until(()->(drivetrain.getDistanceError() < 0.05 && Units.radiansToDegrees(drivetrain.getRotationalError()) < 1)),
@@ -522,7 +522,7 @@ public class RobotContainer {
             new SequentialCommandGroup(
                 //second Swipe
                 driveTo(positions.BeforeTrenchLeft, 0.1),
-                driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(180), 4.0),
+                driveToIntakeWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(180), 4.0),
                 driveToIntakeWayPoint(positions.PastLeftTrenchFarSix, 0.2, 3.0),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallFive, 0.2, 3.5),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallSix, 0.2, 3.5),
@@ -597,7 +597,7 @@ public class RobotContainer {
                 driveTo(positions.BeforeTrenchLeft, 0.1),
                 driveToWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(180), 4.0),
                 driveToIntakeWayPoint(positions.PastLeftTrenchFar, 0.2, 5.0),
-                driveToIntakeWayPoint(positions.LeftSideCenterBallOne, 0.15, 3.5),
+                driveToIntake(positions.LeftSideCenterBallOne, 0.1),
                 endIntake()
             );
     }
@@ -704,14 +704,12 @@ public class RobotContainer {
             drivetrain.runOnce(()-> drivetrain.resetPose(waypoints.get(positions.centerStart))),
             m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
             ),            
+        m_SuperStructure.shooterRequest(ShooterStates.IDLE).withTimeout(0),
+        spinUpShooter(),
         driveTo(positions.CenterHangFar, 0.05),
-        new ParallelCommandGroup(
-            m_SuperStructure.autonShooterRequest(ShooterStates.AIMING).repeatedly().withTimeout(2),
-            drivetrain.SwerveControllerDrive(null, null, null, ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), null).withTimeout(2)
-
-        ),
-            m_SuperStructure.autonFireCommand(ShooterStates.SHOOTING, HopperStates.FEED).repeatedly().withTimeout(5),
-            idleShooter()
+        aimingAutonCommand(positions.CenterHangFar),
+        firingAutonCommand(positions.CenterHangFar),
+        idleShooter()
         ));
 
         m_chooser.addOption("Test Auto", new SequentialCommandGroup(

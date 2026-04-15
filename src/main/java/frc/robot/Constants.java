@@ -58,13 +58,13 @@ public class Constants {
     public class intakeConstants{
         public static final double homeAngle = 120;
         public static final double deployedAngle = -6;
-        public static final double travelAngle = 10;
+        public static final double travelAngle = 7;
         public static final double shootingAngle = 60;
         public static final double startingPosAngle = 120; 
         public static final double agitateTimer = 1.5;
         public static final double CANCoderMagnetOffset = is11270 ? (0.006591796875):(0.03056);
-        public static final double intakeRollerRPS = 45; //40
-        public static final double autoIntakeRollerRPS = 45; //40
+        public static final double intakeRollerRPS = 65; 
+        public static final double autoIntakeRollerRPS = 55; 
         public static final double outtakeRollerRPS = -20;
 
         public static final double intakeRollerShootRPS = 5;
