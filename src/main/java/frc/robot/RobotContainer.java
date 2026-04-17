@@ -118,7 +118,12 @@ public class RobotContainer {
     
     private void configureBindings(){
     // leds.setDefaultCommand(Commands.run(this::updateLEDState, leds));
-        BooleanSupplier isIdle = () -> updateIdleStatus();
+        BooleanSupplier isIdle = () -> 
+            Math.abs(joystick.getLeftX()) < driveConstants.deadband &&
+            Math.abs(joystick.getLeftY()) < driveConstants.deadband &&
+            Math.abs(joystick.getRightX()) < driveConstants.deadband &&
+            Math.abs(Units.radiansToDegrees(drivetrain.getRotationalError())) < 1  &&
+            !DriverStation.isAutonomous();
 
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
@@ -182,7 +187,7 @@ public class RobotContainer {
         // Shooting
         Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING);
 
-        joystick.rightTrigger().or(joystick.leftTrigger().and(isIdle))
+        joystick.rightTrigger().or(joystick.leftTrigger())
                     .whileTrue(
                         drivetrain.SwerveControllerDrive(
                         null, 
@@ -241,25 +246,7 @@ public class RobotContainer {
 
         drivetrain.registerTelemetry(logger::telemeterize);
     }
-    public boolean updateIdleStatus() {
-        double error = Math.abs(Units.radiansToDegrees(drivetrain.getRotationalError()));
-        boolean inputOutsideDeadband = Math.abs(joystick.getLeftX()) > driveConstants.deadband || 
-                                    Math.abs(joystick.getLeftY()) > driveConstants.deadband || 
-                                    Math.abs(joystick.getRightX()) > driveConstants.deadband;
-
-        if (inputOutsideDeadband || DriverStation.isAutonomous()) {
-            isIdleActive = false;
-        } else if (error < 1.0) {
-            // Engagement threshold
-            isIdleActive = true;
-        } else if (error > 3.5) {
-            // Disengagement threshold
-            isIdleActive = false;
-        }
-        // If error is between 1.0 and 3.5, isIdleActive doesn't change!
-        
-        return isIdleActive;
-    }
+   
     private void updateLEDState() {
         LEDState desired;
         if (m_ShooterSubsystem.getState() == ShooterStates.SHOOTING ) {
