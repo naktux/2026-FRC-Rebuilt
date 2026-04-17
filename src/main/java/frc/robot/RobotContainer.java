@@ -285,7 +285,7 @@ public class RobotContainer {
                 .getStructArrayTopic("AutoWaypoints", Pose2d.struct).publish();
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final static Map<positions, Pose2d> waypoints = new HashMap<>();
-        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastLeftBump,LeftBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,Depot,DepotScore,DepotNear,PastLeftTrenchFarFour,BeforeTrenchLeft,LeftBumpFar,LeftBumpNear,BeforeLeftBump,PastLeftTrenchDiag,LeftCenterHubNearTwo,LeftSideCenterBallThree,PastLeftTrenchFarFive,LeftSideBumpTransition,LeftSideCenterBallFour,LeftSideCenterBallFive,PastLeftTrenchFarSix,LeftSideCenterBallSix,PastLeftBumpTwo}
+        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastLeftBump,LeftBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,DepotRight,DepotLeft,DepotScore,DepotNear,DepotIntake,PastLeftTrenchFarFour,BeforeTrenchLeft,LeftBumpFar,LeftBumpNear,BeforeLeftBump,PastLeftTrenchDiag,LeftCenterHubNearTwo,LeftSideCenterBallThree,PastLeftTrenchFarFive,LeftSideBumpTransition,LeftSideCenterBallFour,LeftSideCenterBallFive,PastLeftTrenchFarSix,LeftSideCenterBallSix,PastLeftBumpTwo}
         // 1. Define Waypoints
         public void generateAutoWaypoints() {
             waypoints.put(positions.StartLeft, new Pose2d(4.0, 7.4, Rotation2d.fromDegrees(0)));
@@ -324,9 +324,11 @@ public class RobotContainer {
             waypoints.put(positions.RightSideCenterTransition, new Pose2d(6.5,3.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.centerStart, new Pose2d(3.5,4,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.LeftCenterHubNear, new Pose2d(5.85,4.5,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.Depot, new Pose2d(0.6,5.96,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.DepotScore, new Pose2d(1.6,5.96,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.DepotNear, new Pose2d(1.3,5.96,Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.DepotRight, new Pose2d(0.6,5.3,Rotation2d.fromDegrees(180)));
+            waypoints.put(positions.DepotLeft, new Pose2d(0.6,6.3,Rotation2d.fromDegrees(180)));
+            waypoints.put(positions.DepotScore, new Pose2d(1.6,5.96,Rotation2d.fromDegrees(-30)));
+            waypoints.put(positions.DepotNear, new Pose2d(1.3,7.0,Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.DepotIntake, new Pose2d(0.6,7.5,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.BeforeTrenchLeft, new Pose2d(3.2, 7.4, Rotation2d.fromDegrees(180)));
             waypoints.put(positions.LeftBumpFar, new Pose2d(7.5, 5.5, Rotation2d.fromDegrees(-60)));
             waypoints.put(positions.LeftBumpNear, new Pose2d(6, 5.6, Rotation2d.fromDegrees(-20)));
@@ -606,8 +608,10 @@ public class RobotContainer {
         return
             new SequentialCommandGroup(
                 // drive to depot
-                driveToWayPoint(positions.DepotNear, 0.05, 5.0), //may destroy intake if waypoint too far
-                driveToIntakeWayPoint(positions.Depot, 0.05, 3.5), 
+                driveToWayPoint(positions.DepotRight, 0.05, 5.0), //may destroy intake if waypoint too far
+                driveToWayPoint(positions.DepotLeft, 0.05, 3.5), 
+                driveToWayPoint(positions.DepotNear, 0.05, 3.5), 
+                driveToIntakeWayPoint(positions.DepotIntake, 0.05, 2.5),
                 aimingAutonCommand(positions.DepotScore), // will the bot reach point
                 firingAutonCommand(positions.DepotScore),
                 idleShooter()
@@ -655,23 +659,22 @@ public class RobotContainer {
         ));
 
         m_chooser.addOption("Left Depot", new SequentialCommandGroup(
-            leftSideDoubleSwipe(),
             addDepot()
         ));
 
-        m_chooser.addOption("Left Bump in out", new SequentialCommandGroup(
-            firstSwipeBump(),
-            secondSwipeBumpHub(),
-            addBumpReturnCenter()
-        ));
+        // m_chooser.addOption("Left Bump in out", new SequentialCommandGroup(
+        //     firstSwipeBump(),
+        //     secondSwipeBumpHub(),
+        //     addBumpReturnCenter()
+        // ));
 
-        m_chooser.addOption("Right Bump in out", new SequentialCommandGroup(
-            getMirrorAllWaypointsCommand(),
-            publishWaypoints(),
-            firstSwipeBump(),
-            secondSwipeBumpHub(),
-            addBumpReturnCenter()
-        ));
+        // m_chooser.addOption("Right Bump in out", new SequentialCommandGroup(
+        //     getMirrorAllWaypointsCommand(),
+        //     publishWaypoints(),
+        //     firstSwipeBump(),
+        //     secondSwipeBumpHub(),
+        //     addBumpReturnCenter()
+        // ));
 
         m_chooser.addOption("Left Bump out in", new SequentialCommandGroup(
             firstSwipeBump(),
@@ -709,23 +712,24 @@ public class RobotContainer {
         driveTo(positions.CenterHangFar, 0.05),
         aimingAutonCommand(positions.CenterHangFar),
         firingAutonCommand(positions.CenterHangFar),
-        idleShooter()
+        idleShooter(),
+        addDepot()
         ));
 
-        m_chooser.addOption("Test Auto", new SequentialCommandGroup(
-            new ParallelDeadlineGroup(
-                drivetrain.runOnce(()-> drivetrain.resetTranslation(waypoints.get(positions.StartLeft).getTranslation())), //seed starting pos
-                m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
-            ),
-            driveTo(positions.StartLeft, 1.0),
-            driveToWayPoint(positions.PastLeftTrenchLittle, 0.5,4.0),
-            driveToWayPoint(positions.PastLeftTrenchFar, 0.2,5.0),
-            driveTo(positions.LeftSideCenterBallOne, 0.05)
-        ));
+        // m_chooser.addOption("Test Auto", new SequentialCommandGroup(
+        //     new ParallelDeadlineGroup(
+        //         drivetrain.runOnce(()-> drivetrain.resetTranslation(waypoints.get(positions.StartLeft).getTranslation())), //seed starting pos
+        //         m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
+        //     ),
+        //     driveTo(positions.StartLeft, 1.0),
+        //     driveToWayPoint(positions.PastLeftTrenchLittle, 0.5,4.0),
+        //     driveToWayPoint(positions.PastLeftTrenchFar, 0.2,5.0),
+        //     driveTo(positions.LeftSideCenterBallOne, 0.05)
+        // ));
 
-        m_chooser.addOption("Test Right Auto", new SequentialCommandGroup(
-            driveTo(positions.StartRight, 0.5)
-        ));
+        // m_chooser.addOption("Test Right Auto", new SequentialCommandGroup(
+        //     driveTo(positions.StartRight, 0.5)
+        // ));
 
         SmartDashboard.putData(m_chooser);
     }
