@@ -84,7 +84,10 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             /* --- Flywheel Configuration (Left, Center, Right, Backspin) --- */
             var flywheelConfig = new TalonFXConfiguration();
             flywheelConfig.CurrentLimits.StatorCurrentLimit = Constants.CurrentLimits.flywheelStator;
-            flywheelConfig.CurrentLimits.SupplyCurrentLimit = Constants.CurrentLimits.flywheelSupply;
+            flywheelConfig.CurrentLimits.SupplyCurrentLimit = Constants.CurrentLimits.flywheelSupplyUpper;
+            flywheelConfig.CurrentLimits.SupplyCurrentLowerLimit = Constants.CurrentLimits.flywheelSupplyLower;
+            flywheelConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
+            flywheelConfig.CurrentLimits.SupplyCurrentLowerTime = 2.0;
             flywheelConfig.Voltage.PeakReverseVoltage = 0;
             flywheelConfig.Feedback.SensorToMechanismRatio = (36/30);
             

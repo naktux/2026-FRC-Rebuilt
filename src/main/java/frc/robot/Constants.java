@@ -108,7 +108,7 @@ public class Constants {
         public static final int climberSupply = 60;
 
         public static final int HopperStator = 90;
-        public static final int HopperSupply = 60;
+        public static final int HopperSupply = 40;
 
         public static final int pivotStator = 40;
         public static final int pivotSupply = 20;
@@ -116,7 +116,8 @@ public class Constants {
         public static final int intakeSupply = 60;
 
         public static final int flywheelStator = 60;
-        public static final int flywheelSupply = 40;
+        public static final int flywheelSupplyUpper = 50;
+        public static final int flywheelSupplyLower = 30;
         public static final int hoodStator = 50;
         public static final int hoodSupply = 40;
         public static final int feedStator = 70;

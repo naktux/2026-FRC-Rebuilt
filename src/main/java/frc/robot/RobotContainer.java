@@ -103,7 +103,7 @@ public class RobotContainer {
         createAutos();
         configureBindings();
         isAimingMode = false;
-        RobotController.setBrownoutVoltage(4.0);
+        RobotController.setBrownoutVoltage(6.0);
     }
 
     public void updateDriveInput(){
@@ -494,7 +494,7 @@ public class RobotContainer {
                 m_SuperStructure.shooterRequest(ShooterStates.IDLE).withTimeout(0),
                 driveTo(positions.StartLeft, 1.0), //ensure team isnt a clown
                 driveToWayPoint(positions.PastLeftTrenchFarTwo, 0.3, 5.3),
-                driveToIntakeWayPoint(positions.PastLeftTrenchDiag, 0.3,5.3),
+                driveToIntakeWayPoint(positions.PastLeftTrenchDiag, 0.3,4.5),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallOne, 0.1, 2.5), //Intaked balls returning
                 driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 3.5), 
                 endIntake(),
