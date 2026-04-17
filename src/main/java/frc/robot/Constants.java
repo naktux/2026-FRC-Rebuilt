@@ -74,7 +74,7 @@ public class Constants {
     }
 
     public class shooterConstants{
-        public static final double idleRPS = 25;
+        public static final double idleRPS = 15;
         public static final double spinUpRPS = 45;
         public static final double spinUpTime = 0.5;
         public static final double idleHoodAngle = 2.0;
@@ -99,10 +99,10 @@ public class Constants {
     }
 
     public class CurrentLimits {
-        public static final int driveStator = 80;
-        public static final int driveSupply = 40;
+        public static final int driveStator = 70;
+        public static final int driveSupply = 35;
         public static final int turnStator = 100;
-        public static final int turnSupply = 50;
+        public static final int turnSupply = 40;
 
         public static final int climberStator = 80;
         public static final int climberSupply = 60;

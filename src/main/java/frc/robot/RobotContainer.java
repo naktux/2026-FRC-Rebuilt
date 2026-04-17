@@ -305,7 +305,7 @@ public class RobotContainer {
             waypoints.put(positions.RightSideCenterHub, new Pose2d(5.75,3.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.RightSideCenterBallTwo, new Pose2d(7,3.5, Rotation2d.fromDegrees(-90))); 
             waypoints.put(positions.PastLeftBump, new Pose2d(6,5.35, Rotation2d.fromDegrees(-40))); 
-            waypoints.put(positions.PastLeftBumpTwo, new Pose2d(5.9,5.35, Rotation2d.fromDegrees(-90))); 
+            waypoints.put(positions.PastLeftBumpTwo, new Pose2d(6.6,5.35, Rotation2d.fromDegrees(-90))); 
             waypoints.put(positions.LeftBumpScore, new Pose2d(2.5,5.5, Rotation2d.fromDegrees(-42))); 
             waypoints.put(positions.LeftSideCenterTransition, new Pose2d(6.5,4.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.RightSideCenterTransition, new Pose2d(6.5,3.5, Rotation2d.fromDegrees(0))); 
@@ -520,7 +520,7 @@ public class RobotContainer {
                 driveToIntakeWayPoint(positions.LeftSideBumpTransition, 0.3, 3.5), 
                 driveToIntakeWayPoint(positions.PastLeftBumpTwo, 0.05, 3.0), //increase to 5.0 if not hit wall hard
                 endIntake(),
-                driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.0),
+                driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.3),
                 driveTo(positions.LeftBumpScore, 0.3), //3.5 vel
                 aimingAutonCommand(positions.LeftBumpScore),
                 firingAutonCommand(positions.LeftBumpScore),
