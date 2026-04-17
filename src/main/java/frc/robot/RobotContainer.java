@@ -103,7 +103,7 @@ public class RobotContainer {
         createAutos();
         configureBindings();
         isAimingMode = false;
-        RobotController.setBrownoutVoltage(4.0);
+        RobotController.setBrownoutVoltage(6.0);
     }
 
     public void updateDriveInput(){
@@ -118,7 +118,12 @@ public class RobotContainer {
     
     private void configureBindings(){
     // leds.setDefaultCommand(Commands.run(this::updateLEDState, leds));
-        BooleanSupplier isIdle = () -> updateIdleStatus();
+        BooleanSupplier isIdle = () -> 
+            Math.abs(joystick.getLeftX()) < driveConstants.deadband &&
+            Math.abs(joystick.getLeftY()) < driveConstants.deadband &&
+            Math.abs(joystick.getRightX()) < driveConstants.deadband &&
+            Math.abs(Units.radiansToDegrees(drivetrain.getRotationalError())) < 1  &&
+            !DriverStation.isAutonomous();
 
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
@@ -182,7 +187,7 @@ public class RobotContainer {
         // Shooting
         Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING);
 
-        joystick.rightTrigger().or(joystick.leftTrigger().and(isIdle))
+        joystick.rightTrigger().or(joystick.leftTrigger())
                     .whileTrue(
                         drivetrain.SwerveControllerDrive(
                         null, 
@@ -241,25 +246,7 @@ public class RobotContainer {
 
         drivetrain.registerTelemetry(logger::telemeterize);
     }
-    public boolean updateIdleStatus() {
-        double error = Math.abs(Units.radiansToDegrees(drivetrain.getRotationalError()));
-        boolean inputOutsideDeadband = Math.abs(joystick.getLeftX()) > driveConstants.deadband || 
-                                    Math.abs(joystick.getLeftY()) > driveConstants.deadband || 
-                                    Math.abs(joystick.getRightX()) > driveConstants.deadband;
-
-        if (inputOutsideDeadband || DriverStation.isAutonomous()) {
-            isIdleActive = false;
-        } else if (error < 1.0) {
-            // Engagement threshold
-            isIdleActive = true;
-        } else if (error > 3.5) {
-            // Disengagement threshold
-            isIdleActive = false;
-        }
-        // If error is between 1.0 and 3.5, isIdleActive doesn't change!
-        
-        return isIdleActive;
-    }
+   
     private void updateLEDState() {
         LEDState desired;
         if (m_ShooterSubsystem.getState() == ShooterStates.SHOOTING ) {
@@ -285,7 +272,7 @@ public class RobotContainer {
                 .getStructArrayTopic("AutoWaypoints", Pose2d.struct).publish();
     private final SendableChooser<Command> m_chooser = new SendableChooser<>();
     private final static Map<positions, Pose2d> waypoints = new HashMap<>();
-        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastLeftBump,LeftBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,Depot,DepotScore,DepotNear,PastLeftTrenchFarFour,BeforeTrenchLeft,LeftBumpFar,LeftBumpNear,BeforeLeftBump,PastLeftTrenchDiag,LeftCenterHubNearTwo,LeftSideCenterBallThree,PastLeftTrenchFarFive,LeftSideBumpTransition,LeftSideCenterBallFour,LeftSideCenterBallFive,PastLeftTrenchFarSix,LeftSideCenterBallSix,PastLeftBumpTwo}
+        public enum positions {StartLeft, ScoreTopLeft, PastLeftTrenchLittle, PastLeftTrenchFar, LeftSideCenterBallOne, StartRight, PastRightTrenchLittle, PastRightTrenchFar, RightSideCenterBallOne, RightScore, Outpost, StartCenter, CenterHangFar, CenterHangNear,LeftTrenchScore,LeftSideCenterBallTwo,LeftCenterHubFar,LeftSideCenterTrench,RightSideCenterHub,RightSideCenterBallTwo,PastLeftBump,LeftBumpScore, LeftSideCenterTransition,RightSideCenterTransition,PastLeftTrenchFarTwo,PastLeftTrenchFarThree,centerStart,LeftCenterHubNear,DepotRight,DepotLeft,DepotScore,DepotNear,DepotIntake,PastLeftTrenchFarFour,BeforeTrenchLeft,LeftBumpFar,LeftBumpNear,BeforeLeftBump,PastLeftTrenchDiag,LeftCenterHubNearTwo,LeftSideCenterBallThree,PastLeftTrenchFarFive,LeftSideBumpTransition,LeftSideCenterBallFour,LeftSideCenterBallFive,PastLeftTrenchFarSix,LeftSideCenterBallSix,PastLeftBumpTwo,LeftSideCenterBallSeven}
         // 1. Define Waypoints
         public void generateAutoWaypoints() {
             waypoints.put(positions.StartLeft, new Pose2d(4.0, 7.4, Rotation2d.fromDegrees(0)));
@@ -318,15 +305,17 @@ public class RobotContainer {
             waypoints.put(positions.RightSideCenterHub, new Pose2d(5.75,3.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.RightSideCenterBallTwo, new Pose2d(7,3.5, Rotation2d.fromDegrees(-90))); 
             waypoints.put(positions.PastLeftBump, new Pose2d(6,5.35, Rotation2d.fromDegrees(-40))); 
-            waypoints.put(positions.PastLeftBumpTwo, new Pose2d(5.9,5.35, Rotation2d.fromDegrees(-90))); 
+            waypoints.put(positions.PastLeftBumpTwo, new Pose2d(6.6,5.35, Rotation2d.fromDegrees(-90))); 
             waypoints.put(positions.LeftBumpScore, new Pose2d(2.5,5.5, Rotation2d.fromDegrees(-42))); 
             waypoints.put(positions.LeftSideCenterTransition, new Pose2d(6.5,4.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.RightSideCenterTransition, new Pose2d(6.5,3.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.centerStart, new Pose2d(3.5,4,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.LeftCenterHubNear, new Pose2d(5.85,4.5,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.Depot, new Pose2d(0.6,5.96,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.DepotScore, new Pose2d(1.6,5.96,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.DepotNear, new Pose2d(1.3,5.96,Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.DepotRight, new Pose2d(0.6,5.3,Rotation2d.fromDegrees(180)));
+            waypoints.put(positions.DepotLeft, new Pose2d(0.6,6.3,Rotation2d.fromDegrees(180)));
+            waypoints.put(positions.DepotScore, new Pose2d(1.6,5.96,Rotation2d.fromDegrees(-30)));
+            waypoints.put(positions.DepotNear, new Pose2d(1.3,7.0,Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.DepotIntake, new Pose2d(0.6,7.5,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.BeforeTrenchLeft, new Pose2d(3.2, 7.4, Rotation2d.fromDegrees(180)));
             waypoints.put(positions.LeftBumpFar, new Pose2d(7.5, 5.5, Rotation2d.fromDegrees(-60)));
             waypoints.put(positions.LeftBumpNear, new Pose2d(6, 5.6, Rotation2d.fromDegrees(-20)));
@@ -337,6 +326,7 @@ public class RobotContainer {
             waypoints.put(positions.LeftSideCenterBallFour, new Pose2d(7,2.8, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.LeftSideCenterBallFive, new Pose2d(7.7,5.4, Rotation2d.fromDegrees(100)));
             waypoints.put(positions.LeftSideCenterBallSix, new Pose2d(7.6,4.9, Rotation2d.fromDegrees(45)));
+            waypoints.put(positions.LeftSideCenterBallSeven, new Pose2d(7.6,5.3, Rotation2d.fromDegrees(110)));
             
             if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
                 waypoints.replaceAll((pos, pose) -> FlippingUtil.flipFieldPose(pose));
@@ -524,12 +514,13 @@ public class RobotContainer {
                 driveTo(positions.BeforeTrenchLeft, 0.1),
                 driveToIntakeWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(180), 4.0),
                 driveToIntakeWayPoint(positions.PastLeftTrenchFarSix, 0.2, 3.0),
-                driveToIntakeWayPoint(positions.LeftSideCenterBallFive, 0.2, 3.5),
+                // driveToIntakeWayPoint(positions.LeftSideCenterBallFive, 0.2, 3.5),
+                driveToIntakeWayPoint(positions.LeftSideCenterBallSeven, 0.2, 3.5),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallSix, 0.2, 3.5),
                 driveToIntakeWayPoint(positions.LeftSideBumpTransition, 0.3, 3.5), 
                 driveToIntakeWayPoint(positions.PastLeftBumpTwo, 0.05, 3.0), //increase to 5.0 if not hit wall hard
                 endIntake(),
-                driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.0),
+                driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.3),
                 driveTo(positions.LeftBumpScore, 0.3), //3.5 vel
                 aimingAutonCommand(positions.LeftBumpScore),
                 firingAutonCommand(positions.LeftBumpScore),
@@ -606,8 +597,10 @@ public class RobotContainer {
         return
             new SequentialCommandGroup(
                 // drive to depot
-                driveToWayPoint(positions.DepotNear, 0.05, 5.0), //may destroy intake if waypoint too far
-                driveToIntakeWayPoint(positions.Depot, 0.05, 3.5), 
+                driveToWayPoint(positions.DepotRight, 0.05, 5.0), //may destroy intake if waypoint too far
+                driveToWayPoint(positions.DepotLeft, 0.05, 3.5), 
+                driveToWayPoint(positions.DepotNear, 0.05, 3.5), 
+                driveToIntakeWayPoint(positions.DepotIntake, 0.05, 2.5),
                 aimingAutonCommand(positions.DepotScore), // will the bot reach point
                 firingAutonCommand(positions.DepotScore),
                 idleShooter()
@@ -655,7 +648,6 @@ public class RobotContainer {
         ));
 
         m_chooser.addOption("Left Depot", new SequentialCommandGroup(
-            leftSideDoubleSwipe(),
             addDepot()
         ));
 
@@ -709,23 +701,24 @@ public class RobotContainer {
         driveTo(positions.CenterHangFar, 0.05),
         aimingAutonCommand(positions.CenterHangFar),
         firingAutonCommand(positions.CenterHangFar),
-        idleShooter()
+        idleShooter(),
+        addDepot()
         ));
 
-        m_chooser.addOption("Test Auto", new SequentialCommandGroup(
-            new ParallelDeadlineGroup(
-                drivetrain.runOnce(()-> drivetrain.resetTranslation(waypoints.get(positions.StartLeft).getTranslation())), //seed starting pos
-                m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
-            ),
-            driveTo(positions.StartLeft, 1.0),
-            driveToWayPoint(positions.PastLeftTrenchLittle, 0.5,4.0),
-            driveToWayPoint(positions.PastLeftTrenchFar, 0.2,5.0),
-            driveTo(positions.LeftSideCenterBallOne, 0.05)
-        ));
+        // m_chooser.addOption("Test Auto", new SequentialCommandGroup(
+        //     new ParallelDeadlineGroup(
+        //         drivetrain.runOnce(()-> drivetrain.resetTranslation(waypoints.get(positions.StartLeft).getTranslation())), //seed starting pos
+        //         m_SuperStructure.intakeRequest(IntakeStates.INTAKE_TRAVEL)
+        //     ),
+        //     driveTo(positions.StartLeft, 1.0),
+        //     driveToWayPoint(positions.PastLeftTrenchLittle, 0.5,4.0),
+        //     driveToWayPoint(positions.PastLeftTrenchFar, 0.2,5.0),
+        //     driveTo(positions.LeftSideCenterBallOne, 0.05)
+        // ));
 
-        m_chooser.addOption("Test Right Auto", new SequentialCommandGroup(
-            driveTo(positions.StartRight, 0.5)
-        ));
+        // m_chooser.addOption("Test Right Auto", new SequentialCommandGroup(
+        //     driveTo(positions.StartRight, 0.5)
+        // ));
 
         SmartDashboard.putData(m_chooser);
     }

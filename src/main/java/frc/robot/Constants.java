@@ -68,13 +68,13 @@ public class Constants {
         public static final double outtakeRollerRPS = -20;
 
         public static final double intakeRollerShootRPS = 5;
-        public static final double retractDelay = 1; //0.4
+        public static final double retractDelay = 0; //0.4
         public static final double unjamDelay = 0;
 
     }
 
     public class shooterConstants{
-        public static final double idleRPS = 10;
+        public static final double idleRPS = 15;
         public static final double spinUpRPS = 45;
         public static final double spinUpTime = 0.5;
         public static final double idleHoodAngle = 2.0;
@@ -99,16 +99,16 @@ public class Constants {
     }
 
     public class CurrentLimits {
-        public static final int driveStator = 80;
-        public static final int driveSupply = 40;
+        public static final int driveStator = 70;
+        public static final int driveSupply = 35;
         public static final int turnStator = 100;
-        public static final int turnSupply = 50;
+        public static final int turnSupply = 40;
 
         public static final int climberStator = 80;
         public static final int climberSupply = 60;
 
         public static final int HopperStator = 90;
-        public static final int HopperSupply = 60;
+        public static final int HopperSupply = 40;
 
         public static final int pivotStator = 40;
         public static final int pivotSupply = 20;
@@ -116,7 +116,8 @@ public class Constants {
         public static final int intakeSupply = 60;
 
         public static final int flywheelStator = 60;
-        public static final int flywheelSupply = 40;
+        public static final int flywheelSupplyUpper = 50;
+        public static final int flywheelSupplyLower = 30;
         public static final int hoodStator = 50;
         public static final int hoodSupply = 40;
         public static final int feedStator = 70;
