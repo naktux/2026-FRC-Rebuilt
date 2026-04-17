@@ -74,7 +74,7 @@ public class Constants {
     }
 
     public class shooterConstants{
-        public static final double idleRPS = 25;
+        public static final double idleRPS = 10;
         public static final double spinUpRPS = 45;
         public static final double spinUpTime = 0.5;
         public static final double idleHoodAngle = 2.0;
@@ -92,10 +92,10 @@ public class Constants {
         
         public static final PIDController translationController = new PIDController(4, 0, 0, 0.15);
         public static final PIDController rotationController = new PIDController(8, 0, 0.15);//0.15
-        public static final double kFrontLeftEncoderOffset = is11270 ? -0.210205078125 : -0.32397+(0.101/2/Math.PI);
-        public static final double kFrontRightEncoderOffset = is11270 ? 0.31982421875 : 0.44995+(0.0614/2/Math.PI);
-        public static final double kBackLeftEncoderOffset = is11270 ? (-0.21875 - (0.88 / 360.0)) : -0.06885-(0.0122/2/Math.PI);
-        public static final double kBackRightEncoderOffset = is11270 ? (0.26611328125 - (0.7 / 360.0)) : -0.34888-(0.0183/2/Math.PI);
+        public static final double kFrontLeftEncoderOffset = is11270 ? -0.2119140625 : -0.32397+(0.101/2/Math.PI);
+        public static final double kFrontRightEncoderOffset = is11270 ? 0.32275390625 : 0.44995+(0.0614/2/Math.PI);
+        public static final double kBackLeftEncoderOffset = is11270 ? -0.2197265625 : -0.06885-(0.0122/2/Math.PI);
+        public static final double kBackRightEncoderOffset = is11270 ? 0.238525390625 : -0.34888-(0.0183/2/Math.PI);
     }
 
     public class CurrentLimits {

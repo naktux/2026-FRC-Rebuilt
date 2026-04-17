@@ -504,7 +504,7 @@ public class RobotContainer {
                 m_SuperStructure.shooterRequest(ShooterStates.IDLE).withTimeout(0),
                 driveTo(positions.StartLeft, 1.0), //ensure team isnt a clown
                 driveToWayPoint(positions.PastLeftTrenchFarTwo, 0.3, 5.3),
-                driveToIntakeWayPoint(positions.PastLeftTrenchDiag, 0.3,5.3),
+                driveToIntakeWayPoint(positions.PastLeftTrenchDiag, 0.3,4.5),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallOne, 0.1, 2.5), //Intaked balls returning
                 driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 3.5), 
                 endIntake(),
@@ -659,19 +659,19 @@ public class RobotContainer {
             addDepot()
         ));
 
-        m_chooser.addOption("Left Bump in out", new SequentialCommandGroup(
-            firstSwipeBump(),
-            secondSwipeBumpHub(),
-            addBumpReturnCenter()
-        ));
+        // m_chooser.addOption("Left Bump in out", new SequentialCommandGroup(
+        //     firstSwipeBump(),
+        //     secondSwipeBumpHub(),
+        //     addBumpReturnCenter()
+        // ));
 
-        m_chooser.addOption("Right Bump in out", new SequentialCommandGroup(
-            getMirrorAllWaypointsCommand(),
-            publishWaypoints(),
-            firstSwipeBump(),
-            secondSwipeBumpHub(),
-            addBumpReturnCenter()
-        ));
+        // m_chooser.addOption("Right Bump in out", new SequentialCommandGroup(
+        //     getMirrorAllWaypointsCommand(),
+        //     publishWaypoints(),
+        //     firstSwipeBump(),
+        //     secondSwipeBumpHub(),
+        //     addBumpReturnCenter()
+        // ));
 
         m_chooser.addOption("Left Bump out in", new SequentialCommandGroup(
             firstSwipeBump(),
