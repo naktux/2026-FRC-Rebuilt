@@ -87,6 +87,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
     private Pose2d currentPose;
     private final Tracer tracer = new Tracer();    
+    RebuiltShiftLogic shiftLogic = new RebuiltShiftLogic();
 
 
     
@@ -290,7 +291,16 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     @Override
     public void periodic() {
+        
         tracer.clearEpochs();
+        var status = shiftLogic.getStatus();
+        SmartDashboard.putBoolean("HUB Active", status.isActive);
+        SmartDashboard.putNumber("Phase Countdown", status.countdown);
+        SmartDashboard.putNumber("Current Shift", status.currentShift);
+        SmartDashboard.putString("Phase", status.phaseName);
+        SmartDashboard.putString("Hub Color", status.isActive ? "GREEN" : "RED");
+        SmartDashboard.putString("Game Data", DriverStation.getGameSpecificMessage());
+        SmartDashboard.putBoolean("WON AUTO?", status.weWonAuto);
         var drivetrainState = this.getState();
         currentPose = drivetrainState.Pose;
         tracer.addEpoch("Pose Fetched");
