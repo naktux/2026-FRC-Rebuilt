@@ -59,8 +59,8 @@ public class EstimatePosePV {
     ) {}
 
     public EstimatePosePV() {
-        m_leftCam = new PhotonCamera("11270_Bottom_Arducam_OV9281");
-        m_rightCam = new PhotonCamera("11270_Top_Arducam_OV9281");
+        m_leftCam = new PhotonCamera("9785_Bottom_Arducam_OV9281");
+        m_rightCam = new PhotonCamera("9785_Top_Arducam_OV9281");
 
         m_layout = AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
         
