@@ -357,13 +357,13 @@ public class RobotContainer {
             waypoints.put(positions.RightSideCenterTransition, new Pose2d(6.5,3.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.centerStart, new Pose2d(3.5,4,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.LeftCenterHubNear, new Pose2d(5.85,4.5,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.DepotRight, new Pose2d(0.6,4.8 ,Rotation2d.fromDegrees(180)));
-            waypoints.put(positions.DepotLeft, new Pose2d(0.6,6.3,Rotation2d.fromDegrees(180)));
-            waypoints.put(positions.DepotScore, new Pose2d(1.6,5.96,Rotation2d.fromDegrees(-90)));
+            waypoints.put(positions.DepotRight, new Pose2d(0.9,4.8 ,Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.DepotLeft, new Pose2d(0.9,6.3,Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.DepotScore, new Pose2d(1.6,5.96,Rotation2d.fromDegrees(-20)));
             waypoints.put(positions.DepotNearOne, new Pose2d(1.4,7.0,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.DepotNearTwo, new Pose2d(1.4,7.4,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.DepotIntakeOne, new Pose2d(0.7,7.0,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.DepotIntakeTwo, new Pose2d(0.7,7.6,Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.DepotIntakeOne, new Pose2d(0.9,7.0,Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.DepotIntakeTwo, new Pose2d(0.9,7.6,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.BeforeTrenchLeft, new Pose2d(3.2, 7.4, Rotation2d.fromDegrees(180)));
             waypoints.put(positions.LeftBumpFar, new Pose2d(7.5, 5.5, Rotation2d.fromDegrees(-60)));
             waypoints.put(positions.LeftBumpNear, new Pose2d(6, 5.6, Rotation2d.fromDegrees(-20)));
@@ -700,12 +700,15 @@ public class RobotContainer {
                 endIntake(),
                 driveToWayPoint(positions.DepotRight, 0.05, 1.5), 
                 driveToWayPoint(positions.DepotLeft, 0.05, 1.5), 
-                driveToWayPoint(positions.DepotNearOne, 0.05, 1.5), 
+                driveToWayPoint(positions.DepotNearOne, 0.05, 2.5), 
                 driveToIntakeWayPoint(positions.DepotIntakeOne, 0.05, 1.5),
-                driveToWayPoint(positions.DepotNearOne, 0.05, 1.5), 
-                driveToIntakeWayPoint(positions.DepotNearTwo, 0.2, 1.5),
+                driveToWayPoint(positions.DepotNearOne, 0.05, 2.5), 
+                driveToIntakeWayPoint(positions.DepotNearTwo, 0.05, 2.5),
                 driveToIntakeWayPoint(positions.DepotIntakeTwo, 0.05, 1.5),
-                aimingAutonCommand(positions.DepotScore), // will the bot reach point
+                endIntake(),
+                driveToWayPoint(positions.DepotNearTwo, 0.1, 2.5),
+                driveToWayPoint(positions.DepotScore, 0.2, 2.5),
+                aimingAutonCommand(positions.DepotScore), 
                 firingAutonCommand(positions.DepotScore),
                 idleShooter()
         );
