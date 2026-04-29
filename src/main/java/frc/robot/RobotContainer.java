@@ -32,9 +32,11 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import edu.wpi.first.wpilibj2.command.ParallelDeadlineGroup;
+import edu.wpi.first.wpilibj2.command.RepeatCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -76,6 +78,8 @@ public class RobotContainer {
     private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
 
     private final Telemetry logger = new Telemetry(MaxSpeed);
+
+    public boolean isLock = false;
 
     private final CommandXboxController joystick = new CommandXboxController(0);
 
@@ -122,7 +126,6 @@ public class RobotContainer {
             Math.abs(joystick.getLeftX()) < driveConstants.deadband &&
             Math.abs(joystick.getLeftY()) < driveConstants.deadband &&
             Math.abs(joystick.getRightX()) < driveConstants.deadband &&
-            Math.abs(Units.radiansToDegrees(drivetrain.getRotationalError())) < 1  &&
             !DriverStation.isAutonomous();
 
         // Note that X is defined as forward according to WPILib convention,
@@ -157,6 +160,7 @@ public class RobotContainer {
                     drivetrain.applyRequest(() -> new SwerveRequest.SwerveDriveBrake())
                 )
             );
+
         // Idle while the robot is disabled. This ensures the configured
         // neutral mode is applied to the drive motors while disabled.
         final var idle = new SwerveRequest.Idle();
@@ -186,16 +190,33 @@ public class RobotContainer {
 
         // Shooting
         Command shooting = m_SuperStructure.firingCommand(ShooterStates.SHOOTING, HopperStates.FEED, DriveStates.AIMING);
+        Command rotate = drivetrain.SwerveControllerDrive(
+                    null, 
+                    ()->modifiedDriveInput.getX(), 
+                    ()->modifiedDriveInput.getY(),
+                    ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
+                    null).until(()->enterXLock());
+
+        Command lockDrive =  new SequentialCommandGroup(
+                new WaitCommand(0.01), // Wait 200ms before braking
+                    drivetrain.applyRequest(() -> new SwerveRequest.SwerveDriveBrake())
+                ).until(()->!enterXLock());
+
+    
 
         joystick.rightTrigger().or(joystick.leftTrigger())
                     .whileTrue(
-                        drivetrain.SwerveControllerDrive(
-                        null, 
-                        ()->modifiedDriveInput.getX(), 
-                        ()->modifiedDriveInput.getY(),
-                        ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
-                        null)
-                    );
+                        new RepeatCommand(
+                        Commands.deferredProxy(()->{
+                            boolean lock = enterXLock();
+                            if (lock){
+                                return lockDrive;
+                            } else{
+                                return rotate;
+                            }
+                        }
+                        )
+                    ));
 
         joystick.rightTrigger()
             .whileTrue(aiming);
@@ -227,6 +248,7 @@ public class RobotContainer {
             }, Set.of(m_IntakeSubsystem, m_SuperStructure)) 
         );
 
+
         joystick.rightBumper().whileTrue(
                 m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE)
         );
@@ -247,6 +269,27 @@ public class RobotContainer {
         drivetrain.registerTelemetry(logger::telemeterize);
     }
    
+    public boolean enterXLock(){
+        double rotError = Math.abs((new Rotation2d(ShotCalculator.getInstance().getParameters().robotHeadingRadians()).minus(drivetrain.getState().Pose.getRotation())).getDegrees());
+        SmartDashboard.putNumber("Rot Error", rotError);
+        if (rotError < 5.0){
+            if (rotError < 2.5){
+                isLock = true; //lock drive
+            } else{
+                //do nothing
+            }
+        } else{
+            isLock = false;
+        }
+        if (!(Math.abs(joystick.getLeftX()) < driveConstants.deadband &&
+            Math.abs(joystick.getLeftY()) < driveConstants.deadband &&
+            Math.abs(joystick.getRightX()) < driveConstants.deadband)){
+                isLock = false;
+            }
+        SmartDashboard.putBoolean("xlock?", isLock);
+        return isLock;
+    }
+
     private void updateLEDState() {
         LEDState desired;
         if (m_ShooterSubsystem.getState() == ShooterStates.SHOOTING ) {
