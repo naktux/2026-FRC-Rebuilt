@@ -204,6 +204,14 @@ public class SuperStructure extends SubsystemBase {
         });
     }
 
+    public Command unjam(ShooterStates shooterState) {
+        return run(() -> {
+            setShooterState(shooterState);
+        }).finallyDo((interrupted) -> {
+            setShooterState(ShooterStates.IDLE);
+        });
+    }
+
     public Command autonFireCommand(ShooterStates sState, HopperStates hState) {
         return run(() -> {
             setShooterState(sState);

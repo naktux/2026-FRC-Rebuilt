@@ -102,7 +102,7 @@ public class Constants {
         public static final int driveStator = 70;
         public static final int driveSupply = 35;
         public static final int turnStator = 100;
-        public static final int turnSupply = 40;
+        public static final int turnSupply = 60;
 
         public static final int climberStator = 80;
         public static final int climberSupply = 60;
@@ -112,8 +112,8 @@ public class Constants {
 
         public static final int pivotStator = 40;
         public static final int pivotSupply = 20;
-        public static final int intakeStator = 120;
-        public static final int intakeSupply = 60;
+        public static final int intakeStator = 140;
+        public static final int intakeSupply = 70;
 
         public static final int flywheelStator = 60;
         public static final int flywheelSupplyUpper = 50;

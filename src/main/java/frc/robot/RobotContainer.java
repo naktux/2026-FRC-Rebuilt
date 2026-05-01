@@ -111,22 +111,17 @@ public class RobotContainer {
     }
 
     public void updateDriveInput(){
-        modifiedDriveInput = m_DriveInput.getShapedInput(()-> joystick.getLeftX(),()-> joystick.getLeftY());
-        // modifiedDriveInput = new Translation2d((joystick.getLeftX()),(joystick.getLeftY()));
+        // modifiedDriveInput = m_DriveInput.getShapedInput(()-> joystick.getLeftX(),()-> joystick.getLeftY());
+        modifiedDriveInput = new Translation2d((joystick.getLeftX()),(joystick.getLeftY()));
 
-        modifiedRotInput = m_RotInput.getShapedInput(()-> joystick.getRightX(), ()->joystick.getRightY());
-        // modifiedRotInput = new Translation2d(joystick.getRightX(), joystick.getRightY());
+        // modifiedRotInput = m_RotInput.getShapedInput(()-> joystick.getRightX(), ()->joystick.getRightY());
+        modifiedRotInput = new Translation2d(joystick.getRightX(), joystick.getRightY());
 
     }
 
     
     private void configureBindings(){
     // leds.setDefaultCommand(Commands.run(this::updateLEDState, leds));
-        BooleanSupplier isIdle = () -> 
-            Math.abs(joystick.getLeftX()) < driveConstants.deadband &&
-            Math.abs(joystick.getLeftY()) < driveConstants.deadband &&
-            Math.abs(joystick.getRightX()) < driveConstants.deadband &&
-            !DriverStation.isAutonomous();
 
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
@@ -153,16 +148,7 @@ public class RobotContainer {
             
         );
         
-        new Trigger(isIdle)
-            .whileTrue(
-                new SequentialCommandGroup(
-                    new WaitCommand(0.01), // Wait 200ms before braking
-                    drivetrain.applyRequest(() -> new SwerveRequest.SwerveDriveBrake())
-                )
-            );
 
-        // Idle while the robot is disabled. This ensures the configured
-        // neutral mode is applied to the drive motors while disabled.
         final var idle = new SwerveRequest.Idle();
         RobotModeTriggers.disabled().whileTrue(
             drivetrain.applyRequest(() -> idle).ignoringDisable(true)
@@ -195,7 +181,7 @@ public class RobotContainer {
                     ()->modifiedDriveInput.getX(), 
                     ()->modifiedDriveInput.getY(),
                     ()->Rotation2d.fromRadians(ShotCalculator.getInstance().getParameters().robotHeadingRadians()), 
-                    null).until(()->enterXLock());
+                    null);
 
         Command lockDrive =  new SequentialCommandGroup(
                 new WaitCommand(0.01), // Wait 200ms before braking
@@ -216,7 +202,7 @@ public class RobotContainer {
                             }
                         }
                         )
-                    ));
+                    ).finallyDo((interrupted) -> drivetrain.SwerveControllerDrive(null, ()->modifiedDriveInput.getX(), ()->modifiedDriveInput.getY(),null,()-> modifiedRotInput.getX()).andThen(()->drivetrain.resetLatestHeading())));
 
         joystick.rightTrigger()
             .whileTrue(aiming);
@@ -251,6 +237,10 @@ public class RobotContainer {
 
         joystick.rightBumper().whileTrue(
                 m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE)
+        );
+
+        joystick.povDown().whileTrue(
+            m_SuperStructure.unjam(ShooterStates.UNJAM)
         );
 
         joystick.back().onTrue(m_ShooterSubsystem.setState(ShooterStates.REZERO));
@@ -357,20 +347,20 @@ public class RobotContainer {
             waypoints.put(positions.RightSideCenterTransition, new Pose2d(6.5,3.5, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.centerStart, new Pose2d(3.5,4,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.LeftCenterHubNear, new Pose2d(5.85,4.5,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.DepotRight, new Pose2d(0.9,4.8 ,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.DepotLeft, new Pose2d(0.9,6.3,Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.DepotRight, new Pose2d(0.8,4.8 ,Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.DepotLeft, new Pose2d(0.8,6.3,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.DepotScore, new Pose2d(1.6,5.96,Rotation2d.fromDegrees(-20)));
             waypoints.put(positions.DepotNearOne, new Pose2d(1.4,7.0,Rotation2d.fromDegrees(0)));
             waypoints.put(positions.DepotNearTwo, new Pose2d(1.4,7.4,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.DepotIntakeOne, new Pose2d(0.9,7.0,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.DepotIntakeTwo, new Pose2d(0.9,7.6,Rotation2d.fromDegrees(0)));
-            waypoints.put(positions.BeforeTrenchLeft, new Pose2d(3.2, 7.4, Rotation2d.fromDegrees(180)));
+            waypoints.put(positions.DepotIntakeOne, new Pose2d(0.8,7.0,Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.DepotIntakeTwo, new Pose2d(0.8,7.7,Rotation2d.fromDegrees(0)));
+            waypoints.put(positions.BeforeTrenchLeft, new Pose2d(3.1, 7.4, Rotation2d.fromDegrees(180)));
             waypoints.put(positions.LeftBumpFar, new Pose2d(7.5, 5.5, Rotation2d.fromDegrees(-60)));
             waypoints.put(positions.LeftBumpNear, new Pose2d(6, 5.6, Rotation2d.fromDegrees(-20)));
             waypoints.put(positions.BeforeLeftBump, new Pose2d(3.8, 5.6, Rotation2d.fromDegrees(-40)));
             waypoints.put(positions.LeftCenterHubNearTwo, new Pose2d(5.85,4.81,Rotation2d.fromDegrees(90)));
             waypoints.put(positions.LeftSideCenterBallThree, new Pose2d(8.1,4.5, Rotation2d.fromDegrees(-90)));
-            waypoints.put(positions.LeftSideBumpTransition, new Pose2d(6.15,4.8, Rotation2d.fromDegrees(0))); 
+            waypoints.put(positions.LeftSideBumpTransition, new Pose2d(6.05,4.8, Rotation2d.fromDegrees(0))); 
             waypoints.put(positions.LeftSideCenterBallFour, new Pose2d(7,2.8, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.LeftSideCenterBallFive, new Pose2d(7.7,5.4, Rotation2d.fromDegrees(100)));
             waypoints.put(positions.LeftSideCenterBallSix, new Pose2d(7.6,4.9, Rotation2d.fromDegrees(45)));
@@ -548,7 +538,7 @@ public class RobotContainer {
                 spinUpShooter(),
                 driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 3.5), 
                 endIntake(),
-                driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.0),
+                driveToWayPoint(positions.BeforeLeftBump, 0.1, 4.5),
                 driveTo(positions.LeftBumpScore, 0.3), //3.5 vel
                 aimingAutonCommand(positions.LeftBumpScore),
                 firingAutonCommand(positions.LeftBumpScore),
@@ -571,8 +561,8 @@ public class RobotContainer {
                 spinUpShooter(),
                 driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 3.5), 
                 endIntake(),
-                driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.0),
-                driveTo(positions.LeftBumpScore, 0.3), //3.5 vel
+                driveToWayPoint(positions.BeforeLeftBump, 0.1, 4.5),
+                driveTo(positions.LeftBumpScore, 0.1), //3.5 vel
                 aimingAutonCommand(positions.LeftBumpScore),
                 firingAutonCommand(positions.LeftBumpScore),
                 idleShooter()
@@ -583,7 +573,7 @@ public class RobotContainer {
         return
             new SequentialCommandGroup(
                 //second Swipe
-                driveTo(positions.BeforeTrenchLeft, 0.1),
+                driveToWayPoint(positions.BeforeTrenchLeft, 0.1, 3.0),
                 driveToIntakeWayPointWithAngle(positions.PastLeftTrenchLittle, 0.2, faceAngle(180), 4.0),
                 driveToIntakeWayPoint(positions.PastLeftTrenchFarSix, 0.2, 3.0),
                 // driveToIntakeWayPoint(positions.LeftSideCenterBallFive, 0.2, 3.5),
@@ -592,9 +582,10 @@ public class RobotContainer {
                 driveToIntakeWayPoint(positions.LeftSideBumpTransition, 0.3, 3.5), 
                 spinUpShooter(),
                 driveToIntakeWayPoint(positions.PastLeftBumpTwo, 0.05, 3.0), //increase to 5.0 if not hit wall hard
+                driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 5.3), //increase to 5.0 if not hit wall hard
                 endIntake(),
                 driveToWayPoint(positions.BeforeLeftBump, 0.1, 5.3),
-                driveTo(positions.LeftBumpScore, 0.3), //3.5 vel
+                driveTo(positions.LeftBumpScore, 0.1), //3.5 vel
                 aimingAutonCommand(positions.LeftBumpScore),
                 firingAutonCommand(positions.LeftBumpScore),
                 idleShooter()

@@ -88,7 +88,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             flywheelConfig.CurrentLimits.SupplyCurrentLowerLimit = Constants.CurrentLimits.flywheelSupplyLower;
             flywheelConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
             flywheelConfig.CurrentLimits.SupplyCurrentLowerTime = 2.0;
-            flywheelConfig.Voltage.PeakReverseVoltage = 0;
+            flywheelConfig.Voltage.PeakReverseVoltage = -15;
             flywheelConfig.Feedback.SensorToMechanismRatio = (36/30);
             
             // PID for Velocity
@@ -318,7 +318,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                         var params = ShotCalculator.getInstance().getParameters();
                         setHoodPosition(params.hoodAngle());
                         setShooterSpeeds(params.flywheelSpeed());
-                        setFeederVelocity(70);
+                        setFeederVelocity(55);
                     });
                     break;
 
@@ -351,7 +351,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                     command = runOnce(()->{
                         var params = ShotCalculator.getInstance().getParameters();
                         setHoodPosition(params.hoodAngle());
-                        setShooterSpeeds(params.flywheelSpeed());
+                        setShooterSpeeds(-10);
                         setFeederVelocity(-10);
                     });
                     break;
