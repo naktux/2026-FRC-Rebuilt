@@ -365,7 +365,7 @@ public class RobotContainer {
             waypoints.put(positions.LeftSideCenterBallFive, new Pose2d(7.7,5.4, Rotation2d.fromDegrees(100)));
             waypoints.put(positions.LeftSideCenterBallSix, new Pose2d(7.6,4.9, Rotation2d.fromDegrees(45)));
             waypoints.put(positions.LeftSideCenterBallSeven, new Pose2d(7.6,5.3, Rotation2d.fromDegrees(110)));
-            waypoints.put(positions.TowerScore, new Pose2d(1.6,4.9,Rotation2d.fromDegrees(-13)));
+            waypoints.put(positions.TowerScore, new Pose2d(1.6,5.3,Rotation2d.fromDegrees(-13)));
             
             if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
                 waypoints.replaceAll((pos, pose) -> FlippingUtil.flipFieldPose(pose));
@@ -761,9 +761,9 @@ public class RobotContainer {
             addTrenchReturnCenter()
         ));
 
-        m_chooser.addOption("Left Depot", new SequentialCommandGroup(
-            addDepot()
-        ));
+        // m_chooser.addOption("Left Depot", new SequentialCommandGroup(
+        //     addDepot()
+        // ));
 
         // m_chooser.addOption("Left Bump in out", new SequentialCommandGroup(
         //     firstSwipeBump(),
@@ -824,9 +824,15 @@ public class RobotContainer {
             addDepot()
         ));
 
-        m_chooser.addOption("bump follow", new SequentialCommandGroup(
+        m_chooser.addOption("left bump follow", new SequentialCommandGroup(
             bumpFollow(),
             addDepot()
+        ));
+
+        m_chooser.addOption("right bump follow", new SequentialCommandGroup(
+            getMirrorAllWaypointsCommand(),
+            publishWaypoints(),
+            bumpFollow()
         ));
 
         // m_chooser.addOption("Test Auto", new SequentialCommandGroup(
