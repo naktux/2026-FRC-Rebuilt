@@ -182,34 +182,34 @@ public class SuperStructure extends SubsystemBase {
         });
     }
 
-    public Command outtakeCommand(IntakeRollerState iState, HopperStates hState) {
+    public Command outtakeCommand(IntakeRollerState iState, HopperStates hState, ShooterStates sState) {
         return runOnce(() -> {
             setIntakeRollerState(iState);
             setHopperState(hState);
+            setShooterState(sState);
         })
         .andThen(
             Commands.either(
                 runOnce(() -> {
                         setIntakeRollerState(IntakeRollerState.INTAKE_OUTTAKE);
                         setHopperState(HopperStates.OUTTAKE);
+                        setShooterState(ShooterStates.UNJAM);
                     }),
                 Commands.none(),
-                () -> iState == IntakeRollerState.INTAKE_OUTTAKE && hState == HopperStates.OUTTAKE
+                () -> iState == IntakeRollerState.INTAKE_OUTTAKE && hState == HopperStates.OUTTAKE && sState == ShooterStates.UNJAM
             )
         )
         .andThen(Commands.idle()) 
         .finallyDo((interrupted) -> {
             setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
             setHopperState(HopperStates.OFF);
+            setShooterState(ShooterStates.IDLE);
         });
     }
 
     public Command unjam(ShooterStates shooterState) {
-        return run(() -> {
-            if (this.shooterState == ShooterStates.IDLE){
-                this.shooterState = ShooterStates.UNJAM;
-                setShooterState(shooterState);
-            }
+        return runOnce(() -> {
+            setShooterState(shooterState);
         }).finallyDo((interrupted) -> {
             if (this.shooterState == ShooterStates.UNJAM){
                 this.shooterState = ShooterStates.IDLE;

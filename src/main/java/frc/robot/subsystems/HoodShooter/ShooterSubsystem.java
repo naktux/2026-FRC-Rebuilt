@@ -88,7 +88,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
             flywheelConfig.CurrentLimits.SupplyCurrentLowerLimit = Constants.CurrentLimits.flywheelSupplyLower;
             flywheelConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
             flywheelConfig.CurrentLimits.SupplyCurrentLowerTime = 2.0;
-            flywheelConfig.Voltage.PeakReverseVoltage = -15;
+            flywheelConfig.Voltage.PeakReverseVoltage = 0;
             flywheelConfig.Feedback.SensorToMechanismRatio = (36/30);
             
             // PID for Velocity
@@ -348,10 +348,10 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                     break;
 
                 case UNJAM:
-                    command = runOnce(()->{
+                    command = run(()->{
                         var params = ShotCalculator.getInstance().getParameters();
                         setHoodPosition(params.hoodAngle());
-                        setShooterSpeeds(-10);
+                        setShooterSpeeds(0);
                         setFeederVelocity(-10);
                     });
                     break;

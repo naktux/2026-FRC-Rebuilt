@@ -62,7 +62,7 @@ public class Constants {
         public static final double shootingAngle = 60;
         public static final double startingPosAngle = 120; 
         public static final double agitateTimer = 1.5;
-        public static final double CANCoderMagnetOffset = is11270 ? (0.006591796875):(0.03056);
+        public static final double CANCoderMagnetOffset = is11270 ? (0.006591796875):(-0.033203125);
         public static final double intakeRollerRPS = 65; 
         public static final double autoIntakeRollerRPS = 55; 
         public static final double outtakeRollerRPS = -20;

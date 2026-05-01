@@ -239,13 +239,13 @@ public class RobotContainer {
                 m_SuperStructure.intaking(IntakeRollerState.INTAKE_ACTIVE)
         );
 
-        joystick.povDown().whileTrue(
-            m_SuperStructure.unjam(ShooterStates.UNJAM)
-        );
+        // joystick.povDown().whileTrue(
+        //     m_SuperStructure.unjam(ShooterStates.UNJAM)
+        // );
 
         joystick.back().onTrue(m_ShooterSubsystem.setState(ShooterStates.REZERO));
 
-        Command outtake = m_SuperStructure.outtakeCommand(IntakeRollerState.INTAKE_OUTTAKE, HopperStates.OUTTAKE);
+        Command outtake = m_SuperStructure.outtakeCommand(IntakeRollerState.INTAKE_OUTTAKE, HopperStates.OUTTAKE, ShooterStates.UNJAM);
 
         joystick.povUp().whileTrue(outtake);
 
@@ -340,7 +340,7 @@ public class RobotContainer {
             waypoints.put(positions.LeftSideCenterTrench, new Pose2d(5.5,6, Rotation2d.fromDegrees(-90)));
             waypoints.put(positions.RightSideCenterHub, new Pose2d(5.75,3.5, Rotation2d.fromDegrees(90)));
             waypoints.put(positions.RightSideCenterBallTwo, new Pose2d(7,3.5, Rotation2d.fromDegrees(-90))); 
-            waypoints.put(positions.PastLeftBump, new Pose2d(6,5.35, Rotation2d.fromDegrees(-40))); 
+            waypoints.put(positions.PastLeftBump, new Pose2d(6,5.25, Rotation2d.fromDegrees(-40))); 
             waypoints.put(positions.PastLeftBumpTwo, new Pose2d(6.6,5.35, Rotation2d.fromDegrees(-90))); 
             waypoints.put(positions.LeftBumpScore, new Pose2d(2.5,5.5, Rotation2d.fromDegrees(-42))); 
             waypoints.put(positions.LeftSideCenterTransition, new Pose2d(6.5,4.5, Rotation2d.fromDegrees(0))); 
@@ -357,7 +357,7 @@ public class RobotContainer {
             waypoints.put(positions.BeforeTrenchLeft, new Pose2d(3.1, 7.4, Rotation2d.fromDegrees(180)));
             waypoints.put(positions.LeftBumpFar, new Pose2d(7.5, 5.5, Rotation2d.fromDegrees(-60)));
             waypoints.put(positions.LeftBumpNear, new Pose2d(6, 5.6, Rotation2d.fromDegrees(-20)));
-            waypoints.put(positions.BeforeLeftBump, new Pose2d(3.8, 5.6, Rotation2d.fromDegrees(-40)));
+            waypoints.put(positions.BeforeLeftBump, new Pose2d(3.8, 5.45, Rotation2d.fromDegrees(-40)));
             waypoints.put(positions.LeftCenterHubNearTwo, new Pose2d(5.85,4.81,Rotation2d.fromDegrees(90)));
             waypoints.put(positions.LeftSideCenterBallThree, new Pose2d(8.1,4.5, Rotation2d.fromDegrees(-90)));
             waypoints.put(positions.LeftSideBumpTransition, new Pose2d(6.05,4.8, Rotation2d.fromDegrees(0))); 
@@ -536,7 +536,7 @@ public class RobotContainer {
                 driveToIntakeWayPoint(positions.PastLeftTrenchDiagOne, 0.3,5.3),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallOne, 0.1, 2.5), //Intaked balls returning
                 spinUpShooter(),
-                driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 3.5), 
+                driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 4.5), 
                 endIntake(),
                 driveToWayPoint(positions.BeforeLeftBump, 0.1, 4.5),
                 driveTo(positions.LeftBumpScore, 0.3), //3.5 vel
@@ -559,7 +559,7 @@ public class RobotContainer {
                 driveToIntakeWayPoint(positions.PastLeftTrenchDiagTwo, 0.3,4.5),
                 driveToIntakeWayPoint(positions.LeftSideCenterBallEight, 0.1, 2.5), //Intaked balls returning
                 spinUpShooter(),
-                driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 3.5), 
+                driveToIntakeWayPoint(positions.PastLeftBump, 0.2, 4.5), 
                 endIntake(),
                 driveToWayPoint(positions.BeforeLeftBump, 0.1, 4.5),
                 driveTo(positions.LeftBumpScore, 0.1), //3.5 vel
