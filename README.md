@@ -4,4 +4,4 @@
 3 World Records\
 2 World Championship Qualifications\
 1 Organization
-
+0 Organized Pits
