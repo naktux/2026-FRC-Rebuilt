@@ -34,7 +34,7 @@ public class SuperStructure extends SubsystemBase {
     public RGBWColor color = kWhite;
     public Animation0TypeValue anim = Animation0TypeValue.Empty;
 
-    public enum ShooterStates { HOME, AIMING, SHOOTING, TEST, IDLE, REZERO, PRESET, UNJAM}
+    public enum ShooterStates { HOME, AIMING, SHOOTING, TEST, IDLE, REZERO, PRESET, UNJAM, SPINUP}
     public enum HopperStates { OFF, FEED, OUTTAKE }
     public enum IntakeStates { START_POS, HOME, INTAKE_DEPLOYED,INTAKE_TRAVEL, AGITATING}
     public enum IntakeRollerState { INTAKE_ACTIVE, INTAKE_OFF, INTAKE_SLOW, INTAKE_AUTO, INTAKE_OUTTAKE;
@@ -44,11 +44,9 @@ public class SuperStructure extends SubsystemBase {
         throw new UnsupportedOperationException("Unimplemented method 'INTAKE_ACTIVE'");
     }}
     public enum DriveStates { FIELD, AIMING, SOTF }
-    public enum ClimbStates { HOME, EXTENDED, RETRACTED, REZERO, TEST }
 
     private final IntakeSubsystem m_intake;
     private final ShooterSubsystem m_shooter;
-    private final ClimberSubsystem m_climber;
     private final CommandSwerveDrivetrain m_drive;
     private final HopperSubsystem m_hopper;
 
@@ -56,14 +54,12 @@ public class SuperStructure extends SubsystemBase {
     private HopperStates hopperState = HopperStates.OFF;
     private IntakeStates intakeState = IntakeStates.START_POS;
     private DriveStates driveState = DriveStates.FIELD;
-    private ClimbStates climbStates = ClimbStates.HOME;
     public boolean intaking;
 
-    public SuperStructure(IntakeSubsystem intake, ShooterSubsystem shooter, CommandSwerveDrivetrain drive, ClimberSubsystem climb, HopperSubsystem hopper) {
+    public SuperStructure(IntakeSubsystem intake, ShooterSubsystem shooter, CommandSwerveDrivetrain drive, HopperSubsystem hopper) {
         this.m_intake = intake;
         this.m_shooter = shooter;
         this.m_drive = drive;
-        this.m_climber = climb;
         this.m_hopper = hopper;
         intaking = false;
         ShotCalculator.getInstance(m_drive);
@@ -75,7 +71,8 @@ public class SuperStructure extends SubsystemBase {
         boolean isActionState = (requestedState == ShooterStates.AIMING || 
                                 requestedState == ShooterStates.SHOOTING || 
                                 requestedState == ShooterStates.TEST);
-        boolean isIntakeSafe = (m_intake.getIntakeAngle() < 120);
+
+        boolean isIntakeSafe = (m_intake.getIntakeAngle() < 140);
 
         ShooterStates finalState = (isActionState && !isIntakeSafe) 
                                         ? this.shooterState 
@@ -145,13 +142,6 @@ public class SuperStructure extends SubsystemBase {
         });
     }
 
-    public Command climbRequest(ClimbStates requestedState) {
-        return run(() -> {
-            this.climbStates = requestedState;
-            m_climber.setState(requestedState).schedule();
-        });
-    }
-
     public Command hopperRequest(HopperStates requestedState) {
     return run(() -> setHopperState(requestedState))
            .finallyDo((interrupted) -> setHopperState(HopperStates.OFF));
@@ -164,18 +154,18 @@ public class SuperStructure extends SubsystemBase {
             this.driveState = dState;
         })
         .andThen(
-            Commands.waitSeconds(Constants.intakeConstants.unjamDelay)
+            Commands.waitSeconds(Constants.intakeConstants.unjamDelay).unless(()->intakeState == IntakeStates.INTAKE_DEPLOYED)
             .andThen(runOnce(()->{
                 setShooterState(sState);
                 setHopperState(hState);
-            }))
+            })).unless(()->intakeState == IntakeStates.INTAKE_DEPLOYED)
             ).andThen(
             Commands.either(
-                Commands.waitSeconds(Constants.intakeConstants.retractDelay)
+                Commands.waitSeconds(Constants.intakeConstants.retractDelay).unless(()->intakeState == IntakeStates.INTAKE_DEPLOYED)
                     .andThen(runOnce(() -> {
                         setIntakeState(IntakeStates.AGITATING);
                         setIntakeRollerState(IntakeRollerState.INTAKE_SLOW);
-                    })),
+                    })).unless(()->intakeState == IntakeStates.INTAKE_DEPLOYED),
                 Commands.none(),
                 () -> this.intakeState == IntakeStates.INTAKE_TRAVEL && sState == ShooterStates.SHOOTING
             )
@@ -192,25 +182,39 @@ public class SuperStructure extends SubsystemBase {
         });
     }
 
-    public Command outtakeCommand(IntakeRollerState iState, HopperStates hState) {
+    public Command outtakeCommand(IntakeRollerState iState, HopperStates hState, ShooterStates sState) {
         return runOnce(() -> {
             setIntakeRollerState(iState);
             setHopperState(hState);
+            setShooterState(sState);
         })
         .andThen(
             Commands.either(
                 runOnce(() -> {
                         setIntakeRollerState(IntakeRollerState.INTAKE_OUTTAKE);
-                        setHopperState(hopperState.OUTTAKE);
+                        setHopperState(HopperStates.OUTTAKE);
+                        setShooterState(ShooterStates.UNJAM);
                     }),
                 Commands.none(),
-                () -> iState == IntakeRollerState.INTAKE_OUTTAKE && hState == HopperStates.OUTTAKE
+                () -> iState == IntakeRollerState.INTAKE_OUTTAKE && hState == HopperStates.OUTTAKE && sState == ShooterStates.UNJAM
             )
         )
         .andThen(Commands.idle()) 
         .finallyDo((interrupted) -> {
             setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
             setHopperState(HopperStates.OFF);
+            setShooterState(ShooterStates.IDLE);
+        });
+    }
+
+    public Command unjam(ShooterStates shooterState) {
+        return runOnce(() -> {
+            setShooterState(shooterState);
+        }).finallyDo((interrupted) -> {
+            if (this.shooterState == ShooterStates.UNJAM){
+                this.shooterState = ShooterStates.IDLE;
+                setShooterState(ShooterStates.IDLE);
+            }
         });
     }
 
@@ -237,11 +241,13 @@ public class SuperStructure extends SubsystemBase {
         return run(() -> {
             setIntakeRollerState(rollerStateInput);
             if (this.intakeState == IntakeStates.INTAKE_TRAVEL){
+                this.intakeState = IntakeStates.INTAKE_DEPLOYED;
                 setIntakeState(IntakeStates.INTAKE_DEPLOYED);
             }
         }).finallyDo((interrupted) -> {
             setIntakeRollerState(IntakeRollerState.INTAKE_OFF);
             if (this.intakeState == IntakeStates.INTAKE_DEPLOYED){
+                this.intakeState = IntakeStates.INTAKE_TRAVEL;
                 setIntakeState(IntakeStates.INTAKE_TRAVEL);
             }
         });

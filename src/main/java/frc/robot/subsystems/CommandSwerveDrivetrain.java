@@ -41,12 +41,14 @@ import edu.wpi.first.wpilibj2.command.Subsystem;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.AlectronaLib.EstimatePose;
+import frc.AlectronaLib.EstimatePosePV;
 import frc.AlectronaLib.LimelightHelpers;
 import frc.AlectronaLib.SwerveController;
 import frc.robot.Constants;
 import frc.robot.Constants.driveConstants;
 import frc.robot.generated.TunerConstants;
 import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
+
 
 /**
  * Class that extends the Phoenix 6 SwerveDrivetrain class and implements
@@ -72,7 +74,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     private final SwerveRequest.SysIdSwerveTranslation m_translationCharacterization = new SwerveRequest.SysIdSwerveTranslation();
     private final SwerveRequest.SysIdSwerveSteerGains m_steerCharacterization = new SwerveRequest.SysIdSwerveSteerGains();
     private final SwerveRequest.SysIdSwerveRotation m_rotationCharacterization = new SwerveRequest.SysIdSwerveRotation();
-    private final EstimatePose m_EstimatePose = new EstimatePose("limelight");
+    private final EstimatePose m_EstimatePoseLL = new EstimatePose("limelight");
+    private final EstimatePosePV m_EstimatePosePV = new EstimatePosePV();
     private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
     private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
     private final SwerveController m_SwerveController = new SwerveController(driveConstants.translationController, driveConstants.rotationController, MaxSpeed, MaxAngularRate, false, false, Constants.driveConstants.driveSlewRateLimit, Constants.driveConstants.driveJerkRateLimit, Constants.driveConstants.autonSlewRateLimit, Constants.driveConstants.autonJerkRateLimit);
@@ -84,6 +87,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public final SwerveRequest.FieldCentric driveRequest = new SwerveRequest.FieldCentric();
     private Pose2d currentPose;
     private final Tracer tracer = new Tracer();    
+    RebuiltShiftLogic shiftLogic = new RebuiltShiftLogic();
 
 
     
@@ -165,6 +169,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         SwerveModuleConstants<?, ?, ?>... modules
     ) {
         super(drivetrainConstants, modules);
+        double inputSTD  = 0;
+        SmartDashboard.putNumber("Vision / Standard Deviation", inputSTD);
         if (Utils.isSimulation()) {
             startSimThread();
         }
@@ -285,7 +291,16 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
 
     @Override
     public void periodic() {
+        
         tracer.clearEpochs();
+        var status = shiftLogic.getStatus();
+        SmartDashboard.putBoolean("HUB Active", status.isActive);
+        SmartDashboard.putNumber("Phase Countdown", status.countdown);
+        SmartDashboard.putNumber("Current Shift", status.currentShift);
+        SmartDashboard.putString("Phase", status.phaseName);
+        SmartDashboard.putString("Hub Color", status.isActive ? "GREEN" : "RED");
+        SmartDashboard.putString("Game Data", DriverStation.getGameSpecificMessage());
+        SmartDashboard.putBoolean("WON AUTO?", status.weWonAuto);
         var drivetrainState = this.getState();
         currentPose = drivetrainState.Pose;
         tracer.addEpoch("Pose Fetched");
@@ -293,6 +308,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         SmartDashboard.putData(m_field);
         tracer.addEpoch("Pose Published");
         SmartDashboard.putNumber("Team Number", RobotController.getTeamNumber());
+        SmartDashboard.putNumber("Vision / Last Time Since Tag", getTimeSinceLastTagSeen());
         
         // Use the captured state for the record
         if (DriverStation.isDisabled()){
@@ -301,10 +317,26 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         tracer.addEpoch("Last Heading Updated");
 
         var currentState = new EstimatePose.RobotState(drivetrainState.Speeds, drivetrainState.Pose);
-        m_EstimatePose.update(currentState, (visionPose, timestamp, stdDevs) -> {
-            this.setVisionMeasurementStdDevs(stdDevs);
-            this.addVisionMeasurement(visionPose, timestamp);
-        });
+
+        if (!Constants.visionConstants.testVision){
+            m_EstimatePoseLL.update(currentState, (visionPose, timestamp, stdDevs) -> {
+                this.setVisionMeasurementStdDevs(stdDevs);
+                this.addVisionMeasurement(visionPose, timestamp);
+            });
+            if (!m_EstimatePoseLL.seesValidTags() && Constants.visionConstants.enablePV) {
+                m_EstimatePosePV.update((visionPose, timestamp, stdDevs) -> {
+                    this.setVisionMeasurementStdDevs(stdDevs);
+                    this.addVisionMeasurement(visionPose, timestamp);
+                });
+            }
+        } else{
+            double inputSTD = SmartDashboard.getNumber("Vision / Standard Deviation", 0);
+            double avgDist = m_EstimatePoseLL.testDeviation(currentState, (visionPose, timestamp, stdDevs) -> {
+                this.setVisionMeasurementStdDevs(stdDevs);
+                this.addVisionMeasurement(visionPose, timestamp);
+            },inputSTD);
+            SmartDashboard.putNumber("Vision / AvgDist", avgDist);
+        }
             tracer.addEpoch("Vision Calculated");
 
         /*
@@ -520,8 +552,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public double getTimeSinceLastTagSeen() {
         if (RobotBase.isSimulation()){
             return 0;
-        } else{
-            return Timer.getFPGATimestamp() - m_EstimatePose.getLastTagTimestamp(); //seconds
+        } else if (m_EstimatePoseLL.getLastTagTimestamp() > m_EstimatePosePV.getLastTagTimestamp()){
+            return Timer.getFPGATimestamp() - m_EstimatePoseLL.getLastTagTimestamp(); //seconds
+        } else {
+            return Timer.getFPGATimestamp() - m_EstimatePosePV.getLastTagTimestamp(); //seconds
         }
     }
 

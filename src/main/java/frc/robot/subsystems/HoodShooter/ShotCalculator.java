@@ -54,95 +54,56 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 
 
     static {
-        if (RobotController.getTeamNumber() == 11270){
-            // Shooting Maps
-            shotHoodAngleMap.put(1.1, Rotation2d.fromDegrees(10));
-            shotHoodAngleMap.put(1.6, Rotation2d.fromDegrees(12));
-            shotHoodAngleMap.put(2.1, Rotation2d.fromDegrees(15));
-            shotHoodAngleMap.put(2.6, Rotation2d.fromDegrees(17));
-            shotHoodAngleMap.put(3.1, Rotation2d.fromDegrees(20));
-            shotHoodAngleMap.put(3.6, Rotation2d.fromDegrees(25));
-            shotHoodAngleMap.put(4.1, Rotation2d. fromDegrees(30));
-            shotHoodAngleMap.put(4.6, Rotation2d.fromDegrees(30));
-            shotHoodAngleMap.put(5.1, Rotation2d. fromDegrees(31));
-            shotHoodAngleMap.put(5.6, Rotation2d. fromDegrees(32));
+        // Shooting Maps
+        shotFlywheelSpeedMap.put(1.5, 40.0);
+        shotFlywheelSpeedMap.put(2.0, 42.0);
+        shotFlywheelSpeedMap.put(2.5, 44.0);
+        shotFlywheelSpeedMap.put(3.0, 45.0);
+        shotFlywheelSpeedMap.put(3.5, 47.0);
+        shotFlywheelSpeedMap.put(4.0, 50.0);
+        shotFlywheelSpeedMap.put(4.5, 53.0);
+        shotFlywheelSpeedMap.put(5.0, 54.0);
+        shotFlywheelSpeedMap.put(5.5, 55.0);
+        shotFlywheelSpeedMap.put(6.0, 57.0);
 
-            shotFlywheelSpeedMap.put(1.1, 53.0);
-            shotFlywheelSpeedMap.put(1.6, 55.0);
-            shotFlywheelSpeedMap.put(2.1, 58.0);
-            shotFlywheelSpeedMap.put(2.6, 61.0);
-            shotFlywheelSpeedMap.put(3.1, 62.0);
-            shotFlywheelSpeedMap.put(3.6, 63.0);
-            shotFlywheelSpeedMap.put(4.1, 63.0);
-            shotFlywheelSpeedMap.put(4.6, 66.0);
-            shotFlywheelSpeedMap.put(5.1, 70.0);
-            shotFlywheelSpeedMap.put(5.6, 71.0);
+        shotHoodAngleMap.put(1.5, Rotation2d.fromDegrees(5));      
+        shotHoodAngleMap.put(2.0, Rotation2d.fromDegrees(7));   
+        shotHoodAngleMap.put(2.5, Rotation2d.fromDegrees(10));   
+        shotHoodAngleMap.put(3.0, Rotation2d.fromDegrees(12));
+        shotHoodAngleMap.put(3.5, Rotation2d.fromDegrees(14));        
+        shotHoodAngleMap.put(4.0, Rotation2d.fromDegrees(15));
+        shotHoodAngleMap.put(4.5, Rotation2d.fromDegrees(16)); 
+        shotHoodAngleMap.put(5.0, Rotation2d.fromDegrees(18));     
+        shotHoodAngleMap.put(5.5, Rotation2d.fromDegrees(19));
+        shotHoodAngleMap.put(6.0, Rotation2d.fromDegrees(20));                   
 
-            timeOfFlightMap.put(1.5, 1.0);
-            timeOfFlightMap.put(3.0, 1.15);
-            timeOfFlightMap.put(5.0, 1.3);
+        timeOfFlightMap.put(1.5, 1.0);
+        timeOfFlightMap.put(3.0, 1.15);
+        timeOfFlightMap.put(5.0, 1.3);
+        
+        // Passing Maps
+        passingShotHoodAngleMap.put(1.58, Rotation2d.fromDegrees(23.0));
+        passingShotHoodAngleMap.put(5.4, Rotation2d.fromDegrees(30.0));
+        passingShotHoodAngleMap.put(6.28, Rotation2d.fromDegrees(33.0)); 
+        passingShotHoodAngleMap.put(8.68, Rotation2d.fromDegrees(33.0)); 
+        passingShotHoodAngleMap.put(10.52, Rotation2d.fromDegrees(33.0));
+        passingShotHoodAngleMap.put(11.5, Rotation2d.fromDegrees(33.0)); 
+        passingShotHoodAngleMap.put(13.34, Rotation2d.fromDegrees(33.0)); 
+        passingShotHoodAngleMap.put(14.0, Rotation2d.fromDegrees(33.0)); 
 
-            // Passing Maps
-            passingShotHoodAngleMap.put(1.45, Rotation2d.fromDegrees(19.0));
-            passingShotHoodAngleMap.put(5.0, Rotation2d.fromDegrees(35.0));
+        passingShotFlywheelSpeedMap.put(1.58, 40.0);
+        passingShotFlywheelSpeedMap.put(5.4, 45.0);
+        passingShotFlywheelSpeedMap.put(6.28, 52.0);
+        passingShotFlywheelSpeedMap.put(8.68, 60.0);
+        passingShotFlywheelSpeedMap.put(10.52, 67.0);
+        passingShotFlywheelSpeedMap.put(11.5, 80.0);
+        passingShotFlywheelSpeedMap.put(13.34, 85.0);
+        passingShotFlywheelSpeedMap.put(14.0, 85.0);
 
-            passingShotFlywheelSpeedMap.put(1.45, 20.0);
-            passingShotFlywheelSpeedMap.put(5.0, 50.0);
-
-            passingTimeOfFlightMap.put(6.28, 1.34);
-            passingTimeOfFlightMap.put(7.81, 1.51);
-            passingTimeOfFlightMap.put(8.68, 1.55);
-            passingTimeOfFlightMap.put(8.79, 1.52);
-        } else{
-            // Shooting Maps
-            shotFlywheelSpeedMap.put(1.0, 43.0);
-            shotFlywheelSpeedMap.put(1.5, 47.0);
-            shotFlywheelSpeedMap.put(2.0, 46.0);
-            shotFlywheelSpeedMap.put(2.5, 51.0);
-            shotFlywheelSpeedMap.put(3.0, 54.0);
-            shotFlywheelSpeedMap.put(3.5, 56.0);
-            shotFlywheelSpeedMap.put(4.0, 58.0);
-            shotFlywheelSpeedMap.put(4.5, 62.0);
-            shotFlywheelSpeedMap.put(5.0, 63.0);
-            shotFlywheelSpeedMap.put(5.5, 67.0);
-
-
-            shotHoodAngleMap.put(1.0, Rotation2d.fromDegrees(14));  
-            shotHoodAngleMap.put(1.5, Rotation2d.fromDegrees(17));      
-            shotHoodAngleMap.put(2.0, Rotation2d.fromDegrees(17));   
-            shotHoodAngleMap.put(2.5, Rotation2d.fromDegrees(21));   
-            shotHoodAngleMap.put(3.0, Rotation2d.fromDegrees(23));
-            shotHoodAngleMap.put(3.5, Rotation2d.fromDegrees(25));        
-            shotHoodAngleMap.put(4.0, Rotation2d.fromDegrees(28));
-            shotHoodAngleMap.put(4.5, Rotation2d.fromDegrees(30));
-            shotHoodAngleMap.put(5.0, Rotation2d.fromDegrees(32));     
-            shotHoodAngleMap.put(5.5, Rotation2d.fromDegrees(33));                   
-
-            
-            timeOfFlightMap.put(1.5, 1.0);
-            timeOfFlightMap.put(3.0, 1.15);
-            timeOfFlightMap.put(5.0, 1.3);
-            
-            // Passing Maps
-            passingShotHoodAngleMap.put(1.58, Rotation2d.fromDegrees(23.0));
-            passingShotHoodAngleMap.put(5.4, Rotation2d.fromDegrees(30.0));
-            passingShotHoodAngleMap.put(6.28, Rotation2d.fromDegrees(35.0)); 
-            passingShotHoodAngleMap.put(8.68, Rotation2d.fromDegrees(45.0)); 
-            passingShotHoodAngleMap.put(10.52, Rotation2d.fromDegrees(45.0)); 
-            passingShotHoodAngleMap.put(13.34, Rotation2d.fromDegrees(45.0)); 
-
-            passingShotFlywheelSpeedMap.put(1.58, 40.0);
-            passingShotFlywheelSpeedMap.put(5.4, 45.0);
-            passingShotFlywheelSpeedMap.put(6.28, 52.0);
-            passingShotFlywheelSpeedMap.put(8.68, 60.0);
-            passingShotFlywheelSpeedMap.put(10.52, 60.0);
-            passingShotFlywheelSpeedMap.put(13.34, 73.0);
-
-            passingTimeOfFlightMap.put(6.28, 1.34);
-            passingTimeOfFlightMap.put(7.81, 1.51);
-            passingTimeOfFlightMap.put(8.68, 1.55);
-            passingTimeOfFlightMap.put(8.79, 1.52);
-        }
+        passingTimeOfFlightMap.put(6.28, 1.34);
+        passingTimeOfFlightMap.put(7.81, 1.51);
+        passingTimeOfFlightMap.put(8.68, 1.55);
+        passingTimeOfFlightMap.put(8.79, 1.52);
     }
 
     public record ShootParameters(
@@ -212,8 +173,8 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 
         if (isPastTrench && DriverStation.isTeleop()) {
             targetPose = isRed ? 
-            (isLeftRight ? new Pose2d(1, 1, new Rotation2d()) : new Pose2d(1, 7, new Rotation2d())) : 
-            (isLeftRight ? new Pose2d(1, 7, new Rotation2d()) : new Pose2d(1, 1, new Rotation2d()));            
+            (isLeftRight ? new Pose2d(1, 1.5, new Rotation2d()) : new Pose2d(1, 6.5, new Rotation2d())) : 
+            (isLeftRight ? new Pose2d(1, 6.5, new Rotation2d()) : new Pose2d(1, 1.5, new Rotation2d()));            
             if (isRed) targetPose = FlippingUtil.flipFieldPose(targetPose);
             currentShotHoodAngleMap = passingShotHoodAngleMap;
             currentShotFlywheelSpeedMap = passingShotFlywheelSpeedMap;
@@ -245,12 +206,14 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
         double predictedTOF = currentTimeOfFlightMap.get(initialDistance);
         
         Translation2d virtualTarget = targetPose.getTranslation(); 
-        for (int i = 0; i < 5; i++) {
-            virtualTarget = targetPose.getTranslation().minus(
-                new Translation2d(totalVelX * predictedTOF, totalVelY * predictedTOF)
-            );
-            double virtualDistance = virtualTarget.getDistance(shooterPosition.getTranslation()) + Constants.shooterConstants.hubOffset;
-            predictedTOF = currentTimeOfFlightMap.get(virtualDistance);
+        if (!DriverStation.isAutonomous()){
+            for (int i = 0; i < 5; i++) {
+                virtualTarget = targetPose.getTranslation().minus(
+                    new Translation2d(totalVelX * predictedTOF, totalVelY * predictedTOF)
+                );
+                double virtualDistance = virtualTarget.getDistance(shooterPosition.getTranslation()) + Constants.shooterConstants.hubOffset;
+                predictedTOF = currentTimeOfFlightMap.get(virtualDistance);
+        }
         }
 
         double lookaheadDistance = virtualTarget.getDistance(shooterPosition.getTranslation()) + Constants.shooterConstants.hubOffset;

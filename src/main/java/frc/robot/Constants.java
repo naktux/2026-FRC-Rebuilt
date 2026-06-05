@@ -25,11 +25,17 @@ public class Constants {
         disableHAL = true;
     }
 
+    public class visionConstants{
+        public static final boolean enablePV = true;
+        public static final boolean testVision = false;
+    }
+
     public class CANID{
         public static final int shooterLeft = 4;
         public static final int shooterMiddle = 10;
         public static final int shooterRight = 3;
-        public static final int shooterFeed = 1;
+        public static final int shooterFeedLeft = 1;
+        public static final int shooterFeedRight = 32;
         public static final int shooterHoodPivot = 22;
         public static final int shooterBackSpin = 16;
         public static final int shooterLeft2 = 30;
@@ -52,25 +58,27 @@ public class Constants {
     public class intakeConstants{
         public static final double homeAngle = 120;
         public static final double deployedAngle = -6;
-        public static final double travelAngle = 10;
+        public static final double travelAngle = 7;
         public static final double shootingAngle = 60;
         public static final double startingPosAngle = 120; 
         public static final double agitateTimer = 1.5;
-        public static final double CANCoderMagnetOffset = is11270 ? (0.006591796875):(0.03056);
-        public static final double intakeRollerRPS = 45; //40
-        public static final double autoIntakeRollerRPS = 45; //40
+        public static final double CANCoderMagnetOffset = is11270 ? (0.006591796875):(-0.033203125);
+        public static final double intakeRollerRPS = 65; 
+        public static final double autoIntakeRollerRPS = 55; 
         public static final double outtakeRollerRPS = -20;
 
         public static final double intakeRollerShootRPS = 5;
-        public static final double retractDelay = is11270 ? 0 : 0.65;
-        public static final double unjamDelay = is11270 ? 0 : 0.1;
+        public static final double retractDelay = 0; //0.4
+        public static final double unjamDelay = 0;
 
     }
 
     public class shooterConstants{
         public static final double idleRPS = 15;
+        public static final double spinUpRPS = 45;
+        public static final double spinUpTime = 0.5;
         public static final double idleHoodAngle = 2.0;
-        public static final double CANRangeProximity = is11270 ? 0.15:0.28;
+        public static final double CANRangeProximity = 0.28;
         public static final double hubOffset = 0;
 
     }
@@ -84,31 +92,32 @@ public class Constants {
         
         public static final PIDController translationController = new PIDController(4, 0, 0, 0.15);
         public static final PIDController rotationController = new PIDController(8, 0, 0.15);//0.15
-        public static final double kFrontLeftEncoderOffset = is11270 ? -0.210205078125 : -0.32397;
-        public static final double kFrontRightEncoderOffset = is11270 ? 0.31982421875 : 0.44995;
-        public static final double kBackLeftEncoderOffset = is11270 ? (-0.21875 - (0.88 / 360.0)) : -0.06885;
-        public static final double kBackRightEncoderOffset = is11270 ? (0.26611328125 - (0.7 / 360.0)) : -0.34888;
+        public static final double kFrontLeftEncoderOffset = is11270 ? -0.2119140625 : -0.32397+(0.101/2/Math.PI);
+        public static final double kFrontRightEncoderOffset = is11270 ? 0.32275390625 : 0.44995+(0.0614/2/Math.PI);
+        public static final double kBackLeftEncoderOffset = is11270 ? -0.2197265625 : -0.06885-(0.0122/2/Math.PI);
+        public static final double kBackRightEncoderOffset = is11270 ? 0.238525390625 : -0.34888-(0.0183/2/Math.PI);
     }
 
     public class CurrentLimits {
         public static final int driveStator = 70;
         public static final int driveSupply = 35;
-        public static final int turnStator = 30;
-        public static final int turnSupply = 20;
+        public static final int turnStator = 100;
+        public static final int turnSupply = 60;
 
         public static final int climberStator = 80;
         public static final int climberSupply = 60;
 
         public static final int HopperStator = 90;
-        public static final int HopperSupply = 60;
+        public static final int HopperSupply = 40;
 
         public static final int pivotStator = 40;
         public static final int pivotSupply = 20;
-        public static final int intakeStator = 120;
-        public static final int intakeSupply = 60;
+        public static final int intakeStator = 140;
+        public static final int intakeSupply = 70;
 
         public static final int flywheelStator = 60;
-        public static final int flywheelSupply = 40;
+        public static final int flywheelSupplyUpper = 50;
+        public static final int flywheelSupplyLower = 30;
         public static final int hoodStator = 50;
         public static final int hoodSupply = 40;
         public static final int feedStator = 70;
