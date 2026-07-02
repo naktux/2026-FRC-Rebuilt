@@ -61,6 +61,7 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
 import frc.robot.subsystems.HoodShooter.ShooterSubsystem;
 import frc.robot.subsystems.HoodShooter.ShotCalculator;
 
+//Larry sucks
 public class RobotContainer {
     private boolean isAimingMode;
     private final ShooterSubsystem m_ShooterSubsystem = new ShooterSubsystem();
