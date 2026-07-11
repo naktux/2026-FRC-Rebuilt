@@ -190,19 +190,19 @@ public class RobotContainer {
 
     
 
-        joystick.rightTrigger().or(joystick.leftTrigger())
-                    .whileTrue(
-                        new RepeatCommand(
-                        Commands.deferredProxy(()->{
-                            boolean lock = enterXLock();
-                            if (lock){
-                                return lockDrive;
-                            } else{
-                                return rotate;
-                            }
-                        }
-                        )
-                    ).finallyDo((interrupted) -> drivetrain.SwerveControllerDrive(null, ()->modifiedDriveInput.getX(), ()->modifiedDriveInput.getY(),null,()-> modifiedRotInput.getX()).andThen(()->drivetrain.resetLatestHeading())));
+        // joystick.rightTrigger().or(joystick.leftTrigger())
+        //             .whileTrue(
+        //                 new RepeatCommand(
+        //                 Commands.deferredProxy(()->{
+        //                     boolean lock = enterXLock()
+        //                     if (lock){
+        //                         return lockDrive;
+        //                     } else{
+        //                         return rotate;
+        //                     }
+        //                 }
+        //                 )
+        //             ).finallyDo((interrupted) -> drivetrain.SwerveControllerDrive(null, ()->modifiedDriveInput.getX(), ()->modifiedDriveInput.getY(),null,()-> modifiedRotInput.getX()).andThen(()->drivetrain.resetLatestHeading())));
 
         joystick.rightTrigger()
             .whileTrue(aiming);

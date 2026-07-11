@@ -293,8 +293,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                 case AIMING:
                     command = run(()->{
                         var params = ShotCalculator.getInstance().getParameters();
-                        setHoodPosition(25.8);
-                        setShooterSpeeds(10);
+                        setHoodPosition(15.0);
+                        setShooterSpeeds(20.0);
                         stopFeeder();
                     });
                     break;
@@ -316,8 +316,8 @@ import frc.robot.subsystems.SuperStructure.ShooterStates;
                 case SHOOTING:
                     command = run(()->{
                         var params = ShotCalculator.getInstance().getParameters();
-                        setHoodPosition(params.hoodAngle());
-                        setShooterSpeeds(20);
+                        setHoodPosition(15.0);
+                        setShooterSpeeds(20.0);
                         setFeederVelocity(55);
                     });
                     break;
